@@ -185,18 +185,19 @@ export default function PlatformLogo({
 
       <div className="flex flex-col min-w-0 shrink-0">
         <div className="flex items-center gap-1.5 leading-none">
-          <span className="text-sm sm:text-lg font-black tracking-tight text-foreground font-sans whitespace-nowrap">
-            PaTí
-          </span>
-          {isPlus && (
-            <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 text-slate-950 font-mono shadow-sm shadow-amber-500/35 border border-amber-200/80 whitespace-nowrap">
+          {isPlus ? (
+            <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 text-slate-950 font-mono shadow-sm shadow-amber-500/35 border border-amber-200/80 whitespace-nowrap">
               PLUS
+            </span>
+          ) : (
+            <span className="text-sm sm:text-lg font-black tracking-tight text-foreground font-sans whitespace-nowrap">
+              Plaza Digital
             </span>
           )}
         </div>
         {variant !== 'compact' && showSubtitle && (
           <span className="hidden sm:block text-[9px] sm:text-[10px] font-extrabold tracking-wider text-amber-600 dark:text-amber-300 uppercase mt-0.5 whitespace-nowrap">
-            {isPlus ? 'Plataforma para Negocios' : 'Plaza Digital • Cuba'}
+            {isPlus ? 'Plataforma para Negocios' : 'Comercio Local • Cuba'}
           </span>
         )}
       </div>

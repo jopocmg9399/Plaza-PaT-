@@ -1580,7 +1580,7 @@ export default function Catalog() {
                 title="Comercio impulsado por tecnología PaTí+ para negocios"
               >
                 <PaTiPlusCoin size={22} className="w-5.5 h-5.5 shrink-0" />
-                <span>Impulsada por <span className="font-black">PaTí+</span></span>
+                <span>Impulsada por <span className="font-black">PLUS</span></span>
               </Link>
             </div>
           </div>
@@ -2018,7 +2018,7 @@ export default function Catalog() {
              >
                 <PaTiPlusCoin size={26} className="w-6.5 h-6.5 shrink-0 group-hover:scale-105 transition-transform" />
                 <span className="text-[10px] font-black tracking-[2px] text-foreground">
-                  PaTí+: <span className="uppercase text-amber-600 dark:text-amber-300">Tecnología de Élite para Negocios</span>
+                  PLUS: <span className="uppercase text-amber-600 dark:text-amber-300">Tecnología de Élite para Negocios</span>
                 </span>
              </Link>
              <p className="text-[10px] font-bold text-muted-foreground">© 2026 {s.name}. Todos los derechos reservados.</p>

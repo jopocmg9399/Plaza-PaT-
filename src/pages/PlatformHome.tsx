@@ -976,14 +976,14 @@ export default function PlatformHome() {
       <header className="sticky top-0 z-50 bg-card/85 backdrop-blur-xl border-b border-border shadow-sm w-full max-w-full">
         <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
           {platformSettings?.logo &&
-          !['/pati_cart_logo.png', '/pati_store_cart.jpg', '/pati_cart_badge.jpg', '/pati-logo.png', '/logo.svg'].includes(platformSettings.logo) ? (
+          !['/pati_cart_logo.png', '/pati_store_cart.jpg', '/pati_cart_badge.jpg', '/pati-logo.png', '/logo.svg', '/assets/aistudio/logo_PaTi_7fc268d3.png'].includes(platformSettings.logo) ? (
             <Link to="/plaza" className="flex items-center gap-2 sm:gap-3 group min-w-0 shrink-0">
               <div className="h-10 w-10 sm:h-12 sm:w-12 aspect-square bg-white rounded-xl sm:rounded-2xl flex items-center justify-center shadow-md border border-amber-500/40 group-hover:scale-105 transition-transform overflow-hidden p-0.5 shrink-0">
-                <img src={getProxyImageUrl(platformSettings.logo)} alt="Logo PaTí" className="h-full w-full object-contain" referrerPolicy="no-referrer" />
+                <img src={getProxyImageUrl(platformSettings.logo)} alt="Logo Plaza Digital" className="h-full w-full object-contain" referrerPolicy="no-referrer" />
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="text-base sm:text-xl font-black tracking-tight text-foreground leading-none truncate">{platformSettings?.name || 'PaTí'}</span>
-                <span className="text-[8px] sm:text-[10px] font-bold text-primary tracking-wider uppercase truncate">Plaza Digital</span>
+                <span className="text-base sm:text-xl font-black tracking-tight text-foreground leading-none truncate">Plaza Digital</span>
+                <span className="text-[8px] sm:text-[10px] font-extrabold text-amber-600 dark:text-amber-300 tracking-wider uppercase truncate mt-0.5">Comercio Local • Cuba</span>
               </div>
             </Link>
           ) : (
@@ -1152,7 +1152,7 @@ export default function PlatformHome() {
           <SheetHeader className="p-5 border-b border-border text-left">
             <SheetTitle className="text-lg font-black uppercase tracking-tight flex items-center gap-2">
               <PaTiEmblem size={28} />
-              <span>Menú de Plaza <span className="normal-case">PaTí</span></span>
+              <span>Menú de Plaza Digital</span>
             </SheetTitle>
             <SheetDescription className="text-xs">
               Accede a todas las opciones de la plataforma y herramientas locales.
@@ -1211,7 +1211,7 @@ export default function PlatformHome() {
               <PaTiPlusCoin size={32} className="w-8 h-8 shrink-0" />
               <div className="min-w-0 flex-1">
                 <div className="font-black text-xs uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="normal-case px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 font-black">PaTí+</span>
+                  <span className="px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 font-black">PLUS</span>
                   <span>Para Negocios</span>
                 </div>
                 <div className="text-[11px] text-amber-700 dark:text-amber-300 font-semibold truncate">Crea y escala tu tienda en Cuba</div>
@@ -1602,7 +1602,7 @@ export default function PlatformHome() {
                   className="w-full h-11 sm:h-12 pl-3 pr-5 sm:pl-3.5 sm:pr-6 rounded-2xl pati-gold-shine bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 hover:from-amber-200 hover:via-yellow-300 hover:to-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider border border-amber-200 shadow-[0_0_24px_rgba(251,191,36,0.45)] hover:shadow-[0_0_34px_rgba(251,191,36,0.75)] gap-2.5 transition-all hover:scale-105 active:scale-95"
                 >
                   <PaTiPlusCoin size={28} className="w-7 h-7 shrink-0" />
-                  <span>Para Negocios (<span className="normal-case font-black">PaTí+</span>)</span>
+                  <span>Para Negocios (<span className="font-black">PLUS</span>)</span>
                 </Button>
               </Link>
               <PWAInstallButton variant="pill" />
@@ -1637,7 +1637,7 @@ export default function PlatformHome() {
                 <div className="min-w-0">
                   <div className="font-black text-xs uppercase text-foreground flex items-center gap-1.5 flex-wrap">
                     <span className="truncate">"Nosotros ganamos si tú ganas"</span>
-                    <Badge className="bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 text-slate-950 font-black normal-case text-[9px] px-2 py-0 h-4 shrink-0 border border-amber-200 shadow-sm shadow-amber-500/35">PaTí+</Badge>
+                    <Badge className="bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 text-slate-950 font-black text-[9px] px-2 py-0 h-4 shrink-0 border border-amber-200 shadow-sm shadow-amber-500/35">PLUS</Badge>
                   </div>
                   <p className="text-[10px] sm:text-[11px] text-foreground/80 dark:text-amber-100/85 font-semibold line-clamp-2">
                     Escalas mayoristas, pedidos automáticos por WhatsApp y modo ahorro ETECSA.
@@ -1647,7 +1647,7 @@ export default function PlatformHome() {
               <Link to="/patiplus" className="w-full sm:w-auto shrink-0">
                 <Button size="sm" className="w-full sm:w-auto h-9 sm:h-10 pl-2.5 pr-4 rounded-xl pati-gold-shine bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 hover:from-amber-200 hover:via-yellow-300 hover:to-amber-400 text-slate-950 font-black text-[10px] uppercase tracking-wider gap-2 border border-amber-200 shadow-[0_0_18px_rgba(251,191,36,0.45)] hover:shadow-[0_0_26px_rgba(251,191,36,0.7)] transition-all">
                   <PaTiPlusCoin size={24} className="w-6 h-6 shrink-0" />
-                  <span>Conoce <span className="normal-case">PaTí+</span></span>
+                  <span>Planes para Negocios</span>
                   <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                 </Button>
               </Link>
@@ -2624,7 +2624,7 @@ export default function PlatformHome() {
                               )}
                               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-[10px] font-black text-amber-700 dark:text-amber-300 shadow-[0_0_10px_rgba(251,191,36,0.2)]">
                                 <PaTiPlusCoin size={14} className="w-3.5 h-3.5 shrink-0" />
-                                <span>PaTí+</span>
+                                <span>PLUS</span>
                               </span>
                             </div>
                           </div>
@@ -2781,7 +2781,7 @@ export default function PlatformHome() {
 
                               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-[10px] font-black text-amber-700 dark:text-amber-300 shadow-[0_0_10px_rgba(251,191,36,0.2)]">
                                 <PaTiPlusCoin size={14} className="w-3.5 h-3.5 shrink-0" />
-                                <span>PaTí+</span>
+                                <span>PLUS</span>
                               </span>
                             </div>
 
@@ -2978,10 +2978,10 @@ export default function PlatformHome() {
       {/* Footer Mall */}
       <footer className="bg-card border-t border-border py-12 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-3">
-            <PlatformLogo variant="default" size="sm" to="/plaza" />
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+            <PlatformLogo variant="default" size="sm" to="/plaza" showSubtitle={false} />
             <p className="text-xs text-muted-foreground">
-              © {new Date().getFullYear()} {(/plaza digital/i.test(platformSettings?.name || '') ? platformSettings!.name : `${platformSettings?.name || 'PaTí'} Plaza Digital`)}. Todos los derechos reservados.
+              © {new Date().getFullYear()} Todos los derechos reservados. · Camagüey, Cuba.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs font-semibold text-muted-foreground">

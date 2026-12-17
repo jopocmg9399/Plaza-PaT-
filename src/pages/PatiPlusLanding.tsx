@@ -242,10 +242,11 @@ export default function PatiPlusLanding() {
 
       {/* TOP HEADER */}
       <header className="sticky top-0 z-50 h-16 bg-[#F9F4E8]/95 dark:bg-slate-900/95 backdrop-blur-md border-b-2 border-[#FDE68A] dark:border-amber-500/25">
-        <div className="max-w-3xl mx-auto px-5 h-full flex items-center justify-between gap-4">
+        <div className="max-w-3xl mx-auto px-4 sm:px-5 h-full flex items-center justify-between gap-3">
           <Link
             to="/"
-            className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-lg"
+            aria-label="PaTí Plaza Digital"
+            className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-lg"
           >
             {!logoImgFailed ? (
               <img
@@ -256,25 +257,16 @@ export default function PatiPlusLanding() {
                 className="h-9 w-auto rounded-lg object-contain shrink-0"
               />
             ) : (
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#D97706] text-white font-display font-bold text-sm shrink-0">
+              <span className="inline-flex h-9 px-2.5 items-center justify-center rounded-lg bg-[#D97706] text-white font-display font-bold text-sm shrink-0">
                 PaTí
               </span>
             )}
-            <span className="font-display font-bold text-base tracking-tight text-[#111827] dark:text-slate-100 whitespace-nowrap shrink-0">
-              PaTí
-            </span>
           </Link>
 
           <nav
             aria-label="Navegación principal"
-            className="hidden md:flex items-center gap-5 text-xs font-semibold text-[#6C3C0C] dark:text-amber-300"
+            className="hidden md:flex flex-1 items-center justify-evenly max-w-xs text-xs font-semibold text-[#6C3C0C] dark:text-amber-300"
           >
-            <Link
-              to="/plaza"
-              className="hover:text-[#D97706] dark:hover:text-amber-200 transition-colors whitespace-nowrap shrink-0"
-            >
-              Explorar Plaza
-            </Link>
             <a
               href="#beneficios"
               className="hover:text-[#D97706] dark:hover:text-amber-200 transition-colors whitespace-nowrap shrink-0"
@@ -295,12 +287,21 @@ export default function PatiPlusLanding() {
             </a>
           </nav>
 
+          <Link
+            to="/plaza"
+            className="md:hidden inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#D97706] dark:border-amber-500/60 bg-white dark:bg-slate-800 hover:bg-[#F9F4E8] dark:hover:bg-slate-700 text-[#6C3C0C] dark:text-amber-300 font-bold text-xs whitespace-nowrap shrink-0 transition-colors"
+          >
+            <StoreIcon className="h-3.5 w-3.5 shrink-0" />
+            <span>Ver tiendas</span>
+          </Link>
+
           <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/plaza"
-              className="md:hidden text-[11px] font-bold uppercase tracking-[0.06em] text-[#6C3C0C] dark:text-amber-300 hover:underline whitespace-nowrap"
+              className="hidden md:inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#D97706] dark:border-amber-500/60 bg-white dark:bg-slate-800 hover:bg-[#F9F4E8] dark:hover:bg-slate-700 text-[#6C3C0C] dark:text-amber-300 font-bold text-xs whitespace-nowrap shrink-0 transition-colors"
             >
-              Ver tiendas
+              <StoreIcon className="h-3.5 w-3.5 shrink-0" />
+              <span>Ver tiendas</span>
             </Link>
             <Button
               type="button"
@@ -315,7 +316,7 @@ export default function PatiPlusLanding() {
               size="icon"
               onClick={() => setMobileNavOpen(true)}
               aria-label="Abrir menú"
-              className="md:hidden h-9 w-9 rounded-lg border-[#FDE68A] dark:border-amber-500/30 bg-white/70 dark:bg-slate-800 shrink-0"
+              className="md:hidden h-9 w-9 rounded-lg border-[#FDE68A] dark:border-amber-500/30 bg-white/80 dark:bg-slate-800 shrink-0"
             >
               <Menu className="h-4 w-4 text-[#6C3C0C] dark:text-amber-300" />
             </Button>

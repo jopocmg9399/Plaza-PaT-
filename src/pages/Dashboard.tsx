@@ -2189,7 +2189,7 @@ function Sidebar({ settings, navItems, location, onLogout, onSwitchAccount, isAd
     : (storeIdActive ? '?storeId=active' : '');
 
   const logoToShow = isAdmin ? platformLogo : settings?.logo;
-  const nameToShow = isAdmin ? (platformName || 'Admin PaTí: Plaza') : (settings?.name || 'Panel PaTí');
+  const nameToShow = isAdmin ? 'Plaza Digital' : (settings?.name || 'Panel de Tienda');
 
   return (
     <div className="flex flex-col h-full bg-white dark:bg-slate-900 border-r dark:border-slate-800">

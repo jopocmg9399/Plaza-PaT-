@@ -603,7 +603,7 @@ export default function Cart() {
                   <span className="text-xs sm:text-sm font-black uppercase tracking-tight group-hover:text-primary transition-colors truncate"><BrandInlineText text={storeDisplayName} /></span>
                   <span className="text-[9px] text-muted-foreground uppercase font-bold flex items-center gap-1 truncate">
                     <Store className="h-2.5 w-2.5 text-amber-500 shrink-0" />
-                    <span className="truncate">Tienda en Plaza <span className="normal-case">PaTí</span></span>
+                    <span className="truncate">Tienda en Plaza Digital</span>
                   </span>
                 </div>
               </Link>
@@ -634,7 +634,7 @@ export default function Cart() {
           </div>
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-black uppercase tracking-widest mb-3">
             <PaTiCartMedallion className="h-4 w-4" />
-            {store ? <>Carrito de <BrandInlineText text={storeDisplayName} /></> : <>Carrito Oficial <span className="normal-case">PaTí</span></>}
+            {store ? <>Carrito de <BrandInlineText text={storeDisplayName} /></> : <>Carrito Oficial · Plaza Digital</>}
           </div>
           <h1 className="text-3xl sm:text-5xl font-black text-foreground mb-4 tracking-tighter">
             {store ? `El carrito de ${storeDisplayName} está vacío` : 'Tu carrito está vacío'}
@@ -685,7 +685,7 @@ export default function Cart() {
                 <span className="text-xs sm:text-sm font-black uppercase tracking-tight group-hover:text-primary transition-colors truncate"><BrandInlineText text={storeDisplayName} /></span>
                 <span className="text-[9px] text-muted-foreground uppercase font-bold flex items-center gap-1 truncate">
                   <Store className="h-2.5 w-2.5 text-amber-500 shrink-0" />
-                  <span className="truncate">Tienda en Plaza <span className="normal-case">PaTí</span></span>
+                  <span className="truncate">Tienda en Plaza Digital</span>
                 </span>
               </div>
             </Link>
@@ -765,9 +765,9 @@ export default function Cart() {
                 </div>
               )}
               <span className="text-xs font-black uppercase tracking-wider text-foreground">
-                {store ? <>Carrito de <BrandInlineText text={storeDisplayName} /></> : <>Carrito Oficial <span className="normal-case">PaTí</span></>}
+                {store ? <>Carrito de <BrandInlineText text={storeDisplayName} /></> : <>Carrito Oficial</>}
               </span>
-              <span className="text-[10px] text-amber-600 dark:text-amber-400 font-extrabold hidden sm:inline">• Plaza PaTí</span>
+              <span className="text-[10px] text-amber-600 dark:text-amber-400 font-extrabold hidden sm:inline">• Plaza Digital</span>
             </div>
             <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-foreground tracking-tight leading-tight w-full break-words">
               {store ? `Tu Carrito en ${storeDisplayName}` : 'Tu Carrito de Compras'}

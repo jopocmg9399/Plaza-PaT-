@@ -429,7 +429,7 @@ export default function InteractiveTutorial({ isOpen, onClose }: InteractiveTuto
                           onClick={handleAddSimCart}
                           className="w-full h-12 bg-slate-900 hover:bg-slate-950 border border-amber-500/50 text-white rounded-xl text-[9px] uppercase font-black tracking-widest shadow-xl shadow-amber-500/10 flex items-center justify-center gap-2"
                         >
-                          <PaTiEmblem size="xs" className="h-4 w-4 rounded" /> Añadir al Carrito <span className="normal-case">PaTí</span> de Prueba
+                          <PaTiEmblem size="xs" className="h-4 w-4 rounded" /> Añadir al Carrito de Prueba
                         </Button>
                       )}
                     </div>

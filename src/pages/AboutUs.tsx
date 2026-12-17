@@ -125,17 +125,7 @@ export default function AboutUs() {
               <span className="hidden sm:inline">Volver</span>
             </Button>
 
-            <Link to="/plaza" className="flex items-center gap-2 group min-w-0">
-              <PaTiEmblem size={34} />
-              <div className="flex flex-col min-w-0">
-                <span className="font-black text-sm sm:text-base leading-none tracking-tight group-hover:text-amber-500 transition-colors truncate">
-                  PaTí
-                </span>
-                <span className="text-[9px] sm:text-[10px] font-black text-amber-600 dark:text-amber-400 uppercase tracking-widest truncate">
-                  Plaza Digital
-                </span>
-              </div>
-            </Link>
+            <PlatformLogo variant="default" size="sm" to="/plaza" />
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -439,8 +429,8 @@ export default function AboutUs() {
           <div className="flex items-center gap-3">
             <PaTiEmblem size={32} />
             <div>
-              <p className="text-xs font-black text-foreground">PaTí • Soberanía de Comercio Digital</p>
-              <p className="text-[10px] text-muted-foreground">Para el pueblo cubano • La Habana, Cuba</p>
+              <p className="text-xs font-black text-foreground">Plaza Digital • Soberanía de Comercio Digital</p>
+              <p className="text-[10px] text-muted-foreground">Para toda Cuba • Camagüey, Cuba</p>
             </div>
           </div>
 
@@ -448,7 +438,7 @@ export default function AboutUs() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => navigate('/')}
+              onClick={() => navigate('/plaza')}
               className="rounded-xl font-bold text-xs h-9 px-4 border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 gap-1.5"
             >
               <ArrowLeft className="h-3.5 w-3.5" />

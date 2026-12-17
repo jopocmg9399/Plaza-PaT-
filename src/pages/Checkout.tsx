@@ -1398,7 +1398,7 @@ export default function Checkout() {
               <span className="text-xs sm:text-sm font-black uppercase tracking-tight group-hover:text-primary transition-colors truncate"><BrandInlineText text={s.name || 'Tienda'} /></span>
               <span className="text-[9px] text-muted-foreground uppercase font-bold flex items-center gap-1 truncate">
                 <Store className="h-2.5 w-2.5 text-amber-500 shrink-0" />
-                <span className="truncate">Tienda en Plaza <span className="normal-case">PaTí</span></span>
+                <span className="truncate">Tienda en Plaza Digital</span>
               </span>
             </div>
           </Link>
@@ -2157,7 +2157,7 @@ export default function Checkout() {
               <PaTiEmblem size="sm" className="h-11 w-11 sm:h-12 sm:w-12 shrink-0" />
               <div className="min-w-0 flex-1">
                 <DialogTitle className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-tight break-words">
-                  Confirmación de tu Pedido PaTí
+                  Confirmación de tu Pedido
                 </DialogTitle>
                 <DialogDescription className="text-xs font-semibold text-slate-500 mt-0.5 leading-snug">
                   Revisa los productos, aplica tu cupón de descuento y confirma la compra.
@@ -2172,7 +2172,7 @@ export default function Checkout() {
               <div className="space-y-3 bg-slate-50 dark:bg-slate-900/60 p-3.5 sm:p-5 rounded-2xl border border-slate-100 dark:border-slate-800 min-w-0">
                 <h4 className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center gap-2 flex-wrap">
                   <PaTiEmblem size="xs" className="h-4 w-4 rounded shrink-0" />
-                  <span>Detalle del Carrito <span className="normal-case">PaTí</span> ({items.reduce((acc, i) => acc + i.quantity, 0)} productos)</span>
+                  <span>Detalle del Carrito ({items.reduce((acc, i) => acc + i.quantity, 0)} productos)</span>
                 </h4>
                 <div className="max-h-52 overflow-y-auto space-y-2.5 pr-1 divide-y divide-slate-100 dark:divide-slate-800/80 min-w-0">
                   {items.map((item, idx) => (
