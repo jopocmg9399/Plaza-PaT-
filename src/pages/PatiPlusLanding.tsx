@@ -2,11 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
+  Check,
   ChevronDown,
   ChevronRight,
   ExternalLink,
   Menu,
   MessageCircle,
+  PackageSearch,
+  ShoppingBag,
   Store as StoreIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -80,6 +83,10 @@ export default function PatiPlusLanding() {
     [saasPlanPricing]
   );
 
+  const trialPlan = useMemo(
+    () => saasPlans.find((p) => p.id === 'trial'),
+    [saasPlans]
+  );
   const fundadorPlan = useMemo(
     () => saasPlans.find((p) => p.id === 'fundador'),
     [saasPlans]
@@ -92,18 +99,37 @@ export default function PatiPlusLanding() {
     () => saasPlans.find((p) => p.id === 'pro'),
     [saasPlans]
   );
+  const diasporaPlan = useMemo(
+    () => saasPlans.find((p) => p.id === 'diaspora'),
+    [saasPlans]
+  );
+
+  const permanentPlans = useMemo(
+    () =>
+      [trialPlan, estandarPlan, proPlan, diasporaPlan].filter(
+        (p): p is NonNullable<typeof p> => Boolean(p)
+      ),
+    [trialPlan, estandarPlan, proPlan, diasporaPlan]
+  );
 
   const fundadorMonthly = fundadorPlan?.monthlyPriceCUP ?? 1900;
   const estandarMonthly = estandarPlan?.monthlyPriceCUP ?? 2500;
   const proMonthly = proPlan?.monthlyPriceCUP ?? 4500;
 
+  const fundadorDeadlineLabel = useMemo(() => {
+    try {
+      return new Date(fundadorOffer.endsAt).toLocaleDateString('es-ES', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      });
+    } catch {
+      return '31 de enero de 2027';
+    }
+  }, [fundadorOffer.endsAt]);
+
   const formatCup = (val: number) =>
     val.toLocaleString('es-ES').replace(/,/g, '.');
-
-  const displayHost =
-    typeof window !== 'undefined' && window.location.host
-      ? window.location.host
-      : 'pati-plaza-digital.ai.studio';
 
   const handleCreateStore = async () => {
     if (user) {
@@ -133,23 +159,23 @@ export default function PatiPlusLanding() {
     },
     {
       title: 'Stock que no miente',
-      desc: 'Cada pedido descuenta. Lo agotado se apaga solo, así no vendes lo que ya no tienes.',
+      desc: 'Cada pedido descuenta del inventario. Lo agotado se marca o apaga solo, así no vendes lo que ya no tienes.',
     },
     {
       title: 'Precio por mayor automático',
-      desc: 'Escalas por caja, fardo, saco y pallet. El cliente ve la suya sin que negocies cada vez.',
+      desc: 'Escalas por libra, caja, fardo, saco y pallet. El cliente ve su ahorro al instante sin negociar cada vez.',
     },
     {
       title: 'Pedidos con total calculado',
-      desc: 'Se acabó sacar cuentas a mano. El pedido llega armado, con subtotal, descuento y total.',
+      desc: 'Se acabó sacar cuentas a mano. El pedido llega armado a tu WhatsApp con subtotal, descuento y total.',
     },
     {
-      title: 'Ticket y factura en PDF',
-      desc: 'Comprobante de cada venta al cerrarla. Tu respaldo cuando alguien reclama.',
+      title: 'Ticket térmico y factura en PDF',
+      desc: 'Comprobante de cada venta al cerrarla, en PDF o impresión 58mm/80mm. Tu respaldo cuando alguien reclama.',
     },
     {
-      title: 'Funciona con internet intermitente',
-      desc: 'El pedido queda en cola y se sincroniza cuando vuelve la señal. No pierdes la venta.',
+      title: 'Ligera para conexión ETECSA',
+      desc: 'Consume pocos megas y conserva tu catálogo y carrito aunque la señal sea intermitente. No pierdes la venta.',
     },
   ];
 
@@ -157,12 +183,12 @@ export default function PatiPlusLanding() {
     {
       num: 1,
       title: 'Cargas tus productos',
-      desc: 'Con nuestra guía. Cinco productos bastan para arrancar.',
+      desc: 'Con nuestra guía. Cinco productos bastan para arrancar en minutos.',
     },
     {
       num: 2,
       title: 'Compartes tu link',
-      desc: 'En tus estados, en tus grupos, en tu WhatsApp de siempre.',
+      desc: 'En tus estados, en tus grupos y en tu WhatsApp de siempre.',
     },
     {
       num: 3,
@@ -174,11 +200,11 @@ export default function PatiPlusLanding() {
   const faqs = [
     {
       q: '¿Tengo que descargar una aplicación?',
-      a: 'No. Se usa desde el navegador del teléfono o de la computadora, sin ocupar almacenamiento.',
+      a: 'No. Se usa directo desde el navegador del teléfono o de la computadora, sin ocupar almacenamiento.',
     },
     {
-      q: '¿Necesito internet todo el día?',
-      a: 'No. Funciona con conexión intermitente: el pedido queda en cola y se sincroniza cuando vuelve la señal.',
+      q: '¿Consume muchos megas o necesita internet todo el día?',
+      a: 'No. Está optimizada para redes ETECSA: carga rápido, guarda el catálogo en caché y conserva tu carrito aunque la señal baje.',
     },
     {
       q: '¿Quién carga los productos?',
@@ -186,11 +212,15 @@ export default function PatiPlusLanding() {
     },
     {
       q: '¿Cómo se paga?',
-      a: 'Por Transfermóvil o Enzona, por adelantado del mes. No hace falta tarjeta internacional ni contrato.',
+      a: 'Por Transfermóvil o EnZona, por adelantado del mes (y vía Zelle para quienes patrocinan o pagan desde el exterior con el Plan Diáspora). No hace falta tarjeta internacional ni contrato.',
+    },
+    {
+      q: '¿Los compradores tienen que pagar o registrarse para pedir?',
+      a: 'No. Cualquier cliente entra a la Plaza o a tu link, compara precios, arma su pedido y lo envía directo a tu WhatsApp sin crear cuenta ni descargar nada.',
     },
     {
       q: '¿Dónde están?',
-      a: 'Nuestra dirección administrativa es Playa Santa Lucía, Nuevitas, Camagüey. No tenemos punto de venta: la atención, las altas y el soporte se hacen por WhatsApp, de lunes a sábado.',
+      a: 'Desde Camagüey, Cuba para todo el país. La atención, las altas y el soporte se realizan por WhatsApp, de lunes a sábado.',
     },
   ];
 
@@ -198,12 +228,13 @@ export default function PatiPlusLanding() {
     <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#FFFCF5] dark:bg-slate-950 text-[#111827] dark:text-slate-100 font-sans selection:bg-amber-500 selection:text-white">
       <SEO
         title="PaTí Plaza Digital — Todo tu negocio, en un link"
-        description="PaTí es la plaza digital para negocios que venden en Cuba: catálogo con link, stock al día y pedidos con el total calculado. Se usa desde el navegador, sin descargar nada."
+        description="PaTí es la plaza digital para negocios y compradores en Cuba: compara precios reales, catálogo con link, stock al día y pedidos con el total calculado."
         keywords={[
           'PaTí Plaza Digital',
           'PaTí+',
           'tiendas en Cuba',
           'catálogo por WhatsApp',
+          'comparar precios Cuba',
           'Mipymes Cuba',
           'mayoristas Cuba',
         ]}
@@ -239,10 +270,10 @@ export default function PatiPlusLanding() {
             className="hidden md:flex items-center gap-5 text-xs font-semibold text-[#6C3C0C] dark:text-amber-300"
           >
             <Link
-              to="/"
+              to="/plaza"
               className="hover:text-[#D97706] dark:hover:text-amber-200 transition-colors whitespace-nowrap shrink-0"
             >
-              Plaza
+              Explorar Plaza
             </Link>
             <a
               href="#beneficios"
@@ -251,10 +282,10 @@ export default function PatiPlusLanding() {
               Beneficios
             </a>
             <a
-              href="#oferta"
+              href="#planes"
               className="hover:text-[#D97706] dark:hover:text-amber-200 transition-colors whitespace-nowrap shrink-0"
             >
-              Oferta
+              Planes
             </a>
             <a
               href="#preguntas"
@@ -265,9 +296,12 @@ export default function PatiPlusLanding() {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="md:hidden text-[11px] font-bold uppercase tracking-[0.08em] text-[#D97706] dark:text-amber-400 whitespace-nowrap">
-              Toda Cuba
-            </span>
+            <Link
+              to="/plaza"
+              className="md:hidden text-[11px] font-bold uppercase tracking-[0.06em] text-[#6C3C0C] dark:text-amber-300 hover:underline whitespace-nowrap"
+            >
+              Ver tiendas
+            </Link>
             <Button
               type="button"
               onClick={handleCreateStore}
@@ -300,16 +334,35 @@ export default function PatiPlusLanding() {
               PaTí Plaza Digital
             </SheetTitle>
             <SheetDescription className="text-xs text-[#374151] dark:text-slate-400">
-              Toda Cuba · Catálogo web, stock y pedidos por WhatsApp.
+              Toda Cuba · Tiendas locales, catálogo web y pedidos por WhatsApp.
             </SheetDescription>
           </SheetHeader>
 
           <div className="flex-1 overflow-y-auto p-4 space-y-2">
+            <Link
+              to="/plaza"
+              onClick={() => setMobileNavOpen(false)}
+              className="flex items-center justify-between px-3.5 py-3 rounded-xl bg-[#F9F4E8] dark:bg-amber-500/10 border border-[#FDE68A] dark:border-amber-500/30 text-sm font-bold text-[#6C3C0C] dark:text-amber-300 min-h-[44px]"
+            >
+              <span>Explorar tiendas en la Plaza</span>
+              <StoreIcon className="h-4 w-4 text-[#D97706] shrink-0" />
+            </Link>
+
+            <Link
+              to="/seguir-pedido"
+              onClick={() => setMobileNavOpen(false)}
+              className="flex items-center justify-between px-3.5 py-3 rounded-xl bg-white dark:bg-slate-900 border border-[#FDE68A] dark:border-amber-500/25 text-sm font-semibold text-[#111827] dark:text-slate-100 min-h-[44px]"
+            >
+              <span>Seguir mi pedido</span>
+              <PackageSearch className="h-4 w-4 text-[#D97706] shrink-0" />
+            </Link>
+
             {[
+              { href: '#caminos', label: 'Para clientes y vendedores' },
               { href: '#beneficios', label: 'Lo que gana tu negocio' },
               { href: '#pantallas', label: 'Cómo se ve por dentro' },
               { href: '#pasos', label: 'Cómo empiezas' },
-              { href: '#oferta', label: 'Oferta de lanzamiento' },
+              { href: '#planes', label: 'Planes y precios' },
               { href: '#demo', label: 'Ver tienda de prueba' },
               { href: '#preguntas', label: 'Preguntas frecuentes' },
             ].map((item) => (
@@ -323,15 +376,6 @@ export default function PatiPlusLanding() {
                 <ChevronRight className="h-4 w-4 text-[#D97706] shrink-0" />
               </a>
             ))}
-
-            <Link
-              to="/"
-              onClick={() => setMobileNavOpen(false)}
-              className="flex items-center justify-between px-3.5 py-3 rounded-xl bg-[#F9F4E8] dark:bg-amber-500/10 border border-[#FDE68A] dark:border-amber-500/30 text-sm font-bold text-[#6C3C0C] dark:text-amber-300 min-h-[44px]"
-            >
-              <span>Explorar toda la Plaza</span>
-              <StoreIcon className="h-4 w-4 text-[#D97706] shrink-0" />
-            </Link>
 
             <Button
               type="button"
@@ -368,12 +412,12 @@ export default function PatiPlusLanding() {
             )}
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-b from-[#FFFCF5]/88 via-[#FFFCF5]/94 to-[#FFFCF5]/98 dark:from-slate-900/90 dark:via-slate-900/95 dark:to-slate-950/98 pointer-events-none"
+              className="absolute inset-0 bg-gradient-to-b from-[#FFFCF5]/90 via-[#FFFCF5]/95 to-[#FFFCF5]/99 dark:from-slate-900/92 dark:via-slate-900/96 dark:to-slate-950/99 pointer-events-none"
             />
 
             <div className="relative z-10 px-5 py-7 sm:px-8 sm:py-9">
               <div className="text-xs font-bold uppercase tracking-[0.08em] text-[#D97706] dark:text-amber-400">
-                Para Mipymes, TCP y mayoristas · Toda Cuba
+                Para Mipymes, TCP, mayoristas y compradores · Toda Cuba
               </div>
 
               <h1
@@ -388,10 +432,9 @@ export default function PatiPlusLanding() {
               </h1>
 
               <p className="text-base sm:text-[18px] text-[#374151] dark:text-slate-300 leading-relaxed mb-6 max-w-[58ch]">
-                PaTí es la plaza digital donde tu negocio vende sin cargar
-                cuarenta fotos por WhatsApp. Tu catálogo con precios, tu stock
-                al día y los pedidos con el total ya calculado, en una página
-                que tus clientes abren desde el móvil.
+                PaTí es la plaza digital donde tu negocio vende sin mandar
+                cuarenta fotos por WhatsApp, y donde cada cliente encuentra
+                productos y precios reales en su municipio sin descargar nada.
               </p>
 
               <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 mb-2">
@@ -404,21 +447,131 @@ export default function PatiPlusLanding() {
                   <ArrowRight className="h-4 w-4 shrink-0" />
                 </button>
 
+                <Link
+                  to="/plaza"
+                  className="inline-flex items-center justify-center gap-2 font-bold text-base px-5 py-3.5 rounded-[14px] border-2 border-[#D97706] dark:border-amber-500/60 bg-white/95 dark:bg-slate-800/95 text-[#6C3C0C] dark:text-amber-300 hover:bg-[#F9F4E8] dark:hover:bg-slate-800 transition-colors"
+                >
+                  <ShoppingBag className="h-4 w-4 shrink-0" />
+                  <span>Explorar tiendas</span>
+                </Link>
+
                 <a
                   href={WHATSAPP_ADVISOR_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 font-bold text-base px-6 py-3.5 rounded-[14px] bg-[#25D366] hover:bg-[#1EBE5D] text-white transition-colors"
+                  className="inline-flex items-center justify-center gap-2 font-bold text-base px-5 py-3.5 rounded-[14px] bg-[#25D366] hover:bg-[#1EBE5D] text-white transition-colors"
                 >
                   <MessageCircle className="h-4 w-4 shrink-0" />
-                  <span>Hablar por WhatsApp</span>
+                  <span>WhatsApp</span>
                 </a>
               </div>
 
               <p className="text-[13px] text-[#374151] dark:text-slate-400 mt-3">
                 Se usa desde el navegador. Sin descargar nada. 14 días de
-                prueba.
+                prueba para negocios · Acceso libre para compradores.
               </p>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 0: DUAL HOOK FOR BUYERS & SELLERS */}
+        <section id="caminos" className="scroll-mt-20 py-6">
+          <h2 className="font-display text-xl sm:text-[26px] font-bold tracking-tight text-[#111827] dark:text-white mb-1.5">
+            ¿Vienes a comprar o a vender?
+          </h2>
+          <p className="text-[15px] text-[#374151] dark:text-slate-400 mb-4.5">
+            Dos caminos claros dentro de la misma plaza.
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {/* Hook 1: Compradores */}
+            <div className="bg-[#F9F4E8] dark:bg-slate-900 border-2 border-[#FDE68A] dark:border-amber-500/30 rounded-2xl p-5 flex flex-col justify-between gap-4">
+              <div className="space-y-2.5">
+                <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#6C3C0C] dark:text-amber-400">
+                  Para clientes y revendedores
+                </div>
+                <h3 className="font-display text-lg font-bold text-[#111827] dark:text-white">
+                  Busca, compara y pide directo
+                </h3>
+                <ul className="space-y-2 text-[14px] text-[#374151] dark:text-slate-300">
+                  <li className="flex items-start gap-2">
+                    <Check className="h-4 w-4 text-[#D97706] shrink-0 mt-0.5" />
+                    <span>
+                      Compara precios en CUP, MLC o USD por municipio antes de salir de casa.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="h-4 w-4 text-[#D97706] shrink-0 mt-0.5" />
+                    <span>
+                      Ahorra comprando por cajas, sacos o fardos con descuento visible.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="h-4 w-4 text-[#D97706] shrink-0 mt-0.5" />
+                    <span>
+                      Sin crear cuenta ni instalar apps, directo al WhatsApp del comercio.
+                    </span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Link
+                  to="/plaza"
+                  className="inline-flex items-center justify-center gap-1.5 font-bold text-sm px-4 py-2.5 rounded-xl bg-[#6C3C0C] hover:bg-[#522D09] dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 transition-colors"
+                >
+                  <StoreIcon className="h-4 w-4 shrink-0" />
+                  <span>Ver tiendas activas</span>
+                </Link>
+                <Link
+                  to="/seguir-pedido"
+                  className="inline-flex items-center justify-center gap-1.5 font-semibold text-xs px-3 py-2.5 rounded-xl border border-[#FDE68A] dark:border-amber-500/30 bg-white/80 dark:bg-slate-800 text-[#6C3C0C] dark:text-amber-300 hover:border-[#D97706] transition-colors"
+                >
+                  <PackageSearch className="h-3.5 w-3.5 shrink-0" />
+                  <span>Seguir pedido</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Hook 2: Vendedores */}
+            <div className="bg-white dark:bg-slate-900 border-2 border-[#D97706] dark:border-amber-500/50 rounded-2xl p-5 flex flex-col justify-between gap-4">
+              <div className="space-y-2.5">
+                <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#D97706] dark:text-amber-400">
+                  Para negocios, TCP y mayoristas
+                </div>
+                <h3 className="font-display text-lg font-bold text-[#111827] dark:text-white">
+                  Organiza tu catálogo y vende más
+                </h3>
+                <ul className="space-y-2 text-[14px] text-[#374151] dark:text-slate-300">
+                  <li className="flex items-start gap-2">
+                    <Check className="h-4 w-4 text-[#25D366] shrink-0 mt-0.5" />
+                    <span>
+                      Sube tus productos en 15 minutos con enlace propio para compartir.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="h-4 w-4 text-[#25D366] shrink-0 mt-0.5" />
+                    <span>
+                      Stock en vivo, escalas mayoristas y ticket en cada pedido.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="h-4 w-4 text-[#25D366] shrink-0 mt-0.5" />
+                    <span>
+                      14 días gratis para comprobar que ahorras tiempo antes de pagar.
+                    </span>
+                  </li>
+                </ul>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleCreateStore}
+                className="inline-flex items-center justify-center gap-2 font-bold text-sm px-4 py-2.5 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white transition-colors cursor-pointer w-full sm:w-auto self-start"
+              >
+                <span>Crear mi tienda gratis</span>
+                <ArrowRight className="h-4 w-4 shrink-0" />
+              </button>
             </div>
           </div>
         </section>
@@ -449,62 +602,62 @@ export default function PatiPlusLanding() {
           </ul>
         </section>
 
-        {/* SECTION 2: HOW IT LOOKS INSIDE (2 REAL SCREEN CARDS) */}
+        {/* SECTION 2: HOW IT LOOKS INSIDE (ORIGINAL LANDING PHOTOS, UNCROPPED) */}
         <section id="pantallas" className="scroll-mt-20 py-7">
           <h2 className="font-display text-xl sm:text-[26px] font-bold tracking-tight text-[#111827] dark:text-white mb-1.5">
             Cómo se ve por dentro
           </h2>
           <p className="text-[15px] text-[#374151] dark:text-slate-400 mb-4.5">
-            Tres pantallas del mismo link: catálogo, pedido y ticket.
+            Catálogo, pedido y ticket dentro del mismo link.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <figure className="m-0 rounded-[20px] overflow-hidden border-2 border-[#D97706] dark:border-amber-500/60 bg-white dark:bg-slate-900 shadow-[0_10px_26px_rgba(108,60,12,0.12)] dark:shadow-none">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <figure className="m-0 rounded-[20px] overflow-hidden border-2 border-[#D97706] dark:border-amber-500/60 bg-white dark:bg-slate-900 shadow-[0_10px_26px_rgba(108,60,12,0.12)] dark:shadow-none flex flex-col">
               {!catalogImgFailed ? (
                 <img
                   src={landingCatalogImg}
                   alt="Catálogo de una tienda en PaTí visto desde el móvil"
                   referrerPolicy="no-referrer"
                   onError={() => setCatalogImgFailed(true)}
-                  className="w-full h-[200px] object-cover block"
+                  className="w-full aspect-[31/21] object-cover object-center block"
                 />
               ) : (
-                <div className="w-full h-[200px] bg-gradient-to-br from-[#F9F4E8] to-[#FDE68A]/50 dark:from-slate-800 dark:to-amber-950/40 flex items-center justify-center text-[#6C3C0C] dark:text-amber-300 font-display font-bold">
+                <div className="w-full aspect-[31/21] bg-gradient-to-br from-[#F9F4E8] to-[#FDE68A]/50 dark:from-slate-800 dark:to-amber-950/40 flex items-center justify-center text-[#6C3C0C] dark:text-amber-300 font-display font-bold">
                   Vista de Catálogo Móvil
                 </div>
               )}
-              <figcaption className="relative -mt-10 mx-2.5 mb-2.5 bg-[#FFFCF5]/92 dark:bg-slate-900/92 backdrop-blur-sm border border-[#FDE68A] dark:border-amber-500/30 rounded-[14px] px-3 py-2.5">
+              <figcaption className="bg-[#FFFCF5] dark:bg-slate-900 border-t border-[#FDE68A] dark:border-amber-500/30 px-4 py-3.5 flex-1">
                 <b className="block text-[15px] font-display font-bold text-[#111827] dark:text-white">
                   Tu catálogo
                 </b>
                 <span className="block text-[13px] text-[#374151] dark:text-slate-300 leading-snug mt-0.5">
-                  Fotos, precio al detal y precio por mayor. Se abre en el
+                  Fotos, precio al detalle y precio por mayor. Se abre directo en el
                   navegador, sin instalar nada.
                 </span>
               </figcaption>
             </figure>
 
-            <figure className="m-0 rounded-[20px] overflow-hidden border-2 border-[#D97706] dark:border-amber-500/60 bg-white dark:bg-slate-900 shadow-[0_10px_26px_rgba(108,60,12,0.12)] dark:shadow-none">
+            <figure className="m-0 rounded-[20px] overflow-hidden border-2 border-[#D97706] dark:border-amber-500/60 bg-white dark:bg-slate-900 shadow-[0_10px_26px_rgba(108,60,12,0.12)] dark:shadow-none flex flex-col">
               {!orderImgFailed ? (
                 <img
                   src={landingOrderImg}
-                  alt="Pedido por caja y saco en una tienda mayorista"
+                  alt="Pedido calculado dentro de una tienda en PaTí"
                   referrerPolicy="no-referrer"
                   onError={() => setOrderImgFailed(true)}
-                  className="w-full h-[200px] object-cover block"
+                  className="w-full aspect-[31/21] object-cover object-center block"
                 />
               ) : (
-                <div className="w-full h-[200px] bg-gradient-to-br from-[#F9F4E8] to-[#FDE68A]/50 dark:from-slate-800 dark:to-amber-950/40 flex items-center justify-center text-[#6C3C0C] dark:text-amber-300 font-display font-bold">
-                  Pedido Mayorista Calculado
+                <div className="w-full aspect-[31/21] bg-gradient-to-br from-[#F9F4E8] to-[#FDE68A]/50 dark:from-slate-800 dark:to-amber-950/40 flex items-center justify-center text-[#6C3C0C] dark:text-amber-300 font-display font-bold">
+                  Pedido Calculado
                 </div>
               )}
-              <figcaption className="relative -mt-10 mx-2.5 mb-2.5 bg-[#FFFCF5]/92 dark:bg-slate-900/92 backdrop-blur-sm border border-[#FDE68A] dark:border-amber-500/30 rounded-[14px] px-3 py-2.5">
+              <figcaption className="bg-[#FFFCF5] dark:bg-slate-900 border-t border-[#FDE68A] dark:border-amber-500/30 px-4 py-3.5 flex-1">
                 <b className="block text-[15px] font-display font-bold text-[#111827] dark:text-white">
                   Tu pedido
                 </b>
                 <span className="block text-[13px] text-[#374151] dark:text-slate-300 leading-snug mt-0.5">
-                  El cliente elige, ve su escala y el total se calcula solo. A
-                  ti te llega armado.
+                  El cliente elige unidades o empaques, ve su escala y el total se
+                  calcula solo. A ti te llega armado.
                 </span>
               </figcaption>
             </figure>
@@ -543,73 +696,187 @@ export default function PatiPlusLanding() {
           </div>
         </section>
 
-        {/* SECTION 4: PLAN FUNDADOR LAUNCH OFFER */}
-        <section id="oferta" className="scroll-mt-20 py-7">
-          <h2 className="font-display text-xl sm:text-[26px] font-bold tracking-tight text-[#111827] dark:text-white mb-1.5">
-            Oferta de lanzamiento
-          </h2>
-          <p className="text-[15px] text-[#374151] dark:text-slate-400 mb-4.5">
-            Plan Fundador, hasta el{' '}
-            {fundadorOffer.isAvailable
-              ? fundadorOffer.endsAtDateStr || '31 de enero de 2027'
-              : '31 de enero de 2027'}
-            .
-          </p>
+        {/* SECTION 4: LAUNCH OFFER (WHILE ACTIVE) + PERMANENT PLANS ALWAYS EXPLAINED */}
+        <section id="planes" className="scroll-mt-20 py-7 space-y-6">
+          {fundadorOffer.isAvailable ? (
+            <>
+              <div>
+                <h2 className="font-display text-xl sm:text-[26px] font-bold tracking-tight text-[#111827] dark:text-white mb-1.5">
+                  Oferta de lanzamiento
+                </h2>
+                <p className="text-[15px] text-[#374151] dark:text-slate-400">
+                  Plan Fundador, disponible hasta el {fundadorDeadlineLabel}.
+                </p>
+              </div>
 
-          <div className="bg-white dark:bg-slate-900 border-2 border-[#FDE68A] dark:border-amber-500/35 rounded-[22px] p-5.5 sm:p-6">
-            <div className="text-[#9CA3AF] line-through font-bold text-[17px] tabular-nums">
-              {formatCup(proMonthly)} CUP/mes
+              <div className="bg-white dark:bg-slate-900 border-2 border-[#D97706] dark:border-amber-500/60 rounded-[22px] p-5.5 sm:p-6">
+                <div className="text-[#9CA3AF] line-through font-bold text-[17px] tabular-nums">
+                  {formatCup(proMonthly)} CUP/mes
+                </div>
+
+                <div className="flex items-baseline gap-2 flex-wrap mt-0.5 mb-2.5 tabular-nums">
+                  <b
+                    className="font-display font-extrabold text-[#D97706] dark:text-amber-400 tracking-tight"
+                    style={{ fontSize: 'clamp(2.1rem, 8vw, 2.9rem)' }}
+                  >
+                    {formatCup(fundadorMonthly)} CUP
+                  </b>
+                  <span className="text-[15px] font-semibold text-[#374151] dark:text-slate-300">
+                    el primer mes
+                  </span>
+                </div>
+
+                <p className="text-[15px] text-[#6C3C0C] dark:text-amber-200 leading-relaxed">
+                  Luego {fundadorOffer.bonusMonths} meses a{' '}
+                  <b>{formatCup(estandarMonthly)} CUP</b> (tarifa Estándar){' '}
+                  <b>conservando Pro + IA</b>. Después, el plan que tú elijas.
+                </p>
+
+                <div className="mt-4 pt-3.5 border-t border-[#FDE68A] dark:border-amber-500/20 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] font-semibold text-[#6C3C0C] dark:text-amber-300">
+                  <span>Alta hasta el {fundadorDeadlineLabel}</span>
+                  <span aria-hidden="true" className="text-[#D97706]">
+                    ·
+                  </span>
+                  <span>5 plazas por provincia (una por municipio)</span>
+                  <span aria-hidden="true" className="text-[#D97706]">
+                    ·
+                  </span>
+                  <span>14 días de prueba</span>
+                </div>
+
+                <p className="text-[13px] text-[#374151] dark:text-slate-400 mt-3.5 leading-relaxed">
+                  Sin tarjeta internacional. Sin contrato. Se paga por
+                  adelantado del mes, por Transfermóvil o EnZona.
+                </p>
+
+                <div className="mt-4">
+                  <button
+                    type="button"
+                    onClick={handleCreateStore}
+                    className="inline-flex items-center justify-center gap-2 font-bold text-sm px-5 py-3 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white transition-colors cursor-pointer"
+                  >
+                    <span>Activar Plan Fundador (14 días gratis primero)</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" />
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div>
+              <h2 className="font-display text-xl sm:text-[26px] font-bold tracking-tight text-[#111827] dark:text-white mb-1.5">
+                Planes claros, sin contratos
+              </h2>
+              <p className="text-[15px] text-[#374151] dark:text-slate-400">
+                Empieza con 14 días gratis y elige el plan que acompaña tu
+                ritmo de ventas.
+              </p>
+            </div>
+          )}
+
+          {/* PERMANENT PLANS (ALWAYS VISIBLE & WELL EXPLAINED, BECOMES PRIMARY WHEN FUNDADOR EXPIRES) */}
+          <div className="space-y-3">
+            {fundadorOffer.isAvailable && (
+              <div>
+                <h3 className="font-display text-lg font-bold text-[#111827] dark:text-white">
+                  Planes permanentes después del lanzamiento
+                </h3>
+                <p className="text-[14px] text-[#374151] dark:text-slate-400">
+                  Así quedan los planes habituales cuando vence la oferta Fundador, sin letras pequeñas.
+                </p>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {permanentPlans.map((plan) => {
+                const isProHighlighted = !fundadorOffer.isAvailable && plan.id === 'pro';
+                const isUsd = plan.primaryCurrency === 'USD';
+                const mainPrice =
+                  plan.id === 'trial'
+                    ? '0 CUP'
+                    : isUsd
+                    ? `$${plan.monthlyPriceUSD} USD`
+                    : `${formatCup(plan.monthlyPriceCUP)} CUP`;
+                const cycleDesc =
+                  plan.id === 'trial'
+                    ? '14 días para probar'
+                    : isUsd
+                    ? `al mes · $${plan.annualPriceUSD} USD/año`
+                    : `al mes · ${formatCup(plan.annualPriceCUP)} CUP/año`;
+
+                return (
+                  <div
+                    key={plan.id}
+                    className={`rounded-2xl p-5 flex flex-col justify-between gap-4 bg-white dark:bg-slate-900 ${
+                      isProHighlighted
+                        ? 'border-2 border-[#D97706] dark:border-amber-500'
+                        : 'border border-[#FDE68A] dark:border-amber-500/25'
+                    }`}
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-bold uppercase tracking-[0.06em] text-[#D97706] dark:text-amber-400">
+                          {plan.badge}
+                        </span>
+                        <span className="text-[11px] font-semibold text-[#6C3C0C] dark:text-slate-400">
+                          {plan.id === 'diaspora'
+                            ? 'Zelle'
+                            : plan.id === 'trial'
+                            ? 'Sin tarjeta'
+                            : 'Transfermóvil / EnZona'}
+                        </span>
+                      </div>
+
+                      <div>
+                        <h4 className="font-display text-lg font-bold text-[#111827] dark:text-white">
+                          {plan.name}
+                        </h4>
+                        <p className="text-[13px] text-[#374151] dark:text-slate-400 leading-snug mt-0.5">
+                          {plan.tagline}
+                        </p>
+                      </div>
+
+                      <div className="pb-3 border-b border-[#FDE68A] dark:border-amber-500/20 tabular-nums">
+                        <div className="font-display text-2xl font-extrabold text-[#111827] dark:text-white">
+                          {mainPrice}
+                        </div>
+                        <div className="text-xs font-medium text-[#374151] dark:text-slate-400 mt-0.5">
+                          {cycleDesc}
+                        </div>
+                      </div>
+
+                      <ul className="space-y-1.5 text-[13px] text-[#374151] dark:text-slate-300">
+                        {plan.features.map((feat, idx) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <Check className="h-3.5 w-3.5 text-[#25D366] shrink-0 mt-0.5" />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleCreateStore}
+                      className={`w-full py-2.5 px-4 rounded-xl font-bold text-xs transition-colors cursor-pointer ${
+                        isProHighlighted
+                          ? 'bg-[#D97706] hover:bg-[#B45309] text-white'
+                          : 'bg-[#F9F4E8] hover:bg-[#FDE68A]/60 dark:bg-slate-800 dark:hover:bg-slate-700 text-[#6C3C0C] dark:text-amber-300 border border-[#FDE68A] dark:border-amber-500/30'
+                      }`}
+                    >
+                      {plan.id === 'trial'
+                        ? 'Empezar 14 días gratis'
+                        : `Probar y elegir ${plan.name}`}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
 
-            <div className="flex items-baseline gap-2 flex-wrap mt-0.5 mb-2.5 tabular-nums">
-              <b
-                className="font-display font-extrabold text-[#D97706] dark:text-amber-400 tracking-tight"
-                style={{ fontSize: 'clamp(2.1rem, 8vw, 2.9rem)' }}
-              >
-                {formatCup(fundadorMonthly)} CUP
-              </b>
-              <span className="text-[15px] font-semibold text-[#374151] dark:text-slate-300">
-                el primer mes
-              </span>
-            </div>
-
-            <p className="text-[15px] text-[#6C3C0C] dark:text-amber-200 leading-relaxed">
-              Luego {fundadorOffer.bonusMonths} meses a{' '}
-              <b>{formatCup(estandarMonthly)} CUP</b> (tarifa Estándar){' '}
-              <b>conservando Pro + IA</b>. Después, el plan que tú elijas.
+            <p className="text-[13px] text-[#374151] dark:text-slate-400 leading-relaxed">
+              Nota: para compradores la Plaza es 100% gratis siempre. Los planes
+              son solo para dueños de tiendas al terminar sus 14 días de prueba,
+              sin comisiones sorpresa por usar tu WhatsApp ni contratos forzosos.
             </p>
-
-            {/* Clean unboxed typographic metadata strip (replaces pills cleanly) */}
-            <div className="mt-4 pt-3.5 border-t border-[#FDE68A] dark:border-amber-500/20 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] font-semibold text-[#6C3C0C] dark:text-amber-300">
-              <span>
-                Alta hasta el{' '}
-                {fundadorOffer.endsAtDateStr || '31 de enero de 2027'}
-              </span>
-              <span aria-hidden="true" className="text-[#D97706]">
-                ·
-              </span>
-              <span>5 plazas por provincia (una por municipio)</span>
-              <span aria-hidden="true" className="text-[#D97706]">
-                ·
-              </span>
-              <span>14 días de prueba</span>
-            </div>
-
-            <p className="text-[13px] text-[#374151] dark:text-slate-400 mt-3.5 leading-relaxed">
-              Sin tarjeta internacional. Sin contrato. Se paga por adelantado
-              del mes, por Transfermóvil o Enzona.
-            </p>
-
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={handleCreateStore}
-                className="inline-flex items-center justify-center gap-2 font-bold text-sm px-5 py-3 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white transition-colors cursor-pointer"
-              >
-                <span>Activar Plan Fundador (14 días gratis primero)</span>
-                <ArrowRight className="h-4 w-4 shrink-0" />
-              </button>
-            </div>
           </div>
         </section>
 
@@ -620,25 +887,33 @@ export default function PatiPlusLanding() {
               Míralo antes de decidir
             </h2>
             <p className="text-[15px] text-[#374151] dark:text-slate-300 mb-4 leading-relaxed">
-              Hay tiendas de prueba abiertas. Entra, toca el catálogo y haz un
-              pedido sin crear cuenta.
+              Hay tiendas reales y una tienda de prueba abiertas. Entra, toca el
+              catálogo, compara precios y haz un pedido sin crear cuenta.
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5">
               <Link
                 to={`/store/${TRIAL_STORE_SLUG}`}
-                className="inline-flex items-center justify-center gap-2 font-bold text-[15px] px-5 py-3 rounded-[14px] border-2 border-[#FDE68A] dark:border-amber-500/40 bg-white/80 dark:bg-slate-800/80 text-[#6C3C0C] dark:text-amber-300 hover:border-[#D97706] transition-colors"
+                className="inline-flex items-center justify-center gap-2 font-bold text-[15px] px-5 py-3 rounded-[14px] border-2 border-[#D97706] dark:border-amber-500/50 bg-white/90 dark:bg-slate-800/90 text-[#6C3C0C] dark:text-amber-300 hover:bg-white transition-colors"
               >
                 <span>Ver la tienda de prueba</span>
                 <ExternalLink className="h-4 w-4 shrink-0" />
               </Link>
 
               <Link
-                to="/"
-                className="inline-flex items-center justify-center gap-1.5 font-semibold text-sm px-4 py-3 rounded-[14px] text-[#6C3C0C] dark:text-amber-300 hover:underline underline-offset-4"
+                to="/plaza"
+                className="inline-flex items-center justify-center gap-1.5 font-bold text-sm px-4 py-3 rounded-[14px] bg-[#6C3C0C] hover:bg-[#522D09] dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 transition-colors"
               >
                 <StoreIcon className="h-4 w-4 shrink-0" />
-                <span>Explorar toda la Plaza</span>
+                <span>Entrar a la Plaza</span>
+              </Link>
+
+              <Link
+                to="/seguir-pedido"
+                className="inline-flex items-center justify-center gap-1.5 font-semibold text-sm px-3 py-3 rounded-[14px] text-[#6C3C0C] dark:text-amber-300 hover:underline underline-offset-4"
+              >
+                <PackageSearch className="h-4 w-4 shrink-0" />
+                <span>Seguir pedido</span>
               </Link>
             </div>
 
@@ -743,10 +1018,17 @@ export default function PatiPlusLanding() {
 
           <p className="text-[13px] text-[#374151] dark:text-slate-300">
             <Link
-              to="/"
+              to="/plaza"
               className="font-bold text-[#6C3C0C] dark:text-amber-300 hover:underline underline-offset-4"
             >
-              {displayHost}
+              Explorar la Plaza
+            </Link>
+            {' · '}
+            <Link
+              to={`/store/${TRIAL_STORE_SLUG}`}
+              className="font-semibold text-[#6C3C0C] dark:text-amber-300 hover:underline underline-offset-4"
+            >
+              Tienda de prueba
             </Link>
             {' · '}
             <Link
@@ -771,7 +1053,7 @@ export default function PatiPlusLanding() {
           </p>
 
           <p className="text-[13px] text-[#374151] dark:text-slate-400">
-            Dirección administrativa: Playa Santa Lucía, Nuevitas, Camagüey.
+            Camagüey, Cuba.
           </p>
 
           <p className="pt-2 text-[13px] font-bold text-[#D97706] dark:text-amber-400">

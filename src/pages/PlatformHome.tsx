@@ -977,7 +977,7 @@ export default function PlatformHome() {
         <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
           {platformSettings?.logo &&
           !['/pati_cart_logo.png', '/pati_store_cart.jpg', '/pati_cart_badge.jpg', '/pati-logo.png', '/logo.svg'].includes(platformSettings.logo) ? (
-            <Link to="/" className="flex items-center gap-2 sm:gap-3 group min-w-0 shrink-0">
+            <Link to="/plaza" className="flex items-center gap-2 sm:gap-3 group min-w-0 shrink-0">
               <div className="h-10 w-10 sm:h-12 sm:w-12 aspect-square bg-white rounded-xl sm:rounded-2xl flex items-center justify-center shadow-md border border-amber-500/40 group-hover:scale-105 transition-transform overflow-hidden p-0.5 shrink-0">
                 <img src={getProxyImageUrl(platformSettings.logo)} alt="Logo PaTí" className="h-full w-full object-contain" referrerPolicy="no-referrer" />
               </div>
@@ -988,7 +988,7 @@ export default function PlatformHome() {
             </Link>
           ) : (
             <div className="min-w-0 shrink-0">
-              <PlatformLogo variant="default" size="md" to="/" />
+              <PlatformLogo variant="default" size="md" to="/plaza" />
             </div>
           )}
 
@@ -2979,7 +2979,7 @@ export default function PlatformHome() {
       <footer className="bg-card border-t border-border py-12 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
-            <PlatformLogo variant="default" size="sm" to="/" />
+            <PlatformLogo variant="default" size="sm" to="/plaza" />
             <p className="text-xs text-muted-foreground">
               © {new Date().getFullYear()} {(/plaza digital/i.test(platformSettings?.name || '') ? platformSettings!.name : `${platformSettings?.name || 'PaTí'} Plaza Digital`)}. Todos los derechos reservados.
             </p>

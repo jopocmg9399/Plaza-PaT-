@@ -866,10 +866,10 @@ export default function Catalog() {
             size="lg"
             variant="outline"
             className="font-black px-8 h-12 rounded-2xl"
-            render={<Link to="/" />}
+            render={<Link to="/plaza" />}
             nativeButton={false}
           >
-            Volver a la plataforma
+            Volver a la Plaza
           </Button>
         </div>
       </div>
@@ -908,14 +908,14 @@ export default function Catalog() {
       params.set('target', 'products');
     }
     const qs = params.toString();
-    return qs ? `/?${qs}` : '/';
+    return qs ? `/plaza?${qs}` : '/plaza';
   })();
   const storeGeoZoneUrl = (() => {
     const params = new URLSearchParams();
     if (store.location?.province) params.set('province', store.location.province);
     if (store.location?.municipality) params.set('municipality', store.location.municipality);
     const qs = params.toString();
-    return qs ? `/?${qs}` : '/';
+    return qs ? `/plaza?${qs}` : '/plaza';
   })();
   const fallbackMarketplaceLabel = store.location?.municipality
     ? `Buscar en otros mercados de ${store.location.municipality}`
@@ -987,7 +987,7 @@ export default function Catalog() {
             size="lg"
             variant="outline"
             className="font-black px-8 h-11 rounded-2xl"
-            render={<Link to="/" />}
+            render={<Link to="/plaza" />}
             nativeButton={false}
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
@@ -1028,7 +1028,7 @@ export default function Catalog() {
           <div className="w-full max-w-7xl mx-auto flex h-16 sm:h-20 items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 lg:flex-initial">
             <Link 
-              to="/"
+              to="/plaza"
               className="h-9 sm:h-11 px-2.5 sm:px-3.5 flex items-center gap-1.5 rounded-2xl bg-muted/70 hover:bg-muted transition-all active:scale-95 text-foreground border border-border/70 shrink-0 shadow-xs"
               title="Volver a la Plaza Central de comercios de Cuba"
             >

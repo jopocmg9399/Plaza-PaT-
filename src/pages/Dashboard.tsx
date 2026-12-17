@@ -780,7 +780,7 @@ export default function Dashboard() {
               <strong className="text-foreground">Modo Demo vs. Tienda Real:</strong> En acceso sin registro guardas todo al instante en este navegador. En una Tienda Real con Google sincronizas inventario y pedidos entre teléfonos.
             </div>
 
-            <Link to="/" className="block pt-1">
+            <Link to="/plaza" className="block pt-1">
               <Button variant="ghost" className="w-full h-10 rounded-xl text-xs font-semibold">
                 <ArrowLeft className="h-4 w-4 mr-1.5" />
                 Volver al Catálogo Público
@@ -800,9 +800,9 @@ export default function Dashboard() {
       <div className="min-h-screen w-full max-w-full overflow-x-clip bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-3 sm:p-4 py-8 sm:py-12 md:p-8 relative">
         <div className="w-full max-w-2xl flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-6">
           <div className="flex items-center gap-2 sm:gap-3">
-            <Link to="/">
+            <Link to="/plaza">
               <Button variant="outline" className="h-10 rounded-xl px-4 text-xs font-black uppercase tracking-widest bg-white dark:bg-slate-900 border-slate-200">
-                <ArrowLeft className="h-4 w-4 mr-2" /> Volver al Inicio
+                <ArrowLeft className="h-4 w-4 mr-2" /> Volver a la Plaza
               </Button>
             </Link>
             <ThemeToggle />

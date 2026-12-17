@@ -609,7 +609,7 @@ export default function Cart() {
               </Link>
             ) : (
               <div className="min-w-0 flex-1">
-                <PlatformLogo variant="default" size="sm" to="/" />
+                <PlatformLogo variant="default" size="sm" to="/plaza" />
               </div>
             )}
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -691,7 +691,7 @@ export default function Cart() {
             </Link>
           ) : (
             <div className="min-w-0 flex-1">
-              <PlatformLogo variant="default" size="sm" to="/" />
+              <PlatformLogo variant="default" size="sm" to="/plaza" />
             </div>
           )}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">

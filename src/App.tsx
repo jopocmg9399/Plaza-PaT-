@@ -80,6 +80,14 @@ function GlobalFloatingCart() {
   const { pathname } = useLocation();
   const path = pathname.toLowerCase();
   const hideCart =
+    path === "/" ||
+    path === "/landing" ||
+    path === "/patiplus" ||
+    path === "/pati-plus" ||
+    path === "/pati+" ||
+    path === "/prosales" ||
+    path === "/vender" ||
+    path === "/unete" ||
     path.startsWith("/cart") ||
     path.startsWith("/carrito") ||
     path.startsWith("/checkout") ||
@@ -103,7 +111,11 @@ export default function App() {
               <div className="min-h-screen w-full max-w-full overflow-x-clip bg-background text-foreground font-sans antialiased transition-colors duration-300">
                 <Suspense fallback={<PageLoadingFallback />}>
                   <Routes>
-                    <Route path="/" element={<PlatformHome />} />
+                    <Route path="/" element={<PatiPlusLanding />} />
+                    <Route path="/plaza" element={<PlatformHome />} />
+                    <Route path="/Plaza" element={<PlatformHome />} />
+                    <Route path="/tiendas" element={<PlatformHome />} />
+                    <Route path="/directorio" element={<PlatformHome />} />
                     <Route path="/nosotros" element={<AboutUs />} />
                     <Route path="/about" element={<AboutUs />} />
                     <Route path="/patiplus" element={<PatiPlusLanding />} />
@@ -113,6 +125,7 @@ export default function App() {
                     <Route path="/vender" element={<PatiPlusLanding />} />
                     <Route path="/unete" element={<PatiPlusLanding />} />
                     <Route path="/landing" element={<PatiPlusLanding />} />
+                    <Route path="/Landing" element={<PatiPlusLanding />} />
                     <Route path="/seguir-pedido" element={<TrackOrder />} />
                     <Route path="/track-order" element={<TrackOrder />} />
                     <Route path="/store/:storeSlug/product/:productId" element={<ProductDetail />} />

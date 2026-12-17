@@ -112,7 +112,7 @@ interface PlatformLogoProps {
 export default function PlatformLogo({
   variant = 'full',
   size = 'md',
-  to = '/',
+  to = '/plaza',
   className = '',
   showSubtitle = true,
 }: PlatformLogoProps) {

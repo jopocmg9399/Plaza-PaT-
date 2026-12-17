@@ -91,14 +91,14 @@ export default function TrackOrder() {
         <div className="max-w-5xl mx-auto h-16 px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <Link
-              to="/"
+              to="/plaza"
               className="h-9 px-2.5 sm:px-3 rounded-xl bg-muted/70 hover:bg-muted border border-border flex items-center gap-1.5 text-xs font-bold shrink-0"
             >
               <ArrowLeft className="h-4 w-4 text-amber-500 shrink-0" />
               <span>Plaza</span>
             </Link>
             <div className="min-w-0">
-              <PlatformLogo variant="default" size="sm" to="/" />
+              <PlatformLogo variant="default" size="sm" to="/plaza" />
             </div>
           </div>
           <div className="shrink-0">

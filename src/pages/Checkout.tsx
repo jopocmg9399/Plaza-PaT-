@@ -1208,7 +1208,7 @@ export default function Checkout() {
       <div className="min-h-screen w-full max-w-full overflow-x-clip bg-background text-foreground flex flex-col">
         <header className="sticky top-0 z-50 w-full max-w-full border-b bg-background/80 backdrop-blur-md">
           <div className="w-full max-w-7xl flex h-16 sm:h-20 items-center justify-between gap-2 px-3 sm:px-6 mx-auto">
-            <Link to="/" className="flex items-center gap-3 group min-w-0">
+            <Link to="/plaza" className="flex items-center gap-3 group min-w-0">
             {s.logo ? (
               <div className="h-10 w-10 sm:h-14 sm:w-14 aspect-square rounded-xl sm:rounded-2xl border border-border bg-card p-1 shadow-sm group-hover:scale-105 transition-transform shrink-0 flex items-center justify-center overflow-hidden">
                 <img src={getProxyImageUrl(s.logo)} alt={s.name} className="h-full w-full object-contain" referrerPolicy="no-referrer" />

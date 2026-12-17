@@ -598,7 +598,7 @@ export default function ProductDetail() {
         )}
         {/* Breadcrumbs */}
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-muted-foreground pr-16 sm:pr-0">
-          <Link to="/" className="hover:text-primary transition-colors">Plaza Central</Link>
+          <Link to="/plaza" className="hover:text-primary transition-colors">Plaza Central</Link>
           <ChevronRight className="h-3.5 w-3.5" />
           <Link to={catalogPath} className="hover:text-primary transition-colors">{store.name}</Link>
           <ChevronRight className="h-3.5 w-3.5" />

@@ -125,7 +125,7 @@ export default function AboutUs() {
               <span className="hidden sm:inline">Volver</span>
             </Button>
 
-            <Link to="/" className="flex items-center gap-2 group min-w-0">
+            <Link to="/plaza" className="flex items-center gap-2 group min-w-0">
               <PaTiEmblem size={34} />
               <div className="flex flex-col min-w-0">
                 <span className="font-black text-sm sm:text-base leading-none tracking-tight group-hover:text-amber-500 transition-colors truncate">
@@ -139,7 +139,7 @@ export default function AboutUs() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <Link to="/">
+            <Link to="/plaza">
               <Button 
                 variant="ghost" 
                 size="sm"

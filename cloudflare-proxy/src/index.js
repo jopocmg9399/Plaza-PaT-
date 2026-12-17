@@ -1,7 +1,8 @@
-const ORIGIN = "https://ais-pre-hpet6spj6ibymy3l66o5fb-447968561671.us-east1.run.app";
+const DEFAULT_ORIGIN = "https://ais-pre-hpet6spj6ibymy3l66o5fb-447968561671.us-east1.run.app";
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
+    const ORIGIN = (env && env.ORIGIN) ? String(env.ORIGIN).trim().replace(/\/+$/, "") : DEFAULT_ORIGIN;
     const incomingUrl = new URL(request.url);
     const originHost = new URL(ORIGIN).host;
     const targetUrl = new URL(incomingUrl.pathname + incomingUrl.search, ORIGIN);
