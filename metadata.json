@@ -1,0 +1,10 @@
+{
+  "name": "PaTi Plaza Digital",
+  "description": "Plataforma multi-tienda escalable para el comercio cubano, con gestión de comisiones, agrupamiento regional y asistente inteligente de élite.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

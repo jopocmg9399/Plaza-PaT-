@@ -1,0 +1,890 @@
+{
+  "stores": [
+    {
+      "id": "tienda-demo-pati",
+      "storeImage": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=800&q=80",
+      "ownerPhone": "5352000000",
+      "status": "active",
+      "slug": "supermercado-central",
+      "settings": {
+        "phone": "5352000000",
+        "name": "Supermercado Central PaTí",
+        "logo": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=300&q=80",
+        "mainCurrency": "CUP",
+        "exchangeRates": {
+          "CUP": 1,
+          "USD": 330,
+          "MLC": 320
+        },
+        "description": "Venta de víveres, aseo y productos de primera necesidad.",
+        "cupPaymentInstructions": "Pago en efectivo o Transfermóvil.",
+        "address": "Calle Martí #45, Sagua la Grande",
+        "enabledCurrencies": [
+          "CUP",
+          "MLC",
+          "USD"
+        ],
+        "storeImage": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=800&q=80",
+        "whatsappNumber": "5352000000",
+        "activePaymentMethods": [
+          "cash",
+          "transfer"
+        ]
+      },
+      "featured": true,
+      "description": "Tu tienda de confianza en Sagua la Grande. Ofertas en víveres, aseo y artículos de primera necesidad.",
+      "location": {
+        "address": "Calle Martí #45, Sagua la Grande, Villa Clara",
+        "municipality": "Sagua la Grande",
+        "locality": "Centro Pueblo",
+        "province": "Villa Clara"
+      },
+      "createdAt": 1794770620648,
+      "logo": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=300&q=80",
+      "name": "Supermercado Central PaTí",
+      "ownerId": "demo-owner-id",
+      "ownerName": "Carlos Pérez",
+      "commissionRate": 5,
+      "active": true
+    },
+    {
+      "id": "tienda-prueba-bodega-vedado",
+      "storeImage": "/bodega_criolla_destacada.jpg",
+      "name": "PaTí",
+      "description": "Tienda de prueba oficial PaTí de víveres, aseo y bebidas con atención personalizada y pedidos directos vía WhatsApp en La Habana.",
+      "logo": "/bodega_criolla_logo.png",
+      "commissionRate": 5,
+      "location": {
+        "locality": "Vedado",
+        "coordinates": {
+          "lng": -82.3842,
+          "lat": 23.1388
+        },
+        "address": "Calle 23 e/ L y M, Edificio 45, Vedado, La Habana",
+        "province": "La Habana",
+        "municipality": "Plaza de la Revolución"
+      },
+      "featured": true,
+      "ownerPhone": "5352345678",
+      "active": true,
+      "trialEndsAt": 1774609600000,
+      "createdAt": 1773400000000,
+      "isVerified": false,
+      "settings": {
+        "logo": "/bodega_criolla_logo.png",
+        "address": "Calle 23 e/ L y M, Edificio 45, Vedado, La Habana",
+        "homeDeliveryZones": [
+          {
+            "name": "Vedado / Plaza",
+            "price": 200,
+            "id": "zone-vedado",
+            "estimatedTime": "25 - 40 min"
+          },
+          {
+            "id": "zone-nuevo-vedado",
+            "estimatedTime": "30 - 45 min",
+            "price": 250,
+            "name": "Nuevo Vedado / Puentes Grandes"
+          },
+          {
+            "name": "Centro Habana / Habana Vieja",
+            "id": "zone-centro-habana",
+            "estimatedTime": "35 - 50 min",
+            "price": 300
+          },
+          {
+            "name": "Miramar / Playa",
+            "id": "zone-playa",
+            "estimatedTime": "40 - 60 min",
+            "price": 380
+          },
+          {
+            "id": "zone-cerro",
+            "estimatedTime": "40 - 60 min",
+            "name": "Cerro / 10 de Octubre",
+            "price": 350
+          }
+        ],
+        "mainCurrency": "CUP",
+        "name": "PaTí",
+        "mlcPaymentInstructions": "Transferencia a tarjeta magnética MLC (BPA/BANDEC/Metropolitano).",
+        "homeDeliveryPricePerKm": 50,
+        "homeDeliveryEnabled": true,
+        "banner": "/bodega_criolla_banner.jpg",
+        "homeDeliveryPlaces": "",
+        "deliveryFee": 250,
+        "cupPaymentInstructions": "Pago en efectivo al mensajero contra entrega, o por transferencia Transfermóvil/EnZona al recibir el resumen por WhatsApp.",
+        "freeDeliveryThreshold": 7500,
+        "lowStockThreshold": 10,
+        "homeDeliveryMaxDistance": 30,
+        "affiliateMode": "recommendation",
+        "enabledCurrencies": [
+          "CUP",
+          "MLC",
+          "USD"
+        ],
+        "socialLinks": {
+          "instagram": "https://instagram.com/bodegavedadocuba",
+          "facebook": "https://facebook.com/bodegavedadocuba",
+          "whatsapp": "5352345678"
+        },
+        "openingHours": "Lunes a Sábado: 8:30 AM - 7:30 PM | Domingos: 9:00 AM - 2:00 PM",
+        "phone": "5352345678",
+        "protectedMarginEnabled": true,
+        "minOrderAmount": 400,
+        "deliveryFeePerKm": 45,
+        "homeDeliveryMinDistance": 1,
+        "autoApplyProtectedPrice": true,
+        "commissionRate": 5,
+        "defaultCeilingMarginPercent": 40,
+        "minProfitMargin": 15,
+        "zelleInstructions": "Transferencia en USD vía Zelle. Solicita la cuenta Zelle verificada de la tienda al confirmar tu pedido por WhatsApp e indica el # de pedido en la nota.",
+        "exchangeRates": {
+          "CUP": 1,
+          "EUR": 360,
+          "USD": 335,
+          "MLC": 325
+        },
+        "marginCalculationMode": "margin",
+        "activePaymentMethods": [
+          "cash",
+          "transfer",
+          "zelle"
+        ],
+        "homeDeliveryPriceType": "by_distance",
+        "affiliateSystemEnabled": true,
+        "storeImage": "/bodega_criolla_destacada.jpg",
+        "telegramUsername": "bodega_vedado_cuba",
+        "homeDeliveryPrice": 200,
+        "suggestedBundles": [
+          {
+            "id": "bundle-domingo-familiar",
+            "title": "Almuerzo Familiar de Domingo (4 personas)",
+            "description": "Arroz Criollo 1 kg, Frijol Negro 1 kg, Pollo Entero 2 kg, Aceite 1 L y 4 TuKola bien frías.",
+            "productIds": [
+              "prod-tienda-prueba-bodega-vedado-1",
+              "prod-tienda-prueba-bodega-vedado-3",
+              "prod-tienda-prueba-bodega-vedado-4",
+              "prod-tienda-prueba-bodega-vedado-2",
+              "prod-tienda-prueba-bodega-vedado-8"
+            ]
+          },
+          {
+            "id": "bundle-hogar-limpio",
+            "productIds": [
+              "prod-tienda-prueba-bodega-vedado-1",
+              "prod-tienda-prueba-bodega-vedado-2",
+              "prod-tienda-prueba-bodega-vedado-6",
+              "prod-tienda-prueba-bodega-vedado-7"
+            ],
+            "title": "Combo Despensa & Aseo del Mes",
+            "description": "Arroz, Aceite Vegetal, Detergente Multiuso 1 kg y Jabón Aloe Vera."
+          }
+        ],
+        "whatsappNumber": "5352345678",
+        "loyaltyConfig": {
+          "cupValuePerPoint": 5,
+          "enabled": true,
+          "pointsPer100CUP": 1
+        },
+        "zelleAccount": "",
+        "policies": {
+          "privacyPolicy": "Tus datos de contacto (nombre, teléfono y dirección de entrega) se utilizan exclusivamente para coordinar el envío y seguimiento de tu pedido en PaTí. No compartimos información personal con terceros ajenos a la entrega.",
+          "shippingPolicy": "Entregamos en el día para pedidos confirmados antes de las 5:00 PM en La Habana. Zonas cubiertas: Vedado, Nuevo Vedado, Centro Habana, Miramar, Playa y municipios cercanos. El envío es gratis en compras iguales o superiores a $7,500 CUP.",
+          "returnPolicy": "Revisamos cada producto antes del despacho. Si algún artículo llega dañado, abierto o diferente a lo solicitado, realiza el reporte dentro de las 24 horas posteriores a la entrega con foto por WhatsApp para reposición inmediata o reembolso."
+        },
+        "defaultCommissionType": "percentage",
+        "homeDeliveryBasePrice": 200,
+        "email": "jopocmg9399@gmail.com",
+        "description": "Tienda de prueba oficial PaTí de víveres, aseo y bebidas con atención personalizada y pedidos directos vía WhatsApp en La Habana.",
+        "defaultCommissionRate": 5,
+        "defaultProfitMargin": 30
+      },
+      "ownerName": "Jorge Pérez (Emprendedor PaTí)",
+      "ownerId": "owner_jopocmg9399",
+      "slug": "bodega-criolla-vedado-prueba",
+      "isTrial": true,
+      "banner": "/bodega_criolla_banner.jpg",
+      "status": "active"
+    }
+  ],
+  "categories": {
+    "tienda-demo-pati": [
+      {
+        "id": "cat-aseo",
+        "createdAt": 1792519934742,
+        "name": "Aseo y Limpieza",
+        "storeId": "tienda-demo-pati",
+        "description": "Productos de higiene personal y del hogar"
+      },
+      {
+        "id": "cat-bebidas",
+        "name": "Bebidas y Refrescos",
+        "storeId": "tienda-demo-pati",
+        "createdAt": 1792519935421,
+        "description": "Jugos, maltas y bebidas frías"
+      },
+      {
+        "id": "cat-viveres",
+        "description": "Alimentos esenciales para la familia",
+        "name": "Víveres y Granos",
+        "storeId": "tienda-demo-pati",
+        "createdAt": 1792519934464
+      }
+    ],
+    "tienda-prueba-bodega-vedado": [
+      {
+        "id": "cat-tienda-prueba-bodega-vedado-1",
+        "description": "Arroz, frijoles, aceite y alimentos esenciales de primera necesidad",
+        "createdAt": 1773400000000,
+        "storeId": "tienda-prueba-bodega-vedado",
+        "name": "Víveres y Granos"
+      },
+      {
+        "id": "cat-tienda-prueba-bodega-vedado-2",
+        "storeId": "tienda-prueba-bodega-vedado",
+        "description": "Jabones, detergentes, pastas dentales y desinfectantes",
+        "createdAt": 1773400000000,
+        "name": "Aseo Personal y Hogar"
+      },
+      {
+        "id": "cat-tienda-prueba-bodega-vedado-3",
+        "description": "Pollo fresco, picadillo, salchichas y embutidos",
+        "storeId": "tienda-prueba-bodega-vedado",
+        "name": "Cárnicos y Congelados",
+        "createdAt": 1773400000000
+      },
+      {
+        "id": "cat-tienda-prueba-bodega-vedado-4",
+        "storeId": "tienda-prueba-bodega-vedado",
+        "description": "Refrescos en lata, maltas, jugos y aguas embotelladas",
+        "name": "Bebidas y Refrescos",
+        "createdAt": 1773400000000
+      }
+    ]
+  },
+  "products": {
+    "tienda-demo-pati": [
+      {
+        "id": "prod-demo-1",
+        "storeId": "tienda-demo-pati",
+        "name": "Arroz Blanco Extra (1 kg)",
+        "image": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=500&q=80",
+        "price": 450,
+        "stock": 120,
+        "active": true,
+        "cost": 320,
+        "category": "Víveres y Granos",
+        "currency": "CUP",
+        "createdAt": 1792519935950,
+        "description": "Arroz de grano largo entero, ideal para las comidas diarias.",
+        "imageUrl": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=500&q=80"
+      },
+      {
+        "id": "prod-demo-2",
+        "createdAt": 1792519935950,
+        "wholesaleTiers": [],
+        "stock": 45,
+        "currency": "CUP",
+        "protectedMargin": 20,
+        "name": "Aceite Vegetal de Girasol (1 Litro)",
+        "active": true,
+        "customMarginEnabled": true,
+        "storeId": "tienda-demo-pati",
+        "description": "Aceite 100% refinado para cocina y frituras.",
+        "targetProfitMargin": 30,
+        "minProfitMargin": 20,
+        "packagingOptions": [],
+        "cost": 750,
+        "baseCost": 750,
+        "category": "Víveres y Granos",
+        "price": 961,
+        "image": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500&q=80",
+        "updatedAt": 1793901716259,
+        "imageUrl": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500&q=80",
+        "isSlowMover": false
+      },
+      {
+        "id": "prod-demo-3",
+        "storeId": "tienda-demo-pati",
+        "name": "Café Molido Cubano (250g)",
+        "image": "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=500&q=80",
+        "price": 650,
+        "createdAt": 1792519935950,
+        "description": "Café de tueste oscuro con aroma y sabor intenso.",
+        "stock": 60,
+        "active": true,
+        "cost": 480,
+        "category": "Víveres y Granos",
+        "currency": "CUP",
+        "imageUrl": "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=500&q=80"
+      },
+      {
+        "id": "prod-demo-4",
+        "stock": 80,
+        "description": "Detergente concentrado de alta eficacia para ropa blanca y de color.",
+        "createdAt": 1792519935950,
+        "price": 850,
+        "active": true,
+        "image": "/detergente_multiuso.jpg",
+        "cost": 620,
+        "currency": "CUP",
+        "name": "Detergente en Polvo Multiuso (1 kg)",
+        "storeId": "tienda-demo-pati",
+        "category": "Aseo y Limpieza",
+        "imageUrl": "/detergente_multiuso.jpg"
+      },
+      {
+        "id": "prod-demo-5",
+        "name": "Jabón de Baño Neutro (120g)",
+        "description": "Jabón cremoso de uso diario para la piel.",
+        "active": true,
+        "storeId": "tienda-demo-pati",
+        "currency": "CUP",
+        "createdAt": 1792519935950,
+        "category": "Aseo y Limpieza",
+        "image": "/jabon_bano.jpg",
+        "cost": 110,
+        "price": 180,
+        "stock": 200,
+        "imageUrl": "/jabon_bano.jpg"
+      }
+    ],
+    "tienda-prueba-bodega-vedado": [
+      {
+        "id": "prod-tienda-prueba-bodega-vedado-1",
+        "storeId": "tienda-prueba-bodega-vedado",
+        "sku": "PATI-VIV-001",
+        "name": "Arroz Criollo Especial Extra (1 kg)",
+        "description": "Arroz grano largo seleccionado, limpio de impurezas. Excelente rendimiento para la cocina familiar cubana. Disponible al detalle, por caja de 24 kg o saco de 50 kg.",
+        "brand": "Selección Criolla",
+        "weightContent": "1 kg por paquete (Caja x 24 y Saco 55 lb / 25 kg)",
+        "expiryDate": "2027-06-30",
+        "ingredients": "100% Arroz blanco grano largo grado extra pulido.",
+        "nutritionInfo": "Por cada 100g: 360 kcal • Carbohidratos 79g • Proteínas 7g • Grasas 0.6g • Libre de gluten.",
+        "price": 450,
+        "cost": 320,
+        "discountStepAmount": 15,
+        "currency": "CUP",
+        "category": "Víveres y Granos",
+        "stock": 240,
+        "image": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&q=80",
+        "imageUrl": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&q=80",
+        "images": [
+          "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&q=80"
+        ],
+        "active": true,
+        "createdAt": 1792556663686,
+        "packagingOptions": [
+          {
+            "id": "pack-arroz-caja-24",
+            "name": "Caja x 24 paquetes",
+            "quantity": 24,
+            "active": true,
+            "wholesaleTiers": [
+              {
+                "id": "tier-caja-1",
+                "minPackages": 1,
+                "pricePerUnit": 405
+              },
+              {
+                "id": "tier-caja-5",
+                "minPackages": 5,
+                "pricePerUnit": 385
+              }
+            ]
+          },
+          {
+            "id": "pack-arroz-saco-50",
+            "name": "Saco 55 lb (25 kg)",
+            "quantity": 25,
+            "active": true,
+            "wholesaleTiers": [
+              {
+                "id": "tier-saco-1",
+                "minPackages": 1,
+                "pricePerUnit": 400
+              },
+              {
+                "id": "tier-saco-3",
+                "minPackages": 3,
+                "pricePerUnit": 390
+              }
+            ]
+          }
+        ],
+        "wholesaleTiers": [
+          {
+            "id": "tier-arroz-vol-10",
+            "minPackages": 10,
+            "pricePerUnit": 425
+          },
+          {
+            "id": "tier-arroz-vol-20",
+            "minPackages": 20,
+            "pricePerUnit": 410
+          }
+        ],
+        "lastStockUpdate": {
+          "type": "firestore/timestamp/1.0",
+          "seconds": 1792558414,
+          "nanoseconds": 163000000
+        }
+      },
+      {
+        "id": "prod-tienda-prueba-bodega-vedado-2",
+        "storeId": "tienda-prueba-bodega-vedado",
+        "sku": "PATI-VIV-002",
+        "name": "Aceite Vegetal de Girasol Refinado (1 Litro)",
+        "description": "Aceite de girasol refinado y libre de colesterol, ideal para freír y sazonar ensaladas. Presentación en botella PET de 1 L o caja de 12 botellas.",
+        "brand": "Girasol Oro",
+        "weightContent": "1 Litro (1000 ml) por botella • Caja x 12 Litros",
+        "expiryDate": "2027-04-15",
+        "ingredients": "Aceite vegetal 100% refinado de semilla de girasol, antioxidante natural (tocoferoles).",
+        "nutritionInfo": "Por porción (15 ml): 120 kcal • Grasas totales 14g • Colesterol 0mg • Vitamina E 20%.",
+        "price": 980,
+        "cost": 760,
+        "discountStepAmount": 35,
+        "currency": "CUP",
+        "category": "Víveres y Granos",
+        "stock": 120,
+        "image": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600&q=80",
+        "imageUrl": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600&q=80",
+        "images": [
+          "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600&q=80"
+        ],
+        "active": true,
+        "createdAt": 1792556663686,
+        "packagingOptions": [
+          {
+            "id": "pack-aceite-caja-12",
+            "name": "Caja x 12 Litros",
+            "quantity": 12,
+            "active": true,
+            "wholesaleTiers": [
+              {
+                "id": "tier-aceite-caja-1",
+                "minPackages": 1,
+                "pricePerUnit": 900
+              },
+              {
+                "id": "tier-aceite-caja-3",
+                "minPackages": 3,
+                "pricePerUnit": 865
+              }
+            ]
+          }
+        ],
+        "wholesaleTiers": [
+          {
+            "id": "tier-aceite-girasol-5",
+            "minPackages": 5,
+            "pricePerUnit": 945
+          },
+          {
+            "id": "tier-aceite-girasol-10",
+            "minPackages": 10,
+            "pricePerUnit": 920
+          }
+        ]
+      },
+      {
+        "id": "prod-tienda-prueba-bodega-vedado-10",
+        "storeId": "tienda-prueba-bodega-vedado",
+        "sku": "PATI-VIV-010",
+        "name": "Aceite Vegetal de Soya Importado (1 Litro)",
+        "description": "Aceite vegetal 100% de soya refinado en botella sellada de 1 Litro, alto punto de humo y excelente rendimiento para frituras diarias y cocinas comerciales.",
+        "brand": "Soya Selecta",
+        "weightContent": "1 Litro (1000 ml) por botella • Caja x 12 Litros",
+        "expiryDate": "2027-05-20",
+        "ingredients": "Aceite vegetal 100% de soya refinado, antioxidante BHT/ácido cítrico.",
+        "nutritionInfo": "Por porción (15 ml): 120 kcal • Grasas poliinsaturadas 8g • Colesterol 0mg.",
+        "price": 920,
+        "cost": 720,
+        "discountStepAmount": 30,
+        "currency": "CUP",
+        "category": "Víveres y Granos",
+        "stock": 96,
+        "image": "https://images.unsplash.com/photo-1620706857370-e1b9770e8bb1?w=600&q=80",
+        "imageUrl": "https://images.unsplash.com/photo-1620706857370-e1b9770e8bb1?w=600&q=80",
+        "images": [
+          "https://images.unsplash.com/photo-1620706857370-e1b9770e8bb1?w=600&q=80",
+          "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600&q=80"
+        ],
+        "active": true,
+        "createdAt": 1773400000000,
+        "packagingOptions": [
+          {
+            "id": "pack-aceite-soya-caja-12",
+            "name": "Caja x 12 Litros",
+            "quantity": 12,
+            "active": true,
+            "wholesaleTiers": [
+              {
+                "id": "tier-aceite-soya-caja-1",
+                "minPackages": 1,
+                "pricePerUnit": 855
+              },
+              {
+                "id": "tier-aceite-soya-caja-3",
+                "minPackages": 3,
+                "pricePerUnit": 825
+              }
+            ]
+          }
+        ],
+        "wholesaleTiers": [
+          {
+            "id": "tier-aceite-soya-6",
+            "minPackages": 6,
+            "pricePerUnit": 885
+          }
+        ]
+      },
+      {
+        "id": "prod-tienda-prueba-bodega-vedado-3",
+        "storeId": "tienda-prueba-bodega-vedado",
+        "sku": "PATI-VIV-003",
+        "name": "Frijol Negro Seleccionado (Paquete 1 kg)",
+        "description": "Frijol negro de grano brillante, blando y de cocción rápida. Ideal para el tradicional potaje y congrí cubano.",
+        "brand": "Campo Alegre",
+        "weightContent": "1 kg (1000 g) neto",
+        "expiryDate": "2027-08-20",
+        "ingredients": "100% Frijol negro seco seleccionado.",
+        "nutritionInfo": "Por cada 100g: 339 kcal • Proteínas 21g • Fibra dietética 16g • Hierro y potasio natural.",
+        "price": 650,
+        "cost": 480,
+        "currency": "CUP",
+        "category": "Víveres y Granos",
+        "stock": 180,
+        "image": "/frijoles_negros.jpg",
+        "imageUrl": "/frijoles_negros.jpg",
+        "images": [
+          "/frijoles_negros.jpg"
+        ],
+        "active": true,
+        "createdAt": 1792556663686
+      },
+      {
+        "id": "prod-tienda-prueba-bodega-vedado-4",
+        "storeId": "tienda-prueba-bodega-vedado",
+        "sku": "PATI-CAR-001",
+        "name": "Pollo Entero Grado A Congelado (Paquete 2 kg)",
+        "description": "Pollo entero limpio congelado en origen, jugoso y de alto contenido proteico. Mantiene la cadena de frío garantizada hasta la entrega.",
+        "brand": "Granja Selecta",
+        "weightContent": "2 kg (4.4 lb) aproximado por unidad • Caja x 10 unidades (20 kg)",
+        "expiryDate": "2026-12-30",
+        "ingredients": "Carne de pollo entera 100% natural, sin hormonas añadidas.",
+        "nutritionInfo": "Por cada 100g: 215 kcal • Proteína 19g • Grasas 15g • Rico en vitamina B6 y fósforo.",
+        "price": 1850,
+        "cost": 1450,
+        "discountStepAmount": 80,
+        "currency": "CUP",
+        "category": "Cárnicos y Congelados",
+        "stock": 75,
+        "image": "https://images.unsplash.com/photo-1587593810167-a84920ea0781?w=600&q=80",
+        "imageUrl": "https://images.unsplash.com/photo-1587593810167-a84920ea0781?w=600&q=80",
+        "images": [
+          "https://images.unsplash.com/photo-1587593810167-a84920ea0781?w=600&q=80"
+        ],
+        "active": true,
+        "createdAt": 1792556663686,
+        "packagingOptions": [
+          {
+            "id": "pack-pollo-caja-10",
+            "name": "Caja x 10 unidades (20 kg)",
+            "quantity": 10,
+            "active": true,
+            "wholesaleTiers": [
+              {
+                "id": "tier-pollo-1",
+                "minPackages": 1,
+                "pricePerUnit": 1720
+              },
+              {
+                "id": "tier-pollo-2",
+                "minPackages": 2,
+                "pricePerUnit": 1640
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "prod-tienda-prueba-bodega-vedado-5",
+        "storeId": "tienda-prueba-bodega-vedado",
+        "sku": "PATI-CAR-002",
+        "name": "Salchichas Tipo Viena (Paquete 8 u)",
+        "description": "Paquete sellado de salchichas de carne de pollo y cerdo. Perfectas para desayunos, bocaditos y meriendas rápidas.",
+        "brand": "La Estancia",
+        "weightContent": "340 g (8 unidades)",
+        "expiryDate": "2026-11-28",
+        "ingredients": "Carne mecánicamente separada de pollo, carne de cerdo, agua, almidón, sal y especias naturales.",
+        "nutritionInfo": "Por porción (1 salchicha 42g): 110 kcal • Proteína 5g • Sodio 380mg.",
+        "price": 320,
+        "cost": 210,
+        "currency": "CUP",
+        "category": "Cárnicos y Congelados",
+        "stock": 140,
+        "image": "https://images.unsplash.com/photo-1541544741938-0af808871cc0?w=600&q=80",
+        "imageUrl": "https://images.unsplash.com/photo-1541544741938-0af808871cc0?w=600&q=80",
+        "images": [
+          "https://images.unsplash.com/photo-1541544741938-0af808871cc0?w=600&q=80"
+        ],
+        "active": true,
+        "createdAt": 1792556663686
+      },
+      {
+        "id": "prod-tienda-prueba-bodega-vedado-6",
+        "storeId": "tienda-prueba-bodega-vedado",
+        "sku": "PATI-ASE-001",
+        "name": "Detergente Multiuso Concentrado (Bolsa 1 kg)",
+        "description": "Fórmula activa con aroma floral y poder quita grasa para ropa blanca y de color, así como vajilla y pisos.",
+        "brand": "Brisa Pura",
+        "weightContent": "1 kg (rinde hasta 20 lavadas)",
+        "ingredients": "Tensoactivos aniónicos biodegradables, bicarbonato de sodio, enzimas limpiadoras y fragancia floral.",
+        "price": 490,
+        "cost": 330,
+        "currency": "CUP",
+        "category": "Aseo Personal y Hogar",
+        "stock": 95,
+        "image": "/detergente_multiuso.jpg",
+        "imageUrl": "/detergente_multiuso.jpg",
+        "images": [
+          "/detergente_multiuso.jpg"
+        ],
+        "active": true,
+        "createdAt": 1792556663686
+      },
+      {
+        "id": "prod-tienda-prueba-bodega-vedado-7",
+        "storeId": "tienda-prueba-bodega-vedado",
+        "sku": "PATI-ASE-002",
+        "name": "Jabón de Tocador Cremoso Aloe Vera (125 g)",
+        "description": "Jabón de baño con extracto natural de aloe vera y glicerina para hidratar y proteger la piel de toda la familia.",
+        "brand": "Sábila Care",
+        "weightContent": "125 g por pastilla • Paquete x 12 unidades",
+        "ingredients": "Palmato de sodio, glicerina vegetal, extracto de Aloe Barbadensis y esencia hipoalergénica.",
+        "price": 160,
+        "cost": 95,
+        "discountStepAmount": 10,
+        "currency": "CUP",
+        "category": "Aseo Personal y Hogar",
+        "stock": 176,
+        "image": "/jabon_bano.jpg",
+        "imageUrl": "/jabon_bano.jpg",
+        "images": [
+          "/jabon_bano.jpg"
+        ],
+        "active": true,
+        "createdAt": 1792556663686,
+        "packagingOptions": [
+          {
+            "id": "pack-jabon-pack-12",
+            "name": "Paquete x 12 jabones",
+            "quantity": 12,
+            "active": true,
+            "wholesaleTiers": [
+              {
+                "id": "tier-jabon-1",
+                "minPackages": 1,
+                "pricePerUnit": 140
+              },
+              {
+                "id": "tier-jabon-3",
+                "minPackages": 3,
+                "pricePerUnit": 130
+              }
+            ]
+          }
+        ],
+        "lastStockUpdate": {
+          "type": "firestore/timestamp/1.0",
+          "seconds": 1792558414,
+          "nanoseconds": 163000000
+        }
+      },
+      {
+        "id": "prod-tienda-prueba-bodega-vedado-8",
+        "storeId": "tienda-prueba-bodega-vedado",
+        "sku": "PATI-BEB-001",
+        "name": "Refresco en Lata TuKola 355 ml",
+        "description": "La auténtica cola cubana bien fría. Ideal para acompañar comidas y calmar la sed en el calor tropical.",
+        "brand": "TuKola (Ciego Montero)",
+        "weightContent": "355 ml por lata • Caja x 24 latas",
+        "expiryDate": "2027-03-15",
+        "ingredients": "Agua carbonatada, azúcar refino de caña, color caramelo, ácido fosfórico, extractos cítricos y cafeína.",
+        "nutritionInfo": "Por lata (355 ml): 148 kcal • Azúcares 37g • Sodio 15mg.",
+        "price": 220,
+        "cost": 145,
+        "discountStepAmount": 15,
+        "currency": "CUP",
+        "category": "Bebidas y Refrescos",
+        "stock": 180,
+        "image": "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=600&q=80",
+        "imageUrl": "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=600&q=80",
+        "images": [
+          "/tukola_cuba.jpg"
+        ],
+        "active": true,
+        "createdAt": 1792556663686,
+        "packagingOptions": [
+          {
+            "id": "pack-refresco-caja-24",
+            "name": "Caja x 24 latas",
+            "quantity": 24,
+            "active": true,
+            "wholesaleTiers": [
+              {
+                "id": "tier-cola-caja-1",
+                "minPackages": 1,
+                "pricePerUnit": 195
+              },
+              {
+                "id": "tier-cola-caja-5",
+                "minPackages": 5,
+                "pricePerUnit": 180
+              }
+            ]
+          }
+        ],
+        "lastStockUpdate": {
+          "type": "firestore/timestamp/1.0",
+          "seconds": 1792558414,
+          "nanoseconds": 163000000
+        }
+      },
+      {
+        "id": "prod-tienda-prueba-bodega-vedado-9",
+        "storeId": "tienda-prueba-bodega-vedado",
+        "sku": "PATI-BEB-002",
+        "name": "Malta Bucanero Clásica (Botella 330 ml)",
+        "description": "Bebida de malta nutritiva y refrescante con el sabor tradicional cubano.",
+        "brand": "Bucanero",
+        "weightContent": "330 ml (botella / lata)",
+        "expiryDate": "2027-02-28",
+        "ingredients": "Agua purificada, malta de cebada, azúcar de caña, lúpulo y caramelo natural.",
+        "nutritionInfo": "Por envase (330 ml): 185 kcal • Carbohidratos 43g • Vitaminas del complejo B.",
+        "price": 260,
+        "cost": 175,
+        "currency": "CUP",
+        "category": "Bebidas y Refrescos",
+        "stock": 160,
+        "image": "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=600&q=80",
+        "imageUrl": "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=600&q=80",
+        "images": [
+          "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=600&q=80"
+        ],
+        "active": true,
+        "createdAt": 1792556663686
+      }
+    ]
+  },
+  "reviews": {
+    "tienda-demo-pati": [],
+    "tienda-prueba-bodega-vedado": []
+  },
+  "platformSettings": {
+    "name": "PaTí Plaza Digital",
+    "commissionRate": 5,
+    "maintenanceMode": false,
+    "platformLogo": "/assets/aistudio/logo_PaTi_7fc268d3.png",
+    "cleanSlate": true,
+    "updatedAt": 1796443127320,
+    "allowedProvinces": [
+      "La Habana",
+      "Villa Clara",
+      "Matanzas",
+      "Camagüey",
+      "Santiago de Cuba",
+      "Cienfuegos",
+      "Holguín",
+      "Pinar del Río",
+      "Sancti Spíritus",
+      "Ciego de Ávila",
+      "Las Tunas",
+      "Granma",
+      "Guantánamo",
+      "Artemisa",
+      "Mayabeque",
+      "Isla de la Juventud"
+    ],
+    "homeDeliveryPlaces": "",
+    "aboutStory": "",
+    "supportPhone": "+53 5466-1605",
+    "supportEmail": "ventasymercadeo.pati@gmail.com",
+    "coordLat": "",
+    "loyaltyMaxRedeemPercent": 30,
+    "phone": "+53 54661605",
+    "thermalFooterMessage": "Gracias por su compra en PaTí",
+    "aboutValues": "",
+    "whatsappNumber": "+53 54661605",
+    "homeDeliveryBasePrice": 200,
+    "minProfitMargin": 15,
+    "aboutMission": "",
+    "mainCurrency": "CUP",
+    "socialWhatsapp": "",
+    "thermalPaperWidth": "58mm",
+    "privacyPolicy": "",
+    "municipality": "Plaza de la Revolución",
+    "cupPaymentInstructions": " Cuenta oficial de la plataforma PaTí     #:  9224 0699 9251 8551",
+    "homeDeliveryMaxDistance": 30,
+    "coordLng": "",
+    "offlineEnabled": true,
+    "logo": "/uploads/store_logo_1796443709417_logo_PaTi_Oro_1796443714819.png",
+    "storeImage": "/uploads/store_storeImage_1796443858049_grok-image-186531bf-5d67-455c-a0b3-c4bba87d7f53__5__1796443860402.png",
+    "autoApplyProtectedPrice": true,
+    "protectedMarginEnabled": true,
+    "loyaltyEnabled": true,
+    "returnPolicy": "",
+    "banner": "",
+    "socialFacebook": "",
+    "transferInstructions": "",
+    "loyaltyCupValuePerPoint": 5,
+    "homeDeliveryZones": [],
+    "platformName": "PaTí Plaza Digital",
+    "address": "Playa Santa Lucía, Nuevitas, Camagüey, Cuba",
+    "description": "Plataforma de comercio electrónico cubano.",
+    "supportedCurrencies": [
+      "CUP",
+      "MLC",
+      "USD"
+    ],
+    "homeDeliveryPriceType": "by_distance",
+    "exchangeRates": {
+      "ZELLE": 320,
+      "MLC": 270,
+      "USD": 320,
+      "EUR": 340
+    },
+    "zelleInstructions": "",
+    "homeDeliveryEnabled": true,
+    "currency": "CUP",
+    "thermalTaxId": "",
+    "province": "La Habana",
+    "homeDeliveryPrice": 200,
+    "supportWhatsapp": "+53 5466-1605",
+    "lowStockThreshold": 5,
+    "supportAddress": "Playa Santa Lucía, Nuevitas, Camagüey, Cuba",
+    "supportTelegram": "",
+    "mlcPaymentInstructions": "",
+    "shippingPolicy": "",
+    "homeDeliveryPricePerKm": 50,
+    "marginCalculationMode": "margin",
+    "defaultProfitMargin": 30,
+    "socialInstagram": "",
+    "zelleAccount": "",
+    "locality": "",
+    "defaultCeilingMarginPercent": 40,
+    "loyaltyPointsPer100CUP": 1
+  },
+  "deletedStoreIds": [
+    "store-el-grocer",
+    "el-grocer",
+    "trial-store-01",
+    "bodega-el-guajiro",
+    "supermercado-el-habanero",
+    "bodegon-miramar"
+  ],
+  "cleanupEpoch": 1794770620649
+}

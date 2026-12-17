@@ -1,0 +1,137 @@
+================================================================================
+PaTí Plaza Digital — RESUMEN PARA CIERRE DE PODCAST Y PRUEBA DE MERCADO (CUBA)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. GUION SUGERIDO PARA EL CIERRE DEL PODCAST (LISTO PARA LEER AL AIRE)
+--------------------------------------------------------------------------------
+
+"Y para cerrar este episodio sobre el futuro del comercio electrónico en Cuba,
+queremos dejarles sobre la mesa una propuesta pensada 100 % desde y para nuestra
+realidad: PaTí Plaza Digital.
+
+Más que una simple tienda online, PaTí es una plaza digital donde MIPYMES,
+trabajadores por cuenta propia y negocios locales pueden publicar su catálogo,
+controlar su inventario, proteger sus márgenes de ganancia y recibir pedidos
+directos por WhatsApp sin complicaciones técnicas ni comisiones abusivas.
+
+Y pensando en quien compra todos los días en Cuba: PaTí permite encontrar
+comercios cercanos por provincia, municipio o mapa interactivo; comparar precios
+por unidad, paquete o caja con descuentos mayoristas transparentes; calcular el
+envío por GPS o por zona; pagar en efectivo, Transfermóvil, EnZona, MLC o Zelle;
+y seguir el estado de su pedido sin necesidad de crear cuentas ni contraseñas
+engorrosas. Todo esto sobre una aplicación web ligera, instalable en el móvil,
+con modo ahorro de datos y capacidad de funcionamiento incluso con baja conexión.
+
+Pero lo más importante hoy es escucharte a ti. Antes del lanzamiento definitivo,
+hemos abierto una Tienda Oficial Demo llamada 'PaTí' para que tanto compradores
+como dueños de negocios entren, prueben la experiencia completa —desde el carrito
+hasta el panel administrativo— y nos den su opinión sincera sobre qué mejorar,
+qué les resulta más útil y qué necesita nuestro mercado."
+
+--------------------------------------------------------------------------------
+2. BONDADES Y FACILIDADES PARA EL MERCADO CUBANO
+--------------------------------------------------------------------------------
+
+A) PARA EL COMPRADOR (MERCADO FINAL):
+   - Búsqueda local real: Filtra tiendas y mercados cercanos por Provincia,
+     Municipio y Localidad, con vista de mapa interactivo en la Plaza Central.
+   - Transparencia en precios y formatos: Visualiza el producto en su moneda de
+     entrada (CUP o MLC) con precio original tachado cuando existe ahorro por
+     escala mayorista o empaque (unidad, paquete, caja, saco, etc.).
+   - Pago flexible en Carrito y Checkout: El cliente puede mantener su compra en
+     la moneda nativa de cada producto o seleccionar una "Moneda de Pago
+     Preferida" (CUP, MLC, USD, EUR o Zelle) calculada automáticamente con la
+     tasa global configurada por la tienda.
+   - Logística adaptada a Cuba: Cálculo automático de envío por GPS (Tarifa Base
+     + Costo/Km), selección por zonas nombradas, ajuste manual opcional o
+     recogida gratuita en el establecimiento.
+   - Métodos de pago locales y remesas: Efectivo contra entrega, Transfermóvil,
+     EnZona, transferencia MLC y Zelle (con cuenta e instrucciones propias de
+     cada comercio).
+   - Compra rápida sin fricción: No exige registro obligatorio; recuerda datos de
+     entrega en el dispositivo para próximas compras, envía el resumen directo
+     al WhatsApp de la tienda y entrega un código legible (ej. PATI-261115-XXXX)
+     para consultar el avance del pedido en tiempo real.
+   - Fidelidad y ahorro real: Puntos de Fidelidad PaTí acumulables por tienda,
+     cupones de descuento verificados, comparador de productos, sugerencias de
+     compra complementaria y reseñas reales de tienda y productos.
+
+B) PARA EL EMPRENDEDOR / MIPYME / TCP (ADMINISTRADOR DE TIENDA):
+   - Modelo Financiero con Margen Protegido: Evita vender a pérdida gracias a un
+     suelo de rentabilidad protegido (tope máximo configurable hasta 50 %) y un
+     Precio Tope de referencia, controlando saltos exactos de descuento entre
+     escalas ($1.00 a $5.00).
+   - Control operativo completo desde el Panel Administrativo:
+     * Gestión de catálogo, múltiples empaques y precios mayoristas.
+     * Almacén e inventario con alertas automáticas de stock bajo configurables.
+     * Bandeja de pedidos con cambio de estado (Recibido -> En preparación ->
+       En camino -> Entregado / Cancelado) sincronizado con el cliente.
+     * Cierre de día, finanzas, lotes, fletes, proveedores y red de afiliados.
+     * Creación de cupones con fecha de vencimiento, compra mínima y límite de
+       usos, además de combinaciones sugeridas de productos.
+     * Moderación de reseñas con respuestas comerciales asistidas y edición de
+       políticas legales (envíos, devoluciones y privacidad).
+   - Atención rápida automatizada: Chat de tienda con respuestas instantáneas a
+     dudas frecuentes sobre entregas, horarios y formas de pago antes de pasar a
+     WhatsApp.
+
+--------------------------------------------------------------------------------
+3. TECNOLOGÍA DISEÑADA PARA LA CONECTIVIDAD EN CUBA
+--------------------------------------------------------------------------------
+
+- Arquitectura Offline-First (PWA + IndexedDB + Service Worker):
+  * Instalable en Android, iOS y escritorio sin pasar por tiendas de apps.
+  * Caché local inteligente de catálogos, categorías e imágenes para navegar
+    incluso con cobertura inestable o sin datos en segundo plano.
+  * Cola de sincronización automática cuando se recupera la conexión.
+- Modo Ahorro de Datos ("Data Saver") y Optimización de Imágenes:
+  * Reduce el consumo de megas comprimiendo imágenes al subirlas y permitiendo
+    navegar en modo ligero.
+- Experiencia Guiada e Interfaz Moderna:
+  * Modo Claro / Oscuro adaptable, diseño responsive para móviles y PC.
+  * Guías interactivas paso a paso integradas (Shepherd.js) tanto para nuevos
+    compradores ("Guía de Compra") como para administradores ("Guía Admin").
+- Respaldo en la nube y tiempo real:
+  * Sincronización híbrida con Firebase Firestore y servidor propio para mayor
+    estabilidad y continuidad operativa.
+
+--------------------------------------------------------------------------------
+4. ENLACES OFICIALES DE PRUEBA (TIENDA DEMO OFICIAL: "PaTí")
+--------------------------------------------------------------------------------
+
+A) ENLACE PARA PROBAR COMO CLIENTE (TIENDA OFICIAL DEMO "PaTí"):
+   https://ais-pre-hpet6spj6ibymy3l66o5fb-447968561671.us-east1.run.app/store/bodega-criolla-vedado-prueba
+
+   * Enlaces complementarios para compradores:
+     - Plaza Central (explorar tiendas cercanas y mapa):
+       https://ais-pre-hpet6spj6ibymy3l66o5fb-447968561671.us-east1.run.app/
+     - Seguir un pedido con número de orden y teléfono:
+       https://ais-pre-hpet6spj6ibymy3l66o5fb-447968561671.us-east1.run.app/seguir-pedido
+
+B) ENLACE PARA PROBAR COMO ADMINISTRADOR (PANEL DE LA TIENDA DEMO "PaTí"):
+   https://ais-pre-hpet6spj6ibymy3l66o5fb-447968561671.us-east1.run.app/Dashboard?manageStoreId=tienda-prueba-bodega-vedado&selectedStoreId=tienda-prueba-bodega-vedado&storeId=active
+
+   * Nota rápida para evaluadores en modo Administrador:
+     Al abrir el enlace del Panel, si aún no ha iniciado sesión, solo debe
+     pulsar el botón "Acceso Propietario Demo (jopocmg9399@gmail.com)" (o iniciar
+     sesión con Google) para probar de inmediato la gestión de productos,
+     empaques, inventario, cupones, configuración de tasas, zonas de envío,
+     pedidos y reseñas de la tienda demo oficial "PaTí".
+
+--------------------------------------------------------------------------------
+5. INVITACIÓN A OPINAR (PARA COMPARTIR EN DESCRIPCIÓN DEL PODCAST / REDES)
+--------------------------------------------------------------------------------
+
+¿Compraste o exploraste como cliente? ¿Probaste gestionar la tienda como dueño
+de negocio? Cuéntanos:
+1. ¿Qué tan fácil te resultó encontrar productos, elegir empaques y completar un
+   pedido por WhatsApp?
+2. ¿Qué opinas del cálculo de envíos por GPS/zonas y de la opción de pago en otra
+   moneda en el carrito?
+3. Si tienes una MIPYME o emprendimiento, ¿qué otra herramienta te gustaría ver
+   en tu panel de control?
+
+¡Tus criterios nos ayudan a construir la plataforma definitiva para el comercio
+cubano!
+================================================================================

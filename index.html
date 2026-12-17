@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es" class="overflow-x-hidden w-full max-w-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta 
+      name="viewport" 
+      content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content" 
+    />
+    <title>PaTí Plaza Digital</title>
+    <meta name="description" content="Plataforma multi-tienda escalable para el comercio cubano, con gestión de comisiones, agrupamiento regional y asistente inteligente de élite." />
+    <meta property="og:title" content="PaTí Plaza Digital" />
+    <meta property="og:description" content="Plataforma multi-tienda escalable para el comercio cubano, con gestión de comisiones, agrupamiento regional y asistente inteligente de élite." />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="alternate" type="application/manifest+json" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <meta name="theme-color" content="#d97706" />
+    <meta name="theme-color" content="#d97706" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#061325" media="(prefers-color-scheme: dark)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="PaTí" />
+    <meta name="application-name" content="PaTí" />
+    <meta name="apple-touch-fullscreen" content="yes" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="HandheldFriendly" content="true" />
+    <link rel="icon" type="image/png" href="/assets/aistudio/logo_PaTi_7fc268d3.png" />
+    <link rel="apple-touch-icon" href="/assets/aistudio/logo_PaTi_7fc268d3.png" />
+    <link rel="mask-icon" href="/icon.svg" color="#d97706" />
+    <style>
+      #initial-loader {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background-color: #0b1329;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        z-index: 99999;
+      }
+      .loader-spinner {
+        width: 44px;
+        height: 44px;
+        border: 4px solid rgba(245, 158, 11, 0.2);
+        border-top-color: #f59e0b;
+        border-radius: 50%;
+        animation: pati-spin 0.8s linear infinite;
+        margin-bottom: 16px;
+      }
+      @keyframes pati-spin {
+        to { transform: rotate(360deg); }
+      }
+    </style>
+    <script>
+      (function() {
+        try {
+          var saved = localStorage.getItem('app-theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.classList.remove('light', 'dark');
+          document.documentElement.classList.add(theme);
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {}
+      })();
+    </script>
+    <script>window.__PATI_FS_PROXY__=true;</script>
+  </head>
+  <body class="touch-manipulation overscroll-y-auto bg-background text-foreground overflow-x-hidden w-full max-w-full">
+    <div id="root" class="overflow-x-hidden w-full max-w-full min-h-screen">
+      <div id="initial-loader">
+        <div class="loader-spinner"></div>
+        <div style="font-weight: 800; font-size: 18px; letter-spacing: 0.03em; color: #f59e0b;">PaTí</div>
+        <div id="loader-subtext" style="font-size: 12px; opacity: 0.75; margin-top: 4px; font-weight: 500; text-align: center; max-width: 280px;">Cargando la Plaza Digital...</div>
+      </div>
+    </div>
+    <script>
+      window.__appLoaded = false;
+      window.__patiCleanReload = function() {
+        try {
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function(regs) {
+              for (var i = 0; i < regs.length; i++) regs[i].unregister();
+              if ('caches' in window) {
+                caches.keys().then(function(names) {
+                  for (var j = 0; j < names.length; j++) caches.delete(names[j]);
+                  window.location.reload(true);
+                });
+              } else {
+                window.location.reload(true);
+              }
+            }).catch(function() { window.location.reload(true); });
+          } else {
+            window.location.reload(true);
+          }
+        } catch(e) {
+          window.location.reload(true);
+        }
+      };
+
+      window.addEventListener('error', function(e) {
+        if (!window.__appLoaded) {
+          var sub = document.getElementById('loader-subtext');
+          if (sub) {
+            sub.innerHTML = '<span style="color:#f59e0b;font-weight:700;">Conexión lenta o intermitente</span><br><span style="font-size:11px;opacity:0.85;">Reintentando conexión...</span><br><button onclick="window.__patiCleanReload()" style="margin-top:10px;padding:8px 16px;background:#f59e0b;color:#0b1329;border:none;border-radius:12px;font-weight:800;cursor:pointer;font-size:12px;">Reiniciar Carga Limpia</button>';
+          }
+        }
+      });
+
+      setTimeout(function() {
+        var loader = document.getElementById('initial-loader');
+        if (loader && !window.__appLoaded) {
+          var sub = document.getElementById('loader-subtext');
+          if (sub) {
+            sub.innerHTML = 'La conexión está tardando más de lo previsto.<br><button onclick="window.__patiCleanReload()" style="margin-top:10px;padding:8px 16px;background:#f59e0b;color:#0b1329;border:none;border-radius:12px;font-weight:800;cursor:pointer;font-size:12px;">Reiniciar Carga Limpia</button>';
+          }
+        }
+      }, 12000);
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

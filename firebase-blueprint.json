@@ -1,0 +1,322 @@
+{
+  "entities": {
+    "MasterCategory": {
+      "title": "MasterCategory",
+      "description": "Master standardized category definition for all products on the platform.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "maxLength": 80 },
+        "name": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "icon": { "type": "string", "maxLength": 64 },
+        "color": { "type": "string", "maxLength": 32 },
+        "suggestedKeywords": { "type": "array" },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["id", "code", "name", "isActive"]
+    },
+    "Store": {
+      "title": "Store",
+      "description": "Store or business profile in the plaza",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 140 },
+        "slug": { "type": "string", "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "ownerPhone": { "type": "string", "maxLength": 40 },
+        "active": { "type": "boolean" },
+        "launchedAt": { "type": "number" },
+        "featured": { "type": "boolean" },
+        "isVerified": { "type": "boolean" },
+        "isTrial": { "type": "boolean" },
+        "commissionRate": { "type": "number" },
+        "subscriptionPlan": { "type": "string", "maxLength": 32 },
+        "subscriptionStatus": { "type": "string", "maxLength": 32 },
+        "subscriptionCycle": { "type": "string", "maxLength": 16 },
+        "subscriptionPriceCUP": { "type": "number" },
+        "subscriptionPriceUSD": { "type": "number" },
+        "subscriptionStartedAt": { "type": "number" },
+        "subscriptionExpiresAt": { "type": "number" },
+        "subscriptionPaymentPending": { "type": "object" },
+        "subscriptionHistory": { "type": "array" },
+        "planGraceUntil": { "type": "number" },
+        "planGraceReason": { "type": "string", "maxLength": 300 },
+        "planDiscountPercent": { "type": "number" },
+        "planConcessionNote": { "type": "string", "maxLength": 400 },
+        "founderLegacy": { "type": "boolean" },
+        "founderEnrolledAt": { "type": "number" },
+        "founderProBonusEndsAt": { "type": "number" },
+        "lastExpiryAlertAt": { "type": "number" },
+        "lastExpiryAlertChannel": { "type": "string", "maxLength": 16 },
+        "settledCommissionCUP": { "type": "number" },
+        "commissionWaivedCUP": { "type": "number" },
+        "commissionGraceUntil": { "type": "number" },
+        "commissionAgreementNote": { "type": "string", "maxLength": 400 },
+        "commissionMaxDays": { "type": "number" },
+        "commissionAlertThresholdCUP": { "type": "number" },
+        "commissionPaymentPending": { "type": "object" },
+        "commissionHistory": { "type": "array" },
+        "lastCommissionAlertAt": { "type": "number" },
+        "lastCommissionAlertChannel": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["name", "slug", "ownerId"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Store product item linked to a store",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "storeId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "price": { "type": "number" },
+        "cost": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 16 },
+        "category": { "type": "string", "maxLength": 120 },
+        "stock": { "type": "number" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["storeId", "name", "price", "active"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Store-specific category",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "storeId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "masterCategoryId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["storeId", "name"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order placed in a store",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "maxLength": 64 },
+        "storeId": { "type": "string", "maxLength": 128 },
+        "storeOwnerId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 140 },
+        "customerPhone": { "type": "string", "maxLength": 40 },
+        "customerAddress": { "type": "string", "maxLength": 500 },
+        "items": { "type": "array" },
+        "totalCUP": { "type": "number" },
+        "status": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["storeId", "customerName", "customerPhone", "items", "status"]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Non-PII public order tracking projection indexed by orderNumber",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "maxLength": 64 },
+        "storeId": { "type": "string", "maxLength": 128 },
+        "storeOwnerId": { "type": "string", "maxLength": 128 },
+        "storeName": { "type": "string", "maxLength": 140 },
+        "status": { "type": "string", "maxLength": 40 },
+        "phoneTail": { "type": "string", "maxLength": 16 },
+        "totalCUP": { "type": "number" }
+      },
+      "required": ["orderNumber", "storeId", "status", "phoneTail"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "Private customer record for store loyalty and directory",
+      "type": "object",
+      "properties": {
+        "storeId": { "type": "string", "maxLength": 128 },
+        "storeOwnerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 140 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 500 },
+        "totalOrders": { "type": "number" }
+      },
+      "required": ["storeId", "name", "phone"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Store discount coupon",
+      "type": "object",
+      "properties": {
+        "storeId": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "maxLength": 40 },
+        "active": { "type": "boolean" },
+        "usedCount": { "type": "number" }
+      },
+      "required": ["storeId", "code", "active"]
+    },
+    "Promotion": {
+      "title": "Promotion",
+      "description": "Store promotional offer",
+      "type": "object",
+      "properties": {
+        "storeId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "active": { "type": "boolean" }
+      },
+      "required": ["storeId", "title", "active"]
+    },
+    "StoreReview": {
+      "title": "StoreReview",
+      "description": "Customer rating and review for a store",
+      "type": "object",
+      "properties": {
+        "storeId": { "type": "string", "maxLength": 128 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 1500 }
+      },
+      "required": ["storeId", "rating", "comment"]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Customer rating and review for a product",
+      "type": "object",
+      "properties": {
+        "storeId": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 1500 }
+      },
+      "required": ["storeId", "productId", "rating", "comment"]
+    },
+    "StoreBusinessRecord": {
+      "title": "StoreBusinessRecord",
+      "description": "Private operational record owned by a store (suppliers, payables, lots, entries, daily closes, affiliates, audit logs, commissions)",
+      "type": "object",
+      "properties": {
+        "storeId": { "type": "string", "maxLength": 128 },
+        "storeOwnerId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["storeId"]
+    },
+    "PlatformSetting": {
+      "title": "PlatformSetting",
+      "description": "Global platform configuration managed by platform admin",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 140 },
+        "commissionRate": { "type": "number" },
+        "defaultCommissionMaxDays": { "type": "number" },
+        "defaultCommissionAlertThresholdCUP": { "type": "number" },
+        "platformTransferCard": { "type": "string", "maxLength": 64 },
+        "platformTransferPhone": { "type": "string", "maxLength": 40 },
+        "platformEnzonaAccount": { "type": "string", "maxLength": 120 },
+        "platformZelleAccount": { "type": "string", "maxLength": 120 },
+        "platformBillingWhatsapp": { "type": "string", "maxLength": 40 },
+        "saasPlanPricing": { "type": "object" }
+      },
+      "required": ["name"]
+    },
+    "LocationCache": {
+      "title": "LocationCache",
+      "description": "Cached municipal coordinates in Cuba",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "maxLength": 128 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" }
+      },
+      "required": ["lat", "lng"]
+    }
+  },
+  "firestore": {
+    "/master_categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/MasterCategory" },
+      "description": "Master standardized categories"
+    },
+    "/stores/{storeId}": {
+      "schema": { "$ref": "#/entities/Store" },
+      "description": "Registered stores"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Store products"
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Store categories"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders containing delivery PII"
+    },
+    "/order_tracking/{orderNumber}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "Non-PII order status lookup keyed by readable orderNumber"
+    },
+    "/clients/{clientId}": {
+      "schema": { "$ref": "#/entities/Client" },
+      "description": "Private customer records per store"
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Store discount coupons"
+    },
+    "/promotions/{promotionId}": {
+      "schema": { "$ref": "#/entities/Promotion" },
+      "description": "Store promotional campaigns"
+    },
+    "/store_reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/StoreReview" },
+      "description": "Customer reviews for stores"
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ProductReview" },
+      "description": "Customer reviews for products"
+    },
+    "/affiliates/{affiliateId}": {
+      "schema": { "$ref": "#/entities/StoreBusinessRecord" },
+      "description": "Store affiliate collaborators"
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/StoreBusinessRecord" },
+      "description": "Immutable operational audit logs"
+    },
+    "/commission_payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/StoreBusinessRecord" },
+      "description": "Platform commission settlement records"
+    },
+    "/daily_closes/{closeId}": {
+      "schema": { "$ref": "#/entities/StoreBusinessRecord" },
+      "description": "Daily financial closing archives"
+    },
+    "/inventory_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/StoreBusinessRecord" },
+      "description": "Stock movement history entries"
+    },
+    "/inventory_lots/{lotId}": {
+      "schema": { "$ref": "#/entities/StoreBusinessRecord" },
+      "description": "Inventory lot receipts and freight"
+    },
+    "/suppliers/{supplierId}": {
+      "schema": { "$ref": "#/entities/StoreBusinessRecord" },
+      "description": "Store suppliers directory"
+    },
+    "/supplier_payables/{payableId}": {
+      "schema": { "$ref": "#/entities/StoreBusinessRecord" },
+      "description": "Accounts payable to suppliers"
+    },
+    "/platform_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSetting" },
+      "description": "Global platform configuration"
+    },
+    "/location_cache/{cacheId}": {
+      "schema": { "$ref": "#/entities/LocationCache" },
+      "description": "Municipal geocoding cache"
+    }
+  }
+}

@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual de Procedimientos Operativos — PaTí Plaza Digital v1.3</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --paper: #ffffff;
+      --ink: #111827;
+      --muted: #4b5563;
+      --soft: #6b7280;
+      --border: #d1d5db;
+      --border-light: #e5e7eb;
+      --primary: #0f4c81;
+      --primary-soft: #eef5fc;
+      --accent: #047857;
+      --accent-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Barra de herramientas superior (no se imprime en PDF) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .toolbar-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toolbar-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    .toolbar-sub {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Hoja principal */
+    .document {
+      max-width: 900px;
+      margin: 28px auto 48px;
+      background: var(--paper);
+      padding: 44px 52px;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Portada formal */
+    .cover {
+      border: 2px solid var(--primary);
+      border-radius: 10px;
+      padding: 32px 30px;
+      margin-bottom: 28px;
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+    }
+
+    .cover-kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    .cover h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.2;
+      color: #0f172a;
+      font-weight: 800;
+    }
+
+    .cover .subtitle {
+      margin: 0 0 22px;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      border-top: 1px solid var(--border-light);
+      padding-top: 16px;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meta-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--soft);
+      font-weight: 700;
+    }
+
+    .meta-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Tabla de contenidos */
+    .toc {
+      background: #f9fafb;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 18px 22px;
+      margin-bottom: 28px;
+    }
+
+    .toc h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: var(--primary);
+      border: none;
+      padding: 0;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 24px;
+      font-size: 13px;
+    }
+
+    .toc a {
+      color: var(--ink);
+      text-decoration: none;
+      padding: 2px 0;
+      display: block;
+    }
+
+    .toc a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    /* Títulos y secciones */
+    h2.section-title {
+      margin: 30px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--primary);
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+      page-break-after: avoid;
+    }
+
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      page-break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    ul, ol {
+      margin: 6px 0 12px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 5px;
+    }
+
+    /* Fichas de Procedimiento (POE) */
+    .poe-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 20px;
+      overflow: hidden;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .poe-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 11px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .poe-code {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      background: var(--primary);
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-right: 8px;
+    }
+
+    .poe-title {
+      font-weight: 800;
+      font-size: 15px;
+      color: #0f172a;
+    }
+
+    .poe-role {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .poe-body {
+      padding: 14px 18px;
+    }
+
+    .poe-objective {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 8px 12px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    /* Cajas informativas */
+    .callout {
+      border-radius: 6px;
+      padding: 11px 14px;
+      margin: 12px 0;
+      font-size: 13px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .callout-tip {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+    }
+
+    .callout-warn {
+      background: var(--warn-soft);
+      border-left: 4px solid var(--warn);
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    /* Tablas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+      font-size: 13px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .check-box {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border: 1.5px solid var(--primary);
+      border-radius: 2px;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    .checklist {
+      list-style: none;
+      padding-left: 4px;
+    }
+
+    .checklist li {
+      margin-bottom: 7px;
+    }
+
+    .doc-footer {
+      margin-top: 32px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--soft);
+    }
+
+    /* Estilos específicos de impresión y guardado en PDF */
+    @page {
+      size: letter;
+      margin: 15mm 14mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        font-size: 11.5pt;
+        line-height: 1.45;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .document {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        border-radius: 0;
+      }
+
+      .cover {
+        padding: 22px 24px;
+      }
+
+      .poe-card {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .page-break {
+        page-break-before: always;
+        break-before: page;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .document {
+        margin: 12px;
+        padding: 22px 18px;
+      }
+      .meta-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .toc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de acción rápida para descargar o imprimir PDF -->
+  <div class="toolbar no-print">
+    <div class="toolbar-info">
+      <div class="toolbar-title">PaTí Plaza Digital — Manual de Procedimientos Operativos (v1.3)</div>
+      <div class="toolbar-sub">Descarga el archivo PDF oficial directo o imprímelo desde el navegador.</div>
+    </div>
+    <div class="toolbar-actions">
+      <a href="/" class="btn btn-ghost">Volver a PaTí</a>
+      <a href="/manual-procedimientos-pati.pdf" download="Manual-Procedimientos-PaTi-v1.3.pdf" class="btn btn-primary">
+        Descargar PDF (.pdf)
+      </a>
+      <button type="button" class="btn btn-ghost" onclick="window.print()">
+        Imprimir
+      </button>
+    </div>
+  </div>
+
+  <main class="document">
+
+    <!-- PORTADA -->
+    <section class="cover">
+      <span class="cover-kicker">Documento Normativo y Operativo Oficial</span>
+      <h1>Manual de Procedimientos Operativos<br />PaTí Plaza Digital</h1>
+      <p class="subtitle">
+        Guía estandarizada paso a paso para compradores, dueños de tiendas, MIPYMES, trabajadores por cuenta propia, personal de almacén, cajeros, mensajeros y administración general de la Plaza. Incluye planes SaaS PaTí+, beneficios Fundador, alertas WhatsApp/SMS, proxy transparente para Cuba y arquitectura SEO/IA.
+      </p>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Versión Liberada</span>
+          <span class="meta-value">v1.3.0</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Fecha de Emisión</span>
+          <span class="meta-value">8 de diciembre de 2026</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Ámbito</span>
+          <span class="meta-value">Comercio Digital en Cuba</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Estado</span>
+          <span class="meta-value">Aprobado para Operación</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÍNDICE -->
+    <nav class="toc" aria-label="Índice del Manual">
+      <h2>Índice de Procedimientos</h2>
+      <div class="toc-grid">
+        <a href="#alcance">1. Propósito, Alcance y Roles de Usuario</a>
+        <a href="#poe-01">2. POE-01: Compra, Búsqueda y Seguimiento (Cliente)</a>
+        <a href="#poe-02">3. POE-02: Acceso Seguro, Sesiones y Creación de Tienda</a>
+        <a href="#poe-03">4. POE-03: Configuración Obligatoria e Identidad Visual</a>
+        <a href="#poe-04">5. POE-04: Gestión de Catálogo, Precios y Promociones</a>
+        <a href="#poe-05">6. POE-05: Control de Almacén con QR y Códigos de Barra</a>
+        <a href="#poe-06">7. POE-06: Pedidos, Tickets Térmicos 58/80 mm y Despacho GPS</a>
+        <a href="#poe-07">8. POE-07: Cierre de Día, Finanzas, Reseñas y Respaldo</a>
+        <a href="#poe-08">9. POE-08: Administración Global, Precios SaaS y Alertas</a>
+        <a href="#poe-09">10. POE-09: Planes PaTí+, Restricciones y Bono Fundador (+3m)</a>
+        <a href="#poe-10">11. POE-10: Conectividad Cuba, Proxy Transparente, PWA y SEO/IA</a>
+        <a href="#checklist">12. Lista de Verificación Previa a Operación Pública</a>
+      </div>
+    </nav>
+
+    <!-- 1. ALCANCE Y ROLES -->
+    <section id="alcance">
+      <h2 class="section-title">1. Propósito, Alcance y Roles de Usuario</h2>
+      <p>
+        Este manual establece los procedimientos obligatorios y recomendados para operar <strong>PaTí Plaza Digital</strong> de forma ordenada, rápida y uniforme en todo el territorio nacional. Está diseñado pensando en la conectividad móvil cubana: permite ahorrar datos, descargar catálogos para consultarlos sin conexión, coordinar compras por WhatsApp, imprimir comprobantes térmicos de 58 mm u 80 mm y controlar inventarios mediante códigos QR y códigos de barra.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Rol Operativo</th>
+            <th>Responsabilidad Principal en la Plataforma</th>
+            <th>Procedimientos Aplicables</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Comprador / Cliente Final</strong></td>
+            <td>Explora tiendas por municipio, compara precios, compra al detalle o mayoreo, coordina envío GPS o recogida y da seguimiento a su orden.</td>
+            <td>POE-01</td>
+          </tr>
+          <tr>
+            <td><strong>Dueño / Administrador de Tienda</strong></td>
+            <td>Crea la tienda, configura identidad visual, tasas, pagos, entregas, precios protegidos, suscripción PaTí+, equipo y supervisa reportes y cierres.</td>
+            <td>POE-02, POE-03, POE-04, POE-07, POE-09</td>
+          </tr>
+          <tr>
+            <td><strong>Encargado de Almacén</strong></td>
+            <td>Escanea códigos QR o barras con cámara o lector USB, vincula códigos del fabricante, ajusta existencias, registra lotes y etiqueta mercancía.</td>
+            <td>POE-05</td>
+          </tr>
+          <tr>
+            <td><strong>Cajero / Atención a Pedidos</strong></td>
+            <td>Confirma órdenes entrantes, verifica ubicación GPS y pago, e imprime tiques térmicos (58 mm u 80 mm) o recibos digitales.</td>
+            <td>POE-06</td>
+          </tr>
+          <tr>
+            <td><strong>Mensajero / Repartidor</strong></td>
+            <td>Consulta tablero de despacho, abre la ruta exacta con «Ruta GPS», entrega la mercancía y entrega el ticket al cliente.</td>
+            <td>POE-06</td>
+          </tr>
+          <tr>
+            <td><strong>Administrador Global de la Plaza</strong></td>
+            <td>Supervisa todos los negocios registrados, precios SaaS editables, caducidad del Plan Fundador, alertas de vencimiento WhatsApp/SMS, comisiones, categorías maestras y auditoría.</td>
+            <td>POE-08, POE-09, POE-10</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- POE-01 -->
+    <section id="poe-01">
+      <h2 class="section-title">2. Procedimientos para Compradores</h2>
+
+      <article class="poe-card">
+        <div class="poe-header">
+          <div><span class="poe-code">POE-01</span><span class="poe-title">Exploración de la Plaza, Compra y Seguimiento de Orden</span></div>
+          <span class="poe-role">Responsable: Comprador / Cliente Final</span>
+        </div>
+        <div class="poe-body">
+          <div class="poe-objective">
+            <strong>Objetivo:</strong> Localizar productos o tiendas cercanas, confirmar el precio total con envío y completar una compra sin necesidad de registro previo.
+          </div>
+
+          <h3>Paso 1: Buscar y filtrar en la Plaza Central</h3>
+          <ol>
+            <li>En la barra superior, escribir el producto o comercio deseado y elegir buscar en <strong>Todo</strong>, <strong>Tiendas</strong> o <strong>Productos</strong>.</li>
+            <li>Filtrar por <strong>Provincia</strong>, <strong>Municipio</strong> o pulsar <strong>Cerca de mí</strong> para ordenar negocios por cercanía GPS.</li>
+            <li>Alternar la vista deseada:
+              <ul>
+                <li><strong>Cuadrícula o Lista:</strong> muestra banner panorámico, logo, valoración, ubicación completa (reparto, municipio, provincia y dirección) sobre la foto destacada en marca de agua, y acceso directo a la tienda.</li>
+                <li><strong>Mapa Interactivo:</strong> ubica cada negocio en el mapa según su municipio o coordenada GPS guardada.</li>
+                <li><strong>Comparador de Precios:</strong> contrasta precios de un mismo artículo entre varias tiendas locales.</li>
+              </ul>
+            </li>
+          </ol>
+
+          <h3>Paso 2: Navegar una Tienda y Modo Sin Conexión</h3>
+          <ol>
+            <li>Entrar a la tienda mediante su tarjeta en la Plaza o su enlace directo compartido por WhatsApp.</li>
+            <li>Seleccionar la moneda de visualización disponible (por ejemplo <strong>CUP</strong>, <strong>MLC</strong> o <strong>USD</strong>) desde la cabecera.</li>
+            <li>En el menú <strong>Opciones</strong> de la cabecera, el cliente puede:
+              <ul>
+                <li>Pulsar <strong>Descargar Catálogo</strong> para consultar productos aunque se desconecte de internet.</li>
+                <li>Pulsar <strong>Instalar App Móvil</strong> para fijar la tienda en la pantalla de inicio del teléfono.</li>
+                <li>Consultar la <strong>Vista IA / Feed Agentes</strong> si utiliza asistentes de compras (esta vista solo expone catálogo y precios públicos, nunca costos privados).</li>
+              </ul>
+            </li>
+            <li>En cada ficha de producto, revisar si existen <strong>empaques al por mayor</strong> (cajas, sacos, paquetes) y elegir cantidad al detalle o por volumen.</li>
+          </ol>
+
+          <h3>Paso 3: Confirmar Carrito, Calcular Envío GPS y Enviar Orden</h3>
+          <ol>
+            <li>Abrir el <strong>Carrito PaTí</strong> (esquina superior derecha) y aplicar cupón de descuento si dispone de uno.</li>
+            <li>Elegir modalidad de entrega:
+              <ul>
+                <li><strong>Recoger en tienda:</strong> sin costo de envío.</li>
+                <li><strong>A domicilio por distancia (km):</strong> pulsar <strong>Detectar mi GPS</strong> y luego <strong>Calcular con mi GPS</strong> para obtener el costo exacto y enlace de verificación en mapa; si no comparte GPS, seleccionar la distancia manualmente.</li>
+                <li><strong>Por zonas / tarifa fija / envío incluido / a consultar:</strong> seleccionar la zona o aplicar la tarifa automática.</li>
+              </ul>
+            </li>
+            <li>Ingresar nombre, teléfono, dirección y referencia de entrega; escoger forma de pago habilitada (<strong>Efectivo</strong>, <strong>Transfermóvil</strong>, <strong>EnZona</strong>, <strong>MLC / Zelle</strong>).</li>
+            <li>Confirmar la compra para generar el código único (ej. <code>PATI-...</code>), pulsar <strong>Enviar Pedido por WhatsApp</strong> y descargar o imprimir el comprobante si se desea.</li>
+          </ol>
+
+          <h3>Paso 4: Consultar Estado de la Orden</h3>
+          <p>En <strong>Seguir mi Pedido</strong>, introducir el código de orden y el teléfono de compra para ver el avance en tiempo real: <strong>Recibido → En preparación → En camino → Entregado</strong>.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- POE-02 -->
+    <section id="poe-02">
+      <h2 class="section-title">3. Acceso Seguro, Dispositivos Compartidos y Alta de Tiendas</h2>
+
+      <article class="poe-card">
+        <div class="poe-header">
+          <div><span class="poe-code">POE-02</span><span class="poe-title">Inicio/Cierre de Sesión en Equipos Compartidos y Creación de Tienda</span></div>
+          <span class="poe-role">Responsable: Vendedor / Dueño de Negocio</span>
+        </div>
+        <div class="poe-body">
+          <div class="poe-objective">
+            <strong>Objetivo:</strong> Garantizar que cada vendedor acceda únicamente a su cuenta y pueda abrir tiendas de prueba u oficiales sin confusión de sesiones.
+          </div>
+
+          <h3>A. Norma Obligatoria en Teléfonos o Computadoras Compartidas</h3>
+          <ol>
+            <li>Antes de operar, verificar el nombre y correo visibles en el botón de cuenta de la cabecera (tanto en la Plaza como dentro del Panel de Tienda).</li>
+            <li>Si aparece la sesión de otra persona, pulsar inmediatamente <strong>Cambiar Cuenta</strong> para seleccionar la cuenta de Google correcta.</li>
+            <li>Al terminar la jornada en un equipo compartido o de un cajero, pulsar siempre <strong>Cerrar Sesión</strong>.</li>
+          </ol>
+
+          <h3>B. Creación de una Nueva Tienda (Prueba 14 Días u Oficial)</h3>
+          <ol>
+            <li>Ingresar a <strong>Crear Tienda</strong> o <strong>Mis Tiendas</strong>.</li>
+            <li>Completar nombre comercial, teléfono/WhatsApp de pedidos, <strong>Provincia</strong>, <strong>Municipio</strong>, reparto/localidad y descripción breve.</li>
+            <li>Si se encuentra dentro del local físico, pulsar <strong>Fijar GPS Actual</strong> para guardar las coordenadas exactas desde el alta; de lo contrario, el sistema sitúa el negocio en el centro del municipio seleccionado.</li>
+            <li>Elegir modalidad:
+              <ul>
+                <li><strong>Tienda de Prueba (14 Días):</strong> permite hasta <strong>3 tiendas de prueba por usuario</strong> para ensayar inventario, tarifas y ventas reales sin compromiso.</li>
+                <li><strong>Tienda Oficial Directa:</strong> publica el comercio activo de inmediato.</li>
+              </ul>
+            </li>
+            <li>Al crearse la tienda, copiar el enlace directo desde la ventana de bienvenida para compartirlo en estados de WhatsApp y redes.</li>
+          </ol>
+
+          <h3>C. Tutorial de Bienvenida para Nuevos Administradores</h3>
+          <p>
+            La primera vez que un nuevo administrador entra a su Panel de Control, se inicia automáticamente el <strong>Tutorial de Bienvenida</strong> paso a paso (esperando que cierre cualquier ventana inicial). Puede repetirse en cualquier momento pulsando <strong>Guía Admin</strong> (o <strong>Guía</strong> en móvil) en la barra superior del panel.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- POE-03 -->
+    <section id="poe-03" class="page-break">
+      <h2 class="section-title">4. Configuración Inicial Obligatoria de Tienda</h2>
+
+      <article class="poe-card">
+        <div class="poe-header">
+          <div><span class="poe-code">POE-03</span><span class="poe-title">Identidad Visual, GPS del Local, Pagos, Tarifas e Impresora</span></div>
+          <span class="poe-role">Responsable: Dueño / Administrador de Tienda</span>
+        </div>
+        <div class="poe-body">
+          <div class="poe-objective">
+            <strong>Objetivo:</strong> Dejar correctamente parametrizada la tienda antes de recibir el primer pedido real, respetando medidas de imagen y reglas financieras.
+          </div>
+
+          <h3>A. Medidas Oficiales de Identidad Visual (Sección «Identidad Visual»)</h3>
+          <p>Subir imágenes acordes a las proporciones de cada espacio evita recortes y mejora la presentación en la Plaza:</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Espacio en PaTí</th>
+                <th>Medida Recomendada</th>
+                <th>Proporción</th>
+                <th>Dónde se Muestra al Cliente</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Logo de la Tienda</strong></td>
+                <td><strong>400 × 400 px</strong> (cuadrado)</td>
+                <td>1:1</td>
+                <td>Encabezado de tarjeta en la Plaza, cabecera del catálogo y buscador.</td>
+              </tr>
+              <tr>
+                <td><strong>Banner Panorámico</strong></td>
+                <td><strong>1200 × 500 px</strong> (panorámico)</td>
+                <td>2.4:1</td>
+                <td>Franja superior limpia de la tarjeta de tienda en la Plaza y portada ancha del negocio.</td>
+              </tr>
+              <tr>
+                <td><strong>Foto de Portada / Destacada</strong></td>
+                <td><strong>800 × 600 px</strong> (horizontal)</td>
+                <td>4:3</td>
+                <td>Marca de agua visible en el centro de la tarjeta de tienda detrás de la ubicación completa y descripción.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>B. Ubicación Exacta y Tarifas de Envío a Domicilio</h3>
+          <ol>
+            <li>En <strong>Ubicación y GPS</strong>, seleccionar Provincia, Municipio y escribir la localidad/dirección exacta.</li>
+            <li>Estando en el comercio, pulsar <strong>Detectar GPS aquí</strong> y verificar el enlace en mapa (si se edita desde casa, usar <strong>Centrar en Municipio</strong> o introducir latitud y longitud).</li>
+            <li>Definir la modalidad de cobro de envío:
+              <ul>
+                <li><strong>Por distancia dinámica:</strong> configurar tarifa base, costo adicional por km y radio máximo de cobertura.</li>
+                <li><strong>Tarifa fija:</strong> monto único (o <strong>$0</strong> si el envío es gratis/incluido).</li>
+                <li><strong>Por zonas:</strong> añadir barrios o municipios con su precio respectivo.</li>
+                <li><strong>A consultar:</strong> se acuerda directamente por WhatsApp tras confirmar el pedido.</li>
+              </ul>
+            </li>
+          </ol>
+
+          <h3>C. Monedas, Métodos de Pago, Márgenes e Impresora Térmica</h3>
+          <ol>
+            <li>Activar la moneda principal y las equivalencias de cambio (CUP, MLC, USD).</li>
+            <li>Habilitar métodos de pago aceptados y detallar las instrucciones visibles (tarjeta Transfermóvil, EnZona, Zelle o efectivo).</li>
+            <li>Definir el <strong>porcentaje de ganancia objetivo</strong> y el <strong>margen mínimo protegido</strong> (dato estrictamente privado).</li>
+            <li>En <strong>Impresora Térmica y Tickets</strong>: elegir ancho de rollo (<strong>58 mm</strong> u <strong>80 mm</strong>), registrar identificación fiscal/NIT si aplica y personalizar el mensaje final del recibo.</li>
+          </ol>
+        </div>
+      </article>
+    </section>
+
+    <!-- POE-04 -->
+    <section id="poe-04">
+      <h2 class="section-title">5. Gestión de Catálogo, Precios y Promociones</h2>
+
+      <article class="poe-card">
+        <div class="poe-header">
+          <div><span class="poe-code">POE-04</span><span class="poe-title">Alta de Productos, Empaques Mayoristas y Suelo de Ganancia</span></div>
+          <span class="poe-role">Responsable: Administrador / Gestor de Catálogo</span>
+        </div>
+        <div class="poe-body">
+          <div class="poe-objective">
+            <strong>Objetivo:</strong> Mantener un catálogo ordenado, con códigos listos para escaneo, escalas mayoristas claras y precios protegidos contra pérdidas.
+          </div>
+
+          <ol>
+            <li>Ingresar a <strong>Catálogo &amp; Empaques</strong> y pulsar nuevo producto.</li>
+            <li>Completar nombre, categoría compatible con la Plaza, descripción breve, imagen optimizada, costo de adquisición (privado), precio de venta y existencias iniciales.</li>
+            <li>Asignar el código SKU mediante una de tres vías:
+              <ul>
+                <li><strong>Escanear:</strong> capturar con cámara el código de barras o QR impreso en el envase.</li>
+                <li><strong>Auto:</strong> generar un código interno único de PaTí.</li>
+                <li><strong>Etiqueta QR:</strong> generar e imprimir la etiqueta autoadhesiva para estante o producto.</li>
+              </ul>
+            </li>
+            <li>Si vende al por mayor, configurar <strong>Empaques</strong> (cajas, fardos, sacos) indicando unidades por paquete y descuento por volumen.</li>
+            <li>En <strong>Gestión de Precios</strong> y <strong>Cupones &amp; Promociones</strong> (cupones o promos 2x1 / 3x2), el sistema bloquea automáticamente cualquier rebaja que intente caer por debajo del <strong>Margen de Protección de Ganancias</strong>.</li>
+          </ol>
+
+          <div class="callout callout-tip">
+            <strong>Confidencialidad Comercial:</strong>
+            El costo de adquisición, los márgenes de ganancia y las utilidades reales jamás se muestran a clientes finales ni en las vistas para asistentes externos.
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- POE-05 -->
+    <section id="poe-05">
+      <h2 class="section-title">6. Control de Almacén con QR y Códigos de Barra</h2>
+
+      <article class="poe-card">
+        <div class="poe-header">
+          <div><span class="poe-code">POE-05</span><span class="poe-title">Conteo Físico, Vinculación de Códigos y Etiquetado por Lote</span></div>
+          <span class="poe-role">Responsable: Encargado de Almacén</span>
+        </div>
+        <div class="poe-body">
+          <div class="poe-objective">
+            <strong>Objetivo:</strong> Actualizar existencias en segundos desde teléfono o caja registradora sin errores manuales.
+          </div>
+
+          <h3>Procedimiento de Conteo y Ajuste</h3>
+          <ol>
+            <li>Abrir el módulo <strong>Almacén</strong> en el panel.</li>
+            <li>Elegir método de lectura:
+              <ul>
+                <li><strong>Cámara del teléfono o PC:</strong> pulsar <strong>Escanear QR / Barras</strong> y enfocar la etiqueta QR de PaTí o el código de barras comercial del fabricante.</li>
+                <li><strong>Pistola USB:</strong> colocar el cursor en el buscador superior y disparar el lector (al terminar con <em>Enter</em>, abre automáticamente el artículo).</li>
+              </ul>
+            </li>
+            <li>En la tarjeta <strong>Producto Escaneado</strong>, ajustar la cantidad física usando los botones rápidos (<strong>-5</strong>, <strong>-1</strong>, <strong>+1</strong>, <strong>+5</strong>) o escribiendo el conteo exacto.</li>
+            <li><strong>Si el código aún no estaba registrado:</strong> aparecerá la tarjeta para <strong>Vincular código desconocido</strong> a cualquier producto existente del catálogo con un solo clic; desde ese instante quedará asociado para futuros escaneos.</li>
+          </ol>
+
+          <h3>Impresión de Etiquetas QR y Recepción de Lotes</h3>
+          <ul>
+            <li>Para mercancía sin código de barras de fábrica, usar el botón <strong>Imprimir Etiqueta QR</strong> por producto o por lote completo (en rollo térmico de <strong>58 mm</strong>, hoja adhesiva o descarga de imagen).</li>
+            <li>Al recibir nueva mercancía de proveedores, registrar la entrada y gastos de traslado en <strong>Lotes &amp; Fletes</strong> para mantener actualizado el costo real y el inventario en consignación si aplica.</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <!-- POE-06 -->
+    <section id="poe-06" class="page-break">
+      <h2 class="section-title">7. Pedidos, Tiques Térmicos 58/80 mm y Despacho GPS</h2>
+
+      <article class="poe-card">
+        <div class="poe-header">
+          <div><span class="poe-code">POE-06</span><span class="poe-title">Recepción, Facturación Térmica y Entrega a Domicilio</span></div>
+          <span class="poe-role">Responsable: Cajero y Mensajero / Repartidor</span>
+        </div>
+        <div class="poe-body">
+          <div class="poe-objective">
+            <strong>Objetivo:</strong> Procesar cada pedido con trazabilidad completa, descontar almacén al despachar, imprimir el ticket correcto y llegar sin pérdidas al punto GPS del cliente.
+          </div>
+
+          <h3>A. Atención en Caja / Bandeja de «Pedidos»</h3>
+          <ol>
+            <li>Revisar los datos de la orden entrante: código, listado de artículos, forma de pago, tarifa de envío, zona o distancia calculada.</li>
+            <li>Si el cliente compartió coordenadas GPS, pulsar <strong>Ver GPS en Mapa</strong> para confirmar visualmente el destino exacto de entrega.</li>
+            <li>Actualizar el estado conforme avanza la preparación: <strong>Pendiente → Confirmado → En camino → Entregado</strong> (o Cancelado si no procede).</li>
+          </ol>
+
+          <h3>B. Impresión de Tiques Térmicos (58 mm u 80 mm)</h3>
+          <p>Al pulsar el botón <strong>Ticket</strong> en Pedidos o Despacho, escoger la vía disponible según el equipo del local:</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Opción de Salida</th>
+                <th>Cuándo Usarla</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Imprimir 58/80mm</strong></td>
+                <td>Impresora térmica USB o instalada en computadora / sistema del dispositivo.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Bluetooth Directo</strong></td>
+                <td>Conexión inalámbrica directa desde navegadores compatibles (Chrome o Edge) hacia impresoras térmicas Bluetooth.</td>
+              </tr>
+              <tr>
+                <td><strong>3. RawBT Android</strong></td>
+                <td>Impresión rápida desde teléfonos Android hacia impresoras Bluetooth portátiles mediante la app gratuita RawBT.</td>
+              </tr>
+              <tr>
+                <td><strong>4. Copiar</strong></td>
+                <td>Copia el comprobante ya formateado en texto para enviarlo al instante por WhatsApp al cliente o mensajero.</td>
+              </tr>
+              <tr>
+                <td><strong>5. Descargar .TXT</strong></td>
+                <td>Guarda respaldo del ticket en un archivo de texto ligero.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>C. Logística en «Despacho» y Ruta GPS del Mensajero</h3>
+          <ol>
+            <li>Gestionar entregas desde las pestañas <strong>Pendientes</strong>, <strong>En tránsito</strong> y <strong>Entregados</strong>.</li>
+            <li>Al pasar la orden a despacho, el sistema <strong>descuenta automáticamente</strong> las unidades vendidas del almacén.</li>
+            <li>El mensajero pulsa <strong>Ruta GPS</strong> desde su teléfono para abrir el mapa directo hacia la ubicación exacta del comprador y utiliza el botón <strong>Ticket</strong> para imprimir o mostrar la nota de entrega.</li>
+          </ol>
+        </div>
+      </article>
+    </section>
+
+    <!-- POE-07 -->
+    <section id="poe-07">
+      <h2 class="section-title">8. Cierre de Día, Finanzas, Reseñas y Respaldo</h2>
+
+      <article class="poe-card">
+        <div class="poe-header">
+          <div><span class="poe-code">POE-07</span><span class="poe-title">Arqueo Diario, Reporte PDF, Atención al Cliente y Auditoría</span></div>
+          <span class="poe-role">Responsable: Administrador / Contabilidad del Negocio</span>
+        </div>
+        <div class="poe-body">
+          <div class="poe-objective">
+            <strong>Objetivo:</strong> Cerrar cada jornada laboral conciliando ingresos reales por vía de pago y conservar respaldo documental en PDF.
+          </div>
+          <ol>
+            <li><strong>Cierre de Día:</strong> al concluir la jornada, revisar el desglose automático por método de pago (Efectivo, Transfermóvil, EnZona, MLC/Zelle) y la separación entre ventas al detalle y al mayoreo. Confirmar el cierre y descargar el <strong>comprobante oficial en PDF</strong> para archivo contable.</li>
+            <li><strong>Finanzas &amp; Cuadre y Rentabilidad:</strong> revisar periódicamente ingresos, egresos, estado de comisiones y artículos de mayor margen en <strong>Finanzas &amp; Cuadre</strong>, <strong>Rentabilidad &amp; Precios</strong> y <strong>Métricas</strong>.</li>
+            <li><strong>Chat Clientes y Reseñas:</strong> responder consultas en el buzón de mensajes y moderar o contestar valoraciones oficiales en <strong>Reseñas</strong>.</li>
+            <li><strong>Auditoría y Respaldo:</strong> verificar el historial de movimientos importantes en <strong>Auditoría</strong> antes de efectuar cambios mayores de inventario o precios.</li>
+          </ol>
+        </div>
+      </article>
+    </section>
+
+    <!-- POE-08 -->
+    <section id="poe-08">
+      <h2 class="section-title">9. Administración Global, Precios SaaS y Alertas de Vencimiento</h2>
+
+      <article class="poe-card">
+        <div class="poe-header">
+          <div><span class="poe-code">POE-08</span><span class="poe-title">Supervisión Multi-Tienda, Precios Editables y Notificación WhatsApp / SMS</span></div>
+          <span class="poe-role">Responsable: Propietario / Administración General de PaTí</span>
+        </div>
+        <div class="poe-body">
+          <div class="poe-objective">
+            <strong>Objetivo:</strong> Coordinar el crecimiento ordenado de múltiples comercios, aprobar suscripciones, ajustar tarifas SaaS sin reprogramar código y prevenir suspensiones por vencimiento.
+          </div>
+          <ol>
+            <li><strong>Negocios y Soporte Multi-Tienda:</strong> desde el panel global, supervisar métricas agregadas, aprobar pagos reportados de suscripción (Transfermóvil, EnZona, Zelle o Efectivo) y liquidar el <strong>5% de comisión de plaza</strong> entre comercios. Usar el modo de asistencia para inspeccionar cualquier tienda y regresar con <strong>Volver al Control Global</strong>.</li>
+            <li><strong>Precios y Vigencia Fundador Editables:</strong> en <strong>Configuración de la Plaza</strong>, el Administrador Global modifica en tiempo real las tarifas mensuales y anuales (CUP y USD) de los planes <em>Fundador, Estándar, Pro + IA y Diáspora</em>, activa o cierra la oferta Fundador, establece su fecha de caducidad y define los meses de bono Pro + IA post-cierre (por defecto 3 meses).</li>
+            <li><strong>Alertas de Vencimiento por WhatsApp y SMS:</strong> en el listado de Negocios y en la barra superior de tiendas próximas a vencer (≤ 5 días) o vencidas, el sistema genera mensajes prellenados por <strong>WhatsApp</strong> y <strong>SMS</strong> hacia el teléfono del dueño de la tienda con el monto exacto, cuentas oficiales, enlace directo de renovación y recordatorio de su beneficio Fundador si corresponde.</li>
+            <li><strong>Categorías Maestras y Auditoría:</strong> mantener unificadas las Categorías Maestras nacionales y revisar el registro de auditoría ante cualquier incidencia operativa.</li>
+          </ol>
+        </div>
+      </article>
+    </section>
+
+    <!-- POE-09 -->
+    <section id="poe-09" class="page-break">
+      <h2 class="section-title">10. Planes de Suscripción PaTí+, Restricciones y Bono Fundador</h2>
+
+      <article class="poe-card">
+        <div class="poe-header">
+          <div><span class="poe-code">POE-09</span><span class="poe-title">División Funcional por Plan, Regla Post-Fundador y Relación con Comisiones</span></div>
+          <span class="poe-role">Responsable: Dueños de Tienda y Administración Global</span>
+        </div>
+        <div class="poe-body">
+          <div class="poe-objective">
+            <strong>Objetivo:</strong> Definir con claridad qué módulos incluye cada plan SaaS, cómo funciona la transición del Plan Fundador al concluir la oferta y asegurar el bloqueo automático de funciones no contratadas.
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Plan PaTí+</th>
+                <th>Tarifa Base Referencial</th>
+                <th>Vigencia / Modalidad</th>
+                <th>Módulos Habilitados</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Prueba Gratis</strong></td>
+                <td>$0 CUP (14 días, sin tarjeta)</td>
+                <td>Validación inicial (hasta 3 tiendas prueba)</td>
+                <td>Catálogo público, enlace WhatsApp, carrito multi-moneda, promociones básicas, Data Saver y PWA offline.</td>
+              </tr>
+              <tr>
+                <td><strong>Plan Estándar</strong></td>
+                <td>$2,500 CUP/mes · $25,000 CUP/año</td>
+                <td>Permanente en Cuba</td>
+                <td>Todo lo anterior + escalas/empaques mayoristas, <strong>Margen Protegido</strong>, Control de Almacén QR, Finanzas, Cierre Diario PDF y Tickets Térmicos 58/80 mm.</td>
+              </tr>
+              <tr>
+                <td><strong>Plan Fundador</strong></td>
+                <td>$1,900 CUP/mes · $19,000 CUP/año</td>
+                <td>Oferta limitada con fecha de caducidad</td>
+                <td><strong>Todas las funciones Pro + IA desde el día 1.</strong> Al terminar la oferta, renueva con tarifa de <strong>Plan Estándar</strong> y conserva funciones <strong>Pro + IA por 3 meses adicionales</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong>Plan Pro + IA</strong></td>
+                <td>$4,500 CUP/mes · $45,000 CUP/año</td>
+                <td>Permanente Mayoristas</td>
+                <td>Todo el Plan Estándar + Lotes y Fletes prorrateados, Proveedores/Consignación, Red de Afiliados, <strong>Despacho GPS por km</strong>, <strong>Asistente IA</strong> e indexación MCP/UCP.</td>
+              </tr>
+              <tr>
+                <td><strong>Plan Diáspora</strong></td>
+                <td>$9 USD/mes · $90 USD/año (Zelle)</td>
+                <td>Tarifa Internacional Exterior</td>
+                <td>Todas las capacidades <strong>Pro + IA</strong> gestionadas o patrocinadas desde el exterior en USD con soporte prioritario (tarifa internacional independiente de los planes en CUP).</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="callout callout-tip">
+            <strong>Aclaración Financiera — Suscripción vs. Comisión 5%:</strong>
+            La suscripción mensual o anual PaTí+ cubre el acceso al software y sus módulos avanzados; <strong>no anula ni sustituye la comisión del 5%</strong> sobre ventas confirmadas de la plaza, la cual se controla de forma independiente en Finanzas.
+          </div>
+
+          <h3>Regla Operativa de Bloqueo y Verificación</h3>
+          <ul>
+            <li>Los módulos exclusivos muestran un indicador de candado en el menú lateral y una pantalla informativa de actualización cuando la tienda está en Prueba Gratis o vencida.</li>
+            <li>Las rutas de Asistente IA en el servidor verifican la vigencia activa y titularidad de la tienda antes de procesar solicitudes.</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <!-- POE-10 -->
+    <section id="poe-10">
+      <h2 class="section-title">11. Conectividad en Cuba, Proxy Transparente, PWA y SEO / Agentes IA</h2>
+
+      <article class="poe-card">
+        <div class="poe-header">
+          <div><span class="poe-code">POE-10</span><span class="poe-title">Operación Resiliente en Redes Cubanas, Caché Offline e Indexación Orgánica</span></div>
+          <span class="poe-role">Responsable: Plataforma y Tiendas Activas</span>
+        </div>
+        <div class="poe-body">
+          <div class="poe-objective">
+            <strong>Objetivo:</strong> Garantizar carga veloz con mínimo consumo de datos móviles, conectividad continua con la base de datos en la nube y posicionamiento automático de cada comercio.
+          </div>
+          <ol>
+            <li><strong>Proxy Transparente en la Nube (us-east1):</strong> las peticiones en tiempo real hacia la base de datos en la nube e imágenes externas se canalizan de forma segura a través del propio servidor de PaTí, evitando bloqueos regionales y los errores de espera de 10 segundos en redes con restricciones.</li>
+            <li><strong>Compresión, Caché Inmutable y PWA v12.3:</strong> los paquetes web se entregan comprimidos y con caché de larga duración para reducir el consumo de megas tras la primera visita. El Service Worker mantiene el catálogo y carrito operativos incluso sin cobertura.</li>
+            <li><strong>SEO Dinámico por Tienda y Producto:</strong> el servidor inyecta títulos, descripciones, tarjetas OpenGraph/Twitter, enlaces canónicos, <code>sitemap.xml</code> y datos estructurados <em>Schema.org JSON-LD</em> específicos para cada comercio y artículo.</li>
+            <li><strong>Descubrimiento para Asistentes IA (MCP / llms.txt):</strong> las tiendas con capacidades Pro + IA / Fundador exponen su catálogo público y precios escalonados mediante <code>/llms.txt</code> y herramientas MCP, protegiendo siempre en reserva estricta los costos de adquisición y márgenes internos.</li>
+          </ol>
+        </div>
+      </article>
+    </section>
+
+    <!-- CHECKLIST FINAL -->
+    <section id="checklist">
+      <h2 class="section-title">12. Lista de Verificación Previa a Operación Pública</h2>
+      <p>Antes de anunciar la tienda o la Plaza al público masivo, verificar cada punto:</p>
+
+      <ul class="checklist">
+        <li><span class="check-box"></span><strong>Sesión segura:</strong> confirmado correo correcto y verificado uso de «Cerrar Sesión / Cambiar Cuenta» en equipos compartidos.</li>
+        <li><span class="check-box"></span><strong>Identidad visual cargada con medidas correctas:</strong> Logo (400×400 px), Banner Panorámico (1200×500 px) y Foto de Portada/Destacada (800×600 px) visibles correctamente en la tarjeta.</li>
+        <li><span class="check-box"></span><strong>GPS y ubicación completos:</strong> provincia, municipio, reparto/dirección y coordenada GPS probados en el mapa.</li>
+        <li><span class="check-box"></span><strong>Suscripción y cuentas de pago revisadas:</strong> plan SaaS vigente (Fundador, Estándar, Pro + IA o Diáspora), precios actualizados en Admin Global y alertas WhatsApp/SMS probadas.</li>
+        <li><span class="check-box"></span><strong>Tarifas y pagos probados:</strong> al menos un pedido de prueba calculado con envío y verificado en WhatsApp.</li>
+        <li><span class="check-box"></span><strong>Impresora térmica y QR validados:</strong> tirilla de prueba impresa en 58 u 80 mm y escaneo de un producto confirmado en Almacén.</li>
+        <li><span class="check-box"></span><strong>Seguridad, SEO y proxy verificados:</strong> candados de acceso por propietario y por plan activos, costos confidenciales ocultos al público y sincronización fluida sin errores de conexión.</li>
+        <li><span class="check-box"></span><strong>Canal de soporte oficial activo:</strong> atención directa en WhatsApp (<strong>+53 5466 1605</strong>) enlazada en el pie de la Plaza y en «Manual y Ayuda».</li>
+      </ul>
+
+      <div class="callout callout-warn">
+        <strong>Recordatorio sobre Gratuidad para Compradores, Ahorro de Datos y Crecimiento Escalable:</strong>
+        Para el comprador final, explorar tiendas, armar su carrito, enviar pedidos a WhatsApp y seguir su orden es 100% gratuito y optimizado para ahorrar megas en Cuba. Los comercios eligen el plan PaTí+ acorde a su escala operativa sin perder su beneficio Fundador.
+      </div>
+    </section>
+
+    <footer class="doc-footer">
+      <span>PaTí Plaza Digital — Manual de Procedimientos Operativos</span>
+      <span>Versión 1.3.0 • Diciembre 2026</span>
+    </footer>
+
+  </main>
+</body>
+</html>
