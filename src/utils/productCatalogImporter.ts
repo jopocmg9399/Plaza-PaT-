@@ -1,7 +1,7 @@
 import * as XLSX from 'xlsx';
 import JSZip from 'jszip';
 import { Currency } from '../types';
-import { matchPlatformCategory } from '../data/platformCategories';
+import { PLATFORM_CATEGORIES, matchPlatformCategory } from '../data/platformCategories';
 import { calculateProtectedFloorPrice } from './financialPricingAlgorithm';
 import { getAuthHeaders } from '../firebase';
 
@@ -43,6 +43,8 @@ export interface ImportedProductDraft {
   sku: string;
   weightContent: string;
   image: string;
+  affiliateCommissionType?: 'percentage' | 'fixed';
+  affiliateCommissionRate?: number;
   sourceFormat: ImportSourceFormat;
   warnings: string[];
 }
@@ -271,7 +273,23 @@ function parseFlexibleNumberAndCurrency(
   else if (/\bmlc\b/i.test(str)) detectedCurrency = 'MLC';
   else if (/\b(cup|mn|peso[s]?)\b/i.test(str)) detectedCurrency = 'CUP';
 
-  let numStr = str.replace(/[^\d.,]/g, '');
+  const shorthandMatch = str.match(/^[^\d]*(\d+(?:[.,]\d+)?)\s*(mil|k)\b/i);
+  if (shorthandMatch) {
+    const baseNum = Number(shorthandMatch[1].replace(',', '.'));
+    if (Number.isFinite(baseNum) && baseNum >= 0) {
+      return {
+        value: Math.round(baseNum * 1000 * 100) / 100,
+        detectedCurrency: detectedCurrency || fallbackCurrency,
+        hasNumeric: true,
+      };
+    }
+  }
+
+  const normalizedSpaces = /^\s*\$?\s*\d{1,3}(?:\s+\d{3})+(?:[.,]\d{1,2})?\s*(?:cup|mlc|usd|mn|cuc|eur|zelle|pesos?)?\s*$/i.test(str)
+    ? str.replace(/\s+(?=\d{3}\b)/g, '')
+    : str;
+
+  let numStr = normalizedSpaces.replace(/[^\d.,]/g, '');
   if (!numStr) return { value: 0, detectedCurrency, hasNumeric: false };
 
   if (numStr.includes(',') && numStr.includes('.')) {
@@ -348,9 +366,14 @@ export function revalidateDraftList(
       }
     }
 
-    const matchedCat = matchPlatformCategory(`${cleanName} ${d.category || ''} ${d.description || ''}`);
-    const resolvedCategory = d.category?.trim() || matchedCat?.name || 'Víveres y Granos';
-    const resolvedMasterId = d.masterCategoryId || matchedCat?.id || 'plat-cat-viveres';
+    const existingOfficial = d.masterCategoryId
+      ? PLATFORM_CATEGORIES.find((cat) => cat.id === d.masterCategoryId)
+      : undefined;
+    const matchedCat = existingOfficial
+      ? undefined
+      : matchPlatformCategory(cleanName, `${d.category || ''} ${d.description || ''}`);
+    const resolvedCategory = d.category?.trim() || existingOfficial?.name || matchedCat?.name || 'Víveres y Granos';
+    const resolvedMasterId = existingOfficial?.id || matchedCat?.id || 'plat-cat-viveres';
 
     return {
       ...d,
@@ -557,7 +580,7 @@ function mapMappedRowToDraft(
     if (weightMatch) rawWeight = weightMatch[1];
   }
 
-  const matched = matchPlatformCategory(`${name} ${rawCategory} ${rawDesc}`);
+  const matched = matchPlatformCategory(name, `${rawCategory} ${rawDesc}`);
   const finalCurrency = explicitCurrency || priceParsed.detectedCurrency || defaultCurrency;
   const safeImage =
     rawImage.startsWith('http') || rawImage.startsWith('/uploads/') || rawImage.startsWith('data:image/')
@@ -802,11 +825,511 @@ function extractBestArrayFromJson(parsed: unknown): Record<string, unknown>[] {
 }
 
 const WHATSAPP_LABEL_ONLY_REGEX =
-  /^(?:precio(?:\s+de\s+venta|\s+p[úu]blico|\s+unitario)?|pvp|valor|monto|importe|price|oferta|promo(?:ci[oó]n)?)$/i;
+  /^(?:precio(?:\s+de\s+venta|\s+p[úu]blico|\s+unitario|\s+al\s+por\s+mayor|\s+mayorista|\s+detalle|\s+x\s*\w+)?|p\/?v|pvp|valor|monto|importe|price|oferta|promo(?:ci[oó]n)?|costo|coste|compra|p\/?c|comisi[oó]n|comision|comi?|ganancia|tu\s+ganancia|ganan|ganas|gestor|pago\s+gestor|al\s+gestor|para\s+ti|te\s+llevas|vendedor|margen|stock|disp(?:onible|onibles)?|cant(?:idad)?|exist(?:encia|encias)?|descripci[oó]n|descripcion|detalles?|notas?|observaciones?|env[ií]o|domicilio|mensajer[ií]a|transporte|entrega|mayor|mayorista|al\s+por\s+mayor|detalle|por\s+unidad|c\/u|total|subtotal|ahora|antes)$/i;
+
+const WHATSAPP_COMMISSION_LABEL_REGEX =
+  /\b(?:comisi[oó]n(?:\s+(?:de|por)\s+(?:venta|gestor|vendedor|producto|cada\s+uno|c\/u|unidad))?|comision(?:\s+(?:de|por)\s+(?:venta|gestor|vendedor|producto))?|comi\b|com\.|tu\s+ganancia|te\s+llevas|ganancia(?:\s+(?:del|de|para\s+el|por)\s+(?:gestor|vendedor|venta|ti))?|para\s+(?:el\s+)?gestor|para\s+ti|pago\s+(?:al\s+)?gestor|al\s+gestor|margen\s+gestor|porcentaje\s+gestor|(?:x|por)\s+vender)\b/i;
+
+const WHATSAPP_SHIPPING_LINE_REGEX =
+  /^(?:domicilio|env[ií]o|mensajer[ií]a|transporte|delivery|flete|costo\s+de\s+env[ií]o|precio\s+de\s+env[ií]o|tarifa\s+de\s+env[ií]o)\b\s*[:=\-]?\s*/i;
+
+const WHATSAPP_CONTACT_NOISE_REGEX =
+  /^(?:hola|buenos\s+d[ií]as|buenas\s+tardes|buenas\s+noches|saludos|bendiciones|gracias|whatsapp|wsp|tel[eé]fono|telf?|cel(?:ular)?|contacto|llamar(?:\s+al)?|escribir(?:\s+al)?|escr[ií]benos|info(?:rmaci[oó]n)?\s+(?:al|por)\s+(?:privado|dm|whatsapp)|interesad[oa]s?\s+(?:al|por)\s+privado|ubicaci[oó]n|direcci[oó]n|horario|transferm[oó]vil|enzona|aceptamos\s+pagos?|pago\s+(?:en|por)|disponible\s+en|lista\s+de\s+precios|cat[aá]logo|precios?\s+sujetos?\s+a\s+cambio|actualizado)\b/i;
+
+const WHATSAPP_LEADING_PRODUCT_LABEL_REGEX =
+  /^(?:producto|nombre(?:\s+del\s+producto)?|art[ií]culo|item|t[ií]tulo|titulo|mercanc[ií]a|se\s+vende|vendo|venta\s+de|oferta\s*(?:de|del)?|promo(?:ci[oó]n)?\s*(?:de|del)?|disponible|nuevo)\s*[:=\-]\s*/i;
+
+const WHATSAPP_DESC_LABEL_REGEX =
+  /^(?:descripci[oó]n|descripcion|detalles?|caracter[ií]sticas?|especificaciones?|notas?|observaciones?|incluye|contiene|info|presentaci[oó]n|formato)\s*[:=\-]\s*/i;
+
+const WHATSAPP_CURRENCY_TOKEN_PATTERN = '(?:CUP|MLC|USD|MN|CUC|EUR|ZELLE|PESOS?)';
+
+function normalizeWhatsAppLine(rawLine: string): string {
+  let cleaned = stripBidiMarks(String(rawLine || '')).trim();
+  cleaned = cleaned
+    .replace(
+      /^\[?\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4},?\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]\.?\s*m\.?)?\]?\s*(?:-\s*)?(?:[^:]{1,60}:\s*)?/i,
+      ''
+    )
+    .replace(/<adjunto:\s*[^>]+>/gi, '')
+    .replace(/<attached:\s*[^>]+>/gi, '')
+    .replace(/\b[^\s]+\.(?:jpg|jpeg|png|webp|gif)\s*\((?:archivo adjunto|file attached)\)/gi, '')
+    .replace(/^(?:[\p{Extended_Pictographic}\uFE0F\u200D]|[*_~`•✅☑️🔹🔸📦🛒➡️👉▶️💰💵💸🤝📝📌🏷️📍✨🔥⭐️\-])+\s*/gu, '')
+    .replace(/^\d{1,3}\s*[).]\s+(?=[A-Za-zÁÉÍÓÚÑáéíóúñ*])/, '')
+    .replace(/[*_~`]/g, '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return cleaned;
+}
+
+function isPureNoiseWhatsAppLine(line: string): boolean {
+  if (!line || line.length < 2) return true;
+  if (/^<?multimedia omitido>?$/i.test(line) || /^<?media omitted>?$/i.test(line)) return true;
+  if (/^https?:\/\//i.test(line)) return true;
+  if (
+    /^(ver art[ií]culo en whatsapp|view item in whatsapp|art[ií]culo del cat[aá]logo|mensaje reenviado|forwarded)$/i.test(
+      line
+    )
+  ) {
+    return true;
+  }
+  if (/^\+?\d[\d\s\-()]{6,}$/.test(line) && !/(cup|mlc|usd|mn|cuc|pesos?|\$)/i.test(line)) {
+    return true;
+  }
+  if (
+    WHATSAPP_CONTACT_NOISE_REGEX.test(line) &&
+    line.length < 90 &&
+    !/(?:\$\s*\d|\d+\s*(?:cup|mlc|usd|mn|cuc))/i.test(line)
+  ) {
+    return true;
+  }
+  if (
+    /^(?:hola|buenos\s+d[ií]as|buenas\s+tardes|buenas\s+noches|whatsapp|tel[eé]fono|contacto|domicilio|env[ií]o|entrega|disponible|lista\s+de\s+precios|cat[aá]logo)[:!\s]*$/i.test(
+      line
+    )
+  ) {
+    return true;
+  }
+  // Líneas separadoras (----, ====, ****)
+  if (/^[\-=_.*•|/\s]+$/.test(line)) return true;
+  return false;
+}
+
+const WHATSAPP_PRICE_NUM_PATTERN = '(?:\\d{1,3}(?:[\\s.,]\\d{3})+|\\d+(?:[.,]\\d{1,2})?)';
+
+function parseWhatsAppAmountToken(
+  numRaw: string,
+  multiplierRaw: string | undefined,
+  defaultCurrency: Currency
+): number {
+  const cleaned = String(numRaw || '').replace(/(\d)\s+(?=\d{3}\b)/g, '$1').trim();
+  if (!cleaned) return 0;
+  const mult = multiplierRaw && /^(?:mil|k)$/i.test(multiplierRaw.trim()) ? 1000 : 1;
+  if (mult === 1000) {
+    const base = Number(cleaned.replace(',', '.'));
+    return Number.isFinite(base) && base > 0 ? Math.round(base * 1000 * 100) / 100 : 0;
+  }
+  return parseFlexibleNumberAndCurrency(cleaned, defaultCurrency).value;
+}
+
+function extractCommissionFromText(
+  text: string,
+  defaultCurrency: Currency
+): {
+  cleaned: string;
+  commission?: { type: 'percentage' | 'fixed'; rate: number };
+  onlyCommission: boolean;
+} {
+  let working = text;
+  let found: { type: 'percentage' | 'fixed'; rate: number } | undefined;
+
+  // Patrón 1: "Comisión: 200 CUP", "Com. 500", "Comi: 10%", "Tu ganancia: 300", "Para ti 250", "Pago gestor 400", "Al gestor: 300", "Ganas 200"
+  const labeledRegex = new RegExp(
+    `(?:(?:\\b(?:comisi[oó]n(?:\\s+(?:de|por)\\s+(?:venta|gestor|vendedor|producto|unidad|c\\/u))?|comision(?:\\s+(?:de|por)\\s+(?:venta|gestor|vendedor|producto))?|comi|com(?=[\\s:=\\-])|tu\\s+ganancia|ganancia(?:\\s+(?:del|de|para\\s+el|por)\\s+(?:gestor|vendedor|venta|ti))?|ganan(?:cia)?|ganas|pago\\s+(?:al\\s+)?gestor|al\\s+gestor|para\\s+(?:el\\s+)?gestor|para\\s+ti|gestor|margen\\s+gestor)\\b|\\bcom\\.)\\s*[:=\\-]?\\s*\\$?\\s*(${WHATSAPP_PRICE_NUM_PATTERN})(?:\\s*(mil|k))?\\s*(%|${WHATSAPP_CURRENCY_TOKEN_PATTERN})?(?:\\s*(?:de\\s+comisi[oó]n|por\\s+venta|x\\s*venta|por\\s+vender|x\\s*vender|c\\/u|x\\s*u(?:nidad)?))?)`,
+    'gi'
+  );
+  working = working.replace(labeledRegex, (fullMatch, numRaw: string, multRaw: string | undefined, unitRaw?: string) => {
+    // Evitar confundir "com 2" sin delimitador claro dentro de otra frase
+    if (/^com\s/i.test(fullMatch.trim()) && !unitRaw && !multRaw && !fullMatch.includes(':')) {
+      const nCheck = parseWhatsAppAmountToken(numRaw, multRaw, defaultCurrency);
+      if (nCheck < 20) return fullMatch;
+    }
+    const isPct = unitRaw === '%';
+    const parsedNum = isPct
+      ? Number(String(numRaw).replace(',', '.'))
+      : parseWhatsAppAmountToken(numRaw, multRaw, defaultCurrency);
+    if (Number.isFinite(parsedNum) && parsedNum > 0 && !found) {
+      found = {
+        type: isPct ? 'percentage' : 'fixed',
+        rate: parsedNum,
+      };
+    }
+    return ' ';
+  });
+
+  // Patrón 1b: "Te llevas 250 CUP" / "Te llevas $200" / "Te llevas 1.5 mil" (requiere moneda, símbolo, mil/k o monto >= 50)
+  const teLlevasRegex = new RegExp(
+    `(?:\\bte\\s+llevas\\b\\s*[:=\\-]?\\s*(\\$)?\\s*(${WHATSAPP_PRICE_NUM_PATTERN})(?:\\s*(mil|k))?\\s*(%|${WHATSAPP_CURRENCY_TOKEN_PATTERN})?)`,
+    'gi'
+  );
+  working = working.replace(teLlevasRegex, (fullMatch, dollarSign: string | undefined, numRaw: string, multRaw: string | undefined, unitRaw?: string) => {
+    const isPct = unitRaw === '%';
+    const parsedNum = isPct
+      ? Number(String(numRaw).replace(',', '.'))
+      : parseWhatsAppAmountToken(numRaw, multRaw, defaultCurrency);
+    if (!dollarSign && !unitRaw && !multRaw && parsedNum < 50) {
+      return fullMatch;
+    }
+    if (Number.isFinite(parsedNum) && parsedNum > 0 && !found) {
+      found = {
+        type: isPct ? 'percentage' : 'fixed',
+        rate: parsedNum,
+      };
+    }
+    return ' ';
+  });
+
+  // Patrón 2: "10% de comisión", "200 CUP de comisión", "500 x vender", "300 para ti", "200 al gestor", "1.5 mil por vender"
+  const trailingRegex = new RegExp(
+    `(?:\\$?\\s*(${WHATSAPP_PRICE_NUM_PATTERN})(?:\\s*(mil|k))?\\s*(%|${WHATSAPP_CURRENCY_TOKEN_PATTERN})?\\s+(?:de\\s+(?:comisi[oó]n|comision|ganancia(?:\\s+para\\s+gestor)?)|(?:x|por)\\s+vender|para\\s+(?:ti|el\\s+gestor|gestor)|al\\s+gestor))`,
+    'gi'
+  );
+  working = working.replace(trailingRegex, (_match, numRaw: string, multRaw: string | undefined, unitRaw?: string) => {
+    const isPct = unitRaw === '%';
+    const parsedNum = isPct
+      ? Number(String(numRaw).replace(',', '.'))
+      : parseWhatsAppAmountToken(numRaw, multRaw, defaultCurrency);
+    if (Number.isFinite(parsedNum) && parsedNum > 0 && !found) {
+      found = {
+        type: isPct ? 'percentage' : 'fixed',
+        rate: parsedNum,
+      };
+    }
+    return ' ';
+  });
+
+  // Limpiar restos de etiquetas de comisión sueltas ("Comisión:", "Com.:", "de comisión", etc.)
+  working = working
+    .replace(/\b(?:comisi[oó]n|comision|comi|ganancia\s+gestor|tu\s+ganancia|pago\s+(?:al\s+)?gestor)\b\s*[:=\-]?\s*/gi, ' ')
+    .replace(/(?:^|\s)com\.?\s*[:=\-]\s*/gi, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[\-:–—•|,./\s]+|[\-:–—•|,./\s]+$/g, '')
+    .trim();
+
+  const onlyCommission = Boolean(found) && (!working || WHATSAPP_LABEL_ONLY_REGEX.test(working) || working.length < 2);
+  return { cleaned: working, commission: found, onlyCommission };
+}
+
+function normalizeWhatsAppCurrency(raw: string | undefined, fallback: Currency): Currency {
+  if (!raw) return fallback;
+  const up = raw.toUpperCase();
+  if (up === 'PESO' || up === 'PESOS' || up === 'MN' || up === 'CUC') return 'CUP';
+  if (up === 'ZELLE') return 'USD';
+  return normalizeCurrency(raw, fallback);
+}
+
+function cleanProductName(raw: string): string {
+  let name = String(raw || '').trim();
+  // Quitar etiquetas de campo al inicio ("Producto:", "Nombre:", "Venta de:", etc.)
+  name = name.replace(WHATSAPP_LEADING_PRODUCT_LABEL_REGEX, '').trim();
+  // Quitar etiquetas de precio/costo/comisión residuales que pudieran quedar pegadas
+  name = name
+    .replace(/\b(?:precio(?:\s+de\s+venta|\s+p[úu]blico|\s+unitario|\s+al\s+por\s+mayor|\s+mayorista)?|p\/?v|pvp|costo|coste|compra|p\/?c|comisi[oó]n|comision|comi|tu\s+ganancia|te\s+llevas|para\s+ti|pago\s+(?:al\s+)?gestor|al\s+gestor|stock|existencia|descripci[oó]n|descripcion)\s*[:=\-]?\s*(?=$|[|,;/\-])/gi, ' ')
+    .replace(/\b(?:disponibles?|disp\.)\s*[:=\-]\s*(?=$|[|,;/\-])/gi, ' ')
+    .replace(/\b(?:ahora|antes|c\/u|x\s*u(?:nid(?:ad)?)?|por\s+unidad|cada\s+uno)\b\s*[:=\-]?\s*(?=$|[|,;/\-])/gi, ' ')
+    // Quitar paréntesis/corchetes vacíos que quedaron tras remover precio/stock/comisión
+    .replace(/\(\s*\)|\[\s*\]/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[\-:–—•|,./\s]+|[\-:–—•|,./\s]+$/g, '')
+    .trim();
+
+  if (WHATSAPP_LABEL_ONLY_REGEX.test(name)) return '';
+  if (WHATSAPP_COMMISSION_LABEL_REGEX.test(name) && name.split(/\s+/).length <= 4) return '';
+  if (/^\$?\s*[\d.,\s]+(?:mil|k)?\s*(?:cup|mlc|usd|mn|cuc|eur|pesos?)?$/i.test(name)) return '';
+  return name;
+}
+
+interface ParsedWhatsAppLineResult {
+  name: string;
+  price: number;
+  cost: number;
+  stock: number;
+  hasExplicitStock: boolean;
+  currency: Currency;
+  weight: string;
+  commission?: { type: 'percentage' | 'fixed'; rate: number };
+  inlineDescription: string;
+  priceOnly: boolean;
+  isMetaOnly: boolean;
+  isShippingLine: boolean;
+  shippingNote?: string;
+}
+
+function extractAllFieldsFromLine(text: string, defaultCurrency: Currency): ParsedWhatsAppLineResult | null {
+  let working = text.trim();
+  if (!working) return null;
+
+  // Detectar si toda la línea es una tarifa de envío/domicilio (NO es un producto!)
+  if (WHATSAPP_SHIPPING_LINE_REGEX.test(working)) {
+    return {
+      name: '',
+      price: 0,
+      cost: 0,
+      stock: 10,
+      hasExplicitStock: false,
+      currency: defaultCurrency,
+      weight: '',
+      inlineDescription: '',
+      priceOnly: false,
+      isMetaOnly: true,
+      isShippingLine: true,
+      shippingNote: working,
+    };
+  }
+
+  // Detectar si la línea inicia con etiqueta explícita de descripción ("Descripción: ...")
+  if (WHATSAPP_DESC_LABEL_REGEX.test(working)) {
+    const descOnly = working.replace(WHATSAPP_DESC_LABEL_REGEX, '').trim();
+    return {
+      name: '',
+      price: 0,
+      cost: 0,
+      stock: 10,
+      hasExplicitStock: false,
+      currency: defaultCurrency,
+      weight: '',
+      inlineDescription: descOnly,
+      priceOnly: false,
+      isMetaOnly: true,
+      isShippingLine: false,
+    };
+  }
+
+  // 1) Extraer y remover COMISIÓN primero (evita que caiga en Nombre o sea tomada como Precio)
+  const commissionRes = extractCommissionFromText(working, defaultCurrency);
+  const commission = commissionRes.commission;
+  working = commissionRes.cleaned;
+
+  if (commissionRes.onlyCommission) {
+    return {
+      name: '',
+      price: 0,
+      cost: 0,
+      stock: 10,
+      hasExplicitStock: false,
+      currency: defaultCurrency,
+      weight: '',
+      commission,
+      inlineDescription: '',
+      priceOnly: false,
+      isMetaOnly: true,
+      isShippingLine: false,
+    };
+  }
+
+  // 2) Extraer y remover COSTO
+  let cost = 0;
+  const costRegex = new RegExp(
+    `\\b(?:costo|coste|precio\\s+de\\s+costo|precio\\s+compra|compra|p\\/c)\\b\\s*[:=\\-]?\\s*\\$?\\s*(${WHATSAPP_PRICE_NUM_PATTERN})(?:\\s*(mil|k))?(?:\\s*${WHATSAPP_CURRENCY_TOKEN_PATTERN})?`,
+    'gi'
+  );
+  working = working.replace(costRegex, (_m, numRaw: string, multRaw?: string) => {
+    const v = parseWhatsAppAmountToken(numRaw, multRaw, defaultCurrency);
+    if (v > 0 && cost === 0) cost = v;
+    return ' ';
+  });
+
+  // 3) Extraer y remover STOCK / DISPONIBILIDAD (evitando rangos de tallas como "Tallas 38 al 43 disponibles")
+  let stock = 10;
+  let hasExplicitStock = false;
+  const labeledStockMatch = working.match(
+    /\b(?:stock|disp(?:onible|onibles)?|cant(?:idad)?|exist(?:encia|encias)?)\b\s*[:=\-]?\s*(\d+)(?:\s*(?:u|unid(?:ades)?|cajas?|bultos?|paq(?:uetes?)?))?/i
+  );
+  if (labeledStockMatch) {
+    stock = Math.max(0, parseInt(labeledStockMatch[1], 10));
+    hasExplicitStock = true;
+    working = working.replace(labeledStockMatch[0], ' ').trim();
+  } else {
+    const trailingStockRegex = /(\d+)\s*(?:disp(?:onibles?)?|en\s+stock)\b/gi;
+    let trailingStockMatch: RegExpExecArray | null;
+    while ((trailingStockMatch = trailingStockRegex.exec(working)) !== null) {
+      const beforeStock = working.slice(0, trailingStockMatch.index).trim();
+      const isSizeRange =
+        /(?:\b(?:tallas?|n[úu]m(?:eros?)?|medidas?|del|al|hasta|entre)\s*$|[-–—/]\s*$|\b(?:tallas?|n[úu]m(?:eros?)?)\b[^|,;]{0,20}$)/i.test(
+          beforeStock
+        );
+      if (!isSizeRange) {
+        stock = Math.max(0, parseInt(trailingStockMatch[1], 10));
+        hasExplicitStock = true;
+        working = (
+          working.slice(0, trailingStockMatch.index) +
+          ' ' +
+          working.slice(trailingStockMatch.index + trailingStockMatch[0].length)
+        ).trim();
+        break;
+      }
+    }
+  }
+
+  // 4) Buscar segmentos inline separados por "|" (ej. "Aceite 1L | 950 CUP | Botella sellada")
+  let inlineDescriptionParts: string[] = [];
+  if (working.includes('|')) {
+    const segments = working.split('|').map((s) => s.trim()).filter(Boolean);
+    if (segments.length >= 2) {
+      const keptSegments: string[] = [];
+      for (const seg of segments) {
+        if (WHATSAPP_DESC_LABEL_REGEX.test(seg)) {
+          inlineDescriptionParts.push(seg.replace(WHATSAPP_DESC_LABEL_REGEX, '').trim());
+        } else if (WHATSAPP_SHIPPING_LINE_REGEX.test(seg)) {
+          inlineDescriptionParts.push(seg);
+        } else {
+          keptSegments.push(seg);
+        }
+      }
+      working = keptSegments.join(' | ');
+    }
+  }
+
+  // 5) Extraer TODOS los precios explícitos de la línea y removerlos del nombre
+  // Primero detectar si hay un precio con etiqueta explícita ("Precio:", "PVP:", "P/V:", "Ahora:")
+  let price = 0;
+  let currency: Currency = defaultCurrency;
+  let secondaryPriceNotes: string[] = [];
+
+  const labeledPriceRegex = new RegExp(
+    `\\b(?:precio(?:\\s+de\\s+venta|\\s+p[úu]blico|\\s+unitario|\\s+detalle)?|p\\/?v|pvp|ahora)\\b\\s*[:=\\-]?\\s*(?:\\$\\s*(${WHATSAPP_PRICE_NUM_PATTERN})(?:\\s*(mil|k))?(?:\\s*(${WHATSAPP_CURRENCY_TOKEN_PATTERN}))?|(${WHATSAPP_PRICE_NUM_PATTERN})(?:\\s*(mil|k))?\\s*(${WHATSAPP_CURRENCY_TOKEN_PATTERN})?)(?:\\s*(?:c\\/u|x\\s*u(?:nid(?:ad)?)?|por\\s+unidad))?`,
+    'gi'
+  );
+  const labeledMatches = [...working.matchAll(labeledPriceRegex)];
+  if (labeledMatches.length > 0) {
+    for (const m of labeledMatches) {
+      const numRaw = m[1] || m[4] || '';
+      const multRaw = m[2] || m[5];
+      const curRaw = m[3] || m[6];
+      if (!numRaw) continue;
+      const parsedVal = parseWhatsAppAmountToken(numRaw, multRaw, defaultCurrency);
+      if (parsedVal > 0) {
+        if (price === 0) {
+          price = parsedVal;
+          currency = normalizeWhatsAppCurrency(curRaw, defaultCurrency);
+        } else {
+          secondaryPriceNotes.push(m[0].trim());
+        }
+        working = working.replace(m[0], ' ');
+      }
+    }
+  }
+
+  // Remover precios tachados/anteriores ("Antes: 3800 CUP" o "Antes: 15 mil") del nombre para que no contaminen
+  const oldPriceRegex = new RegExp(
+    `\\bantes\\b\\s*[:=\\-]?\\s*\\$?\\s*${WHATSAPP_PRICE_NUM_PATTERN}(?:\\s*(?:mil|k))?(?:\\s*${WHATSAPP_CURRENCY_TOKEN_PATTERN})?`,
+    'gi'
+  );
+  working = working.replace(oldPriceRegex, ' ');
+
+  // Ahora capturar todos los precios restantes con símbolo $, moneda explícita (CUP, MLC, USD, MN, pesos, CUC) o multiplicador "mil" / "k"
+  const explicitPriceRegex = new RegExp(
+    `(?:^|[\\s\\-:–—(|/])(?:\\$\\s*(${WHATSAPP_PRICE_NUM_PATTERN})(?:\\s*(mil|k))?(?:\\s*(${WHATSAPP_CURRENCY_TOKEN_PATTERN}))?|(${WHATSAPP_PRICE_NUM_PATTERN})(?:\\s*(mil|k))?\\s*(${WHATSAPP_CURRENCY_TOKEN_PATTERN})\\b|(${WHATSAPP_PRICE_NUM_PATTERN})\\s*(mil)\\b|(?:(?<!luz\\s)(?<!led\\s)(?<!color\\s)(?<!blanco\\s))(\\d+(?:[.,]\\d{1,2})?)\\s*(k)\\b)(?:\\s*(?:c\\/u|x\\s*u(?:nid(?:ad)?)?))?`,
+    'gi'
+  );
+  const matches = [...working.matchAll(explicitPriceRegex)];
+  if (matches.length > 0) {
+    for (const m of matches) {
+      const numRaw = m[1] || m[4] || m[7] || m[9] || '';
+      const multRaw = m[2] || m[5] || m[8] || m[10];
+      const curRaw = m[3] || m[6];
+      const parsedVal = parseWhatsAppAmountToken(numRaw, multRaw, defaultCurrency);
+      if (parsedVal > 0) {
+        if (price === 0) {
+          price = parsedVal;
+          currency = normalizeWhatsAppCurrency(curRaw, defaultCurrency);
+        } else {
+          secondaryPriceNotes.push(
+            `${parsedVal.toLocaleString()} ${normalizeWhatsAppCurrency(curRaw, defaultCurrency)}`
+          );
+        }
+      }
+    }
+    // Eliminar TODOS los tokens de precio explícito del nombre
+    working = working.replace(explicitPriceRegex, ' ');
+  } else if (price === 0) {
+    // Fallback: número suelto al final separado por guión/dos puntos/espacios (evitando medidas, voltajes, almacenamiento, tallas y modelos)
+    const trailingMatch = working.match(
+      /(?:[\-:–—=]\s*|\s{1,})(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d{1,2})?)\s*$/
+    );
+    if (trailingMatch) {
+      const beforeNum = working.slice(0, trailingMatch.index).trim();
+      const candidateNum = trailingMatch[1];
+      const endsWithUnitOrModelLabel =
+        /(?:talla|tallas|n[úu]m(?:ero|eros)?|modelo|año|pack\s*x|x|caja\s*de|de|cap(?:acidad)?|#|iphone|samsung|galaxy|redmi|xiaomi|poco|moto|serie|series|gen|usb|ddr|hdmi|calibre|grado|tipo|al|del|a)$/i.test(
+          beforeNum
+        );
+      const isSpacedSpec =
+        /\b(?:v|volt(?:ios)?|w|watts?|mah|ah|hz|gb|tb|mb|pulg(?:adas)?|cm|mm|kg|lb|lbs|gr?|ml|lt?|oz|tazas?|pies?|btu|hp|cc|rpm)\s*$/i.test(
+          working
+        );
+      const parsedVal = parseFlexibleNumberAndCurrency(candidateNum, defaultCurrency).value;
+      if (!endsWithUnitOrModelLabel && !isSpacedSpec && parsedVal >= 1 && parsedVal <= 10000000) {
+        price = parsedVal;
+        working = working.slice(0, trailingMatch.index).trim();
+      }
+    }
+  }
+
+  // Si hay precios separados por "|" y uno de los segmentos sobró como descripción
+  if (working.includes('|')) {
+    const parts = working.split('|').map((p) => p.trim()).filter(Boolean);
+    if (parts.length >= 2) {
+      working = parts[0];
+      inlineDescriptionParts.unshift(...parts.slice(1));
+    } else {
+      working = parts[0] || '';
+    }
+  }
+
+  // Si no hubo precio ni costo ni stock ni comisión, esta línea no aporta datos comerciales
+  if (price <= 0 && !commission && cost <= 0 && !hasExplicitStock) {
+    return null;
+  }
+
+  const cleanName = cleanProductName(working);
+  const priceOnly = price > 0 && !cleanName;
+
+  // Si solo trajo costo o stock sin nombre ni precio
+  if (price <= 0 && !cleanName) {
+    return {
+      name: '',
+      price: 0,
+      cost,
+      stock,
+      hasExplicitStock,
+      currency,
+      weight: '',
+      commission,
+      inlineDescription: inlineDescriptionParts.join(' · '),
+      priceOnly: false,
+      isMetaOnly: true,
+      isShippingLine: false,
+    };
+  }
+
+  if (secondaryPriceNotes.length > 0) {
+    inlineDescriptionParts.push(`Ref: ${secondaryPriceNotes.join(' / ')}`);
+  }
+
+  const weightMatch = cleanName.match(/\b(\d+(?:[.,]\d+)?\s*(?:kg|g|gr|lb|lbs|l|lt|ml|oz|u|unid(?:ades)?))\b/i);
+
+  return {
+    name: cleanName,
+    price,
+    cost,
+    stock,
+    hasExplicitStock,
+    currency,
+    weight: weightMatch ? weightMatch[1] : '',
+    commission,
+    inlineDescription: inlineDescriptionParts.filter(Boolean).join(' · ').slice(0, 400),
+    priceOnly,
+    isMetaOnly: false,
+    isShippingLine: false,
+  };
+}
+
+function appendDescriptionLine(existing: string, addition: string): string {
+  const cleanAdd = addition
+    .replace(WHATSAPP_DESC_LABEL_REGEX, '')
+    .replace(/^[\-:–—•|,.\s]+|[\-:–—•|,.\s]+$/g, '')
+    .trim();
+  if (!cleanAdd || cleanAdd.length < 2) return existing;
+  if (existing && existing.toLowerCase().includes(cleanAdd.toLowerCase())) return existing;
+  const combined = existing ? `${existing} · ${cleanAdd}` : cleanAdd;
+  return combined.slice(0, 400);
+}
 
 /**
  * Limpia exportaciones típicas de chats de WhatsApp y parsea listas de productos pegadas
- * (soporta formatos de línea única y bloques multilínea: Título / Descripción / Precio / Stock / Costo).
+ * (soporta formatos de línea única y bloques multilínea: Título / Descripción / Precio / Comisión / Stock / Costo).
  */
 export function parseWhatsAppCatalogText(
   rawText: string,
@@ -814,215 +1337,283 @@ export function parseWhatsAppCatalogText(
   existingProductNames: string[] = [],
   protectedMarginPercent: number = 20
 ): ImportedProductDraft[] {
-  const lines = stripBidiMarks(String(rawText || ''))
+  // Conservar líneas en blanco como separadores de bloque/producto
+  const rawLines = stripBidiMarks(String(rawText || ''))
     .replace(/\r\n/g, '\n')
-    .split('\n')
-    .map((line) => {
-      let cleaned = line.trim();
-      cleaned = cleaned
-        .replace(
-          /^\[?\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4},?\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]\.?\s*m\.?)?\]?\s*(?:-\s*)?(?:[^:]{1,60}:\s*)?/i,
-          ''
-        )
-        .replace(/<adjunto:\s*[^>]+>/gi, '')
-        .replace(/<attached:\s*[^>]+>/gi, '')
-        .replace(/\b[^\s]+\.(?:jpg|jpeg|png|webp|gif)\s*\((?:archivo adjunto|file attached)\)/gi, '')
-        .replace(/^(?:[\p{Extended_Pictographic}\uFE0F\u200D]|[*_~`•✅☑️🔹🔸📦🛒➡️👉▶️\-])+\s*/gu, '')
-        .replace(/[*_~`]/g, '')
-        .trim();
-      return cleaned;
-    })
-    .filter((line) => {
-      if (!line || line.length < 2) return false;
-      if (/^<?multimedia omitido>?$/i.test(line) || /^<?media omitted>?$/i.test(line)) return false;
-      if (/^https?:\/\//i.test(line)) return false;
-      if (
-        /^(ver art[ií]culo en whatsapp|view item in whatsapp|art[ií]culo del cat[aá]logo|mensaje reenviado|forwarded)$/i.test(
-          line
-        )
-      ) {
-        return false;
+    .split('\n');
+
+  const lines: string[] = [];
+  for (const rl of rawLines) {
+    if (!rl.trim()) {
+      if (lines.length > 0 && lines[lines.length - 1] !== '') {
+        lines.push('');
       }
-      if (/^(hola|buenos d[ií]as|buenas tardes|buenas noches|whatsapp|tel[eé]fono|contacto|domicilio|env[ií]o|entrega|disponible|lista de precios|cat[aá]logo)[:!\s]*$/i.test(line)) {
-        return false;
-      }
-      if (/^\+?\d[\d\s\-()]{6,}$/.test(line) && !/(cup|mlc|usd|\$)/i.test(line)) {
-        return false;
-      }
-      return true;
-    });
+      continue;
+    }
+    const normalized = normalizeWhatsAppLine(rl);
+    if (!isPureNoiseWhatsAppLine(normalized)) {
+      lines.push(normalized);
+    }
+  }
 
   const drafts: ImportedProductDraft[] = [];
-  let pendingTextLines: string[] = [];
+  let pendingTitleLines: string[] = [];
+  let pendingDescLines: string[] = [];
+  let pendingCommission: { type: 'percentage' | 'fixed'; rate: number } | undefined;
+  let pendingCost = 0;
+  let pendingStock: number | null = null;
+  let afterBlankLine = false;
 
-  const extractItemFromLine = (
-    text: string
-  ): {
-    name: string;
-    price: number;
-    cost: number;
-    stock: number;
-    hasExplicitStock: boolean;
-    currency: Currency;
-    weight: string;
-    priceOnly: boolean;
-  } | null => {
-    let working = text;
+  const resetPendingMeta = () => {
+    pendingTitleLines = [];
+    pendingDescLines = [];
+    pendingCommission = undefined;
+    pendingCost = 0;
+    pendingStock = null;
+    afterBlankLine = false;
+  };
 
-    let stock = 10;
-    let hasExplicitStock = false;
-    const stockMatch = working.match(
-      /(?:\b(?:stock|disp(?:onible|onibles)?|cant(?:idad)?|exist(?:encia|encias)?)\b\s*[:=]?\s*(\d+))|(?:(\d+)\s*(?:disp(?:onibles?)?|en stock)\b)/i
-    );
-    if (stockMatch) {
-      stock = Math.max(0, parseInt(stockMatch[1] || stockMatch[2] || '10', 10));
-      hasExplicitStock = true;
-      working = working.replace(stockMatch[0], ' ').trim();
+  const flushPendingToLastDraft = () => {
+    if (drafts.length === 0) return;
+    const last = drafts[drafts.length - 1];
+    const leftoverDesc = [...pendingTitleLines, ...pendingDescLines];
+    for (const part of leftoverDesc) {
+      last.description = appendDescriptionLine(last.description, part);
     }
-
-    let cost = 0;
-    const costMatch = working.match(/\b(?:costo|compra)\b\s*[:=]?\s*\$?\s*([\d.,]+)/i);
-    if (costMatch) {
-      cost = parseFlexibleNumberAndCurrency(costMatch[1], defaultCurrency).value;
-      working = working.replace(costMatch[0], ' ').trim();
+    if (pendingCommission && !last.affiliateCommissionRate) {
+      last.affiliateCommissionType = pendingCommission.type;
+      last.affiliateCommissionRate = pendingCommission.rate;
     }
+    if (pendingCost > 0 && last.cost <= 0) last.cost = pendingCost;
+    if (pendingStock !== null) last.stock = pendingStock;
+    resetPendingMeta();
+  };
 
-    const explicitPriceRegex = /(?:^|[\s\-:–—(|])(?:\$\s*([\d.,]+)(?:\s*(CUP|MLC|USD|MN))?|([\d.,]+)\s*(CUP|MLC|USD|MN)\b)/gi;
-    const matches = [...working.matchAll(explicitPriceRegex)];
-    let matchedToken = '';
-    let price = 0;
-    let currency: Currency = defaultCurrency;
-
-    if (matches.length > 0) {
-      const last = matches[matches.length - 1];
-      matchedToken = last[0];
-      const numRaw = last[1] || last[3] || '0';
-      const curRaw = last[2] || last[4];
-      const parsed = parseFlexibleNumberAndCurrency(numRaw, defaultCurrency);
-      price = parsed.value;
-      currency = curRaw ? normalizeCurrency(curRaw, defaultCurrency) : defaultCurrency;
-    } else {
-      const trailingMatch = working.match(/(?:[\-:–—=]|\s{1,})([\d.,]+)\s*$/);
-      if (trailingMatch) {
-        const candidateNum = trailingMatch[1];
-        const parsed = parseFlexibleNumberAndCurrency(candidateNum, defaultCurrency);
-        if (parsed.value > 0) {
-          matchedToken = trailingMatch[0];
-          price = parsed.value;
-        }
+  const nextLineIsPriceOnly = (fromIdx: number): boolean => {
+    for (let j = fromIdx + 1; j < Math.min(lines.length, fromIdx + 4); j++) {
+      const nxt = lines[j];
+      if (!nxt) return false;
+      if (WHATSAPP_DESC_LABEL_REGEX.test(nxt) || WHATSAPP_SHIPPING_LINE_REGEX.test(nxt)) continue;
+      const nxtParsed = extractAllFieldsFromLine(nxt, defaultCurrency);
+      if (nxtParsed?.isMetaOnly) continue;
+      if (nxtParsed?.priceOnly) return true;
+      if (
+        new RegExp(`^\\$?\\s*(${WHATSAPP_PRICE_NUM_PATTERN})(?:\\s*(mil|k))?\\s*(${WHATSAPP_CURRENCY_TOKEN_PATTERN})?$`, 'i').test(
+          nxt
+        )
+      ) {
+        return true;
       }
+      if (nxtParsed && nxtParsed.name && nxtParsed.price > 0) return false;
     }
-
-    if (price <= 0 && !matchedToken) {
-      return null;
-    }
-
-    let cleanName = matchedToken
-      ? working.slice(0, working.lastIndexOf(matchedToken)) +
-        working.slice(working.lastIndexOf(matchedToken) + matchedToken.length)
-      : working;
-    cleanName = cleanName
-      .replace(/^[\-:–—•|,.\s]+|[\-:–—•|,.\s]+$/g, '')
-      .replace(/\s{2,}/g, ' ')
-      .trim();
-
-    const priceOnly = !cleanName || WHATSAPP_LABEL_ONLY_REGEX.test(cleanName);
-    if (priceOnly) {
-      cleanName = '';
-    }
-
-    const weightMatch = cleanName.match(/\b(\d+(?:[.,]\d+)?\s*(?:kg|g|gr|lb|lbs|l|lt|ml|oz|u|unid(?:ades)?))\b/i);
-
-    return {
-      name: cleanName,
-      price,
-      cost,
-      stock,
-      hasExplicitStock,
-      currency,
-      weight: weightMatch ? weightMatch[1] : '',
-      priceOnly,
-    };
+    return false;
   };
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
 
-    // Líneas auxiliares que actualizan el último producto recién creado (ej. "Stock: 25" o "Costo: 1800")
-    if (drafts.length > 0 && pendingTextLines.length === 0) {
-      const stockOnlyMatch = line.match(
-        /^(?:stock|disp(?:onible|onibles)?|cant(?:idad)?|exist(?:encia|encias)?)\s*[:=]?\s*(\d+)\s*(?:u|unid(?:ades)?|cajas?)?$/i
-      );
-      if (stockOnlyMatch) {
-        drafts[drafts.length - 1].stock = Math.max(0, parseInt(stockOnlyMatch[1], 10));
-        continue;
+    // Separador de párrafo: si ya existe un producto previo y había notas/descripciones sueltas sin precio,
+    // adjuntarlas al producto anterior antes de empezar el próximo bloque.
+    if (line === '') {
+      if (drafts.length > 0 && (pendingTitleLines.length > 0 || pendingDescLines.length > 0 || pendingCommission || pendingCost > 0 || pendingStock !== null)) {
+        flushPendingToLastDraft();
       }
-      const costOnlyMatch = line.match(/^(?:costo|compra)\s*[:=]?\s*\$?\s*([\d.,]+)(?:\s*(?:CUP|MLC|USD|MN))?$/i);
-      if (costOnlyMatch) {
-        const parsedCost = parseFlexibleNumberAndCurrency(costOnlyMatch[1], defaultCurrency).value;
-        if (parsedCost > 0) drafts[drafts.length - 1].cost = parsedCost;
-        continue;
-      }
+      afterBlankLine = true;
+      continue;
     }
 
-    let parsed = extractItemFromLine(line);
-    let extraDescription = '';
+    // ¿Línea solo de descripción explícita? ("Descripción: ...")
+    if (WHATSAPP_DESC_LABEL_REGEX.test(line)) {
+      const descText = line.replace(WHATSAPP_DESC_LABEL_REGEX, '').trim();
+      if (descText) {
+        if (pendingTitleLines.length > 0 || pendingDescLines.length > 0) {
+          pendingDescLines.push(descText);
+        } else if (drafts.length > 0) {
+          drafts[drafts.length - 1].description = appendDescriptionLine(drafts[drafts.length - 1].description, descText);
+        } else {
+          pendingDescLines.push(descText);
+        }
+      }
+      continue;
+    }
 
-    // Si la línea solo tiene precio ("Precio: $3,400 CUP" o "$950 CUP"), tomar título y detalles de las líneas previas pendientes
-    if (parsed && parsed.priceOnly && pendingTextLines.length > 0) {
-      const titleLine = pendingTextLines[0];
-      extraDescription = pendingTextLines.slice(1).join(' · ').slice(0, 400);
-      const weightMatch = titleLine.match(/\b(\d+(?:[.,]\d+)?\s*(?:kg|g|gr|lb|lbs|l|lt|ml|oz|u|unid(?:ades)?))\b/i);
-      parsed = {
-        ...parsed,
-        name: titleLine,
-        weight: weightMatch ? weightMatch[1] : '',
-        priceOnly: false,
-      };
-      pendingTextLines = [];
-    } else if (!parsed && pendingTextLines.length > 0) {
-      // Intentar combinar con la última línea de texto pendiente si esta línea es solo un número suelto (ej. "950")
-      const onlyNum = line.match(/^\$?\s*([\d.,]+)\s*(CUP|MLC|USD|MN)?$/i);
+    // ¿Línea de envío/domicilio? (no crear producto; adjuntar como nota descriptiva)
+    if (WHATSAPP_SHIPPING_LINE_REGEX.test(line)) {
+      if (drafts.length > 0 && pendingTitleLines.length === 0) {
+        drafts[drafts.length - 1].description = appendDescriptionLine(drafts[drafts.length - 1].description, line);
+      } else {
+        pendingDescLines.push(line);
+      }
+      continue;
+    }
+
+    const parsed = extractAllFieldsFromLine(line, defaultCurrency);
+
+    // Línea puramente auxiliar (Comisión, Costo, Stock sin nombre ni precio de producto)
+    if (parsed && parsed.isMetaOnly) {
+      if (pendingTitleLines.length > 0) {
+        if (parsed.commission) pendingCommission = parsed.commission;
+        if (parsed.cost > 0) pendingCost = parsed.cost;
+        if (parsed.hasExplicitStock) pendingStock = parsed.stock;
+        if (parsed.inlineDescription) pendingDescLines.push(parsed.inlineDescription);
+      } else if (drafts.length > 0) {
+        const last = drafts[drafts.length - 1];
+        if (parsed.commission) {
+          last.affiliateCommissionType = parsed.commission.type;
+          last.affiliateCommissionRate = parsed.commission.rate;
+        }
+        if (parsed.cost > 0) last.cost = parsed.cost;
+        if (parsed.hasExplicitStock) last.stock = parsed.stock;
+        if (parsed.inlineDescription) {
+          last.description = appendDescriptionLine(last.description, parsed.inlineDescription);
+        }
+      } else {
+        if (parsed.commission) pendingCommission = parsed.commission;
+        if (parsed.cost > 0) pendingCost = parsed.cost;
+        if (parsed.hasExplicitStock) pendingStock = parsed.stock;
+      }
+      continue;
+    }
+
+    // Línea que solo trae precio ("Precio: $3,400 CUP" o "$950 CUP") -> combinar con título y descripción pendientes
+    if (parsed && parsed.priceOnly && pendingTitleLines.length > 0) {
+      const rawTitle = cleanProductName(pendingTitleLines[0]) || pendingTitleLines[0];
+      const extraDesc = [...pendingTitleLines.slice(1), ...pendingDescLines, parsed.inlineDescription]
+        .map((s) => s.replace(WHATSAPP_DESC_LABEL_REGEX, '').trim())
+        .filter(Boolean)
+        .join(' · ')
+        .slice(0, 400);
+      const weightMatch = rawTitle.match(/\b(\d+(?:[.,]\d+)?\s*(?:kg|g|gr|lb|lbs|l|lt|ml|oz|u|unid(?:ades)?))\b/i);
+      const matched = matchPlatformCategory(rawTitle, extraDesc);
+      drafts.push({
+        tempId: makeTempId(drafts.length),
+        selected: parsed.price > 0,
+        name: rawTitle,
+        price: parsed.price,
+        cost: parsed.cost > 0 ? parsed.cost : pendingCost,
+        currency: parsed.currency,
+        stock: parsed.hasExplicitStock ? parsed.stock : (pendingStock ?? 10),
+        category: matched?.name || 'Víveres y Granos',
+        masterCategoryId: matched?.id || 'plat-cat-viveres',
+        description: extraDesc,
+        sku: '',
+        weightContent: weightMatch ? weightMatch[1] : '',
+        image: '',
+        affiliateCommissionType: parsed.commission?.type ?? pendingCommission?.type,
+        affiliateCommissionRate: parsed.commission?.rate ?? pendingCommission?.rate,
+        sourceFormat: 'whatsapp',
+        warnings: [],
+      });
+      resetPendingMeta();
+      continue;
+    }
+
+    // Si la línea es solo un número suelto (ej. "950", "12 mil", "18 500 CUP") y hay un título pendiente
+    if (!parsed && pendingTitleLines.length > 0) {
+      const onlyNum = line.match(
+        new RegExp(`^\\$?\\s*(${WHATSAPP_PRICE_NUM_PATTERN})(?:\\s*(mil|k))?\\s*(${WHATSAPP_CURRENCY_TOKEN_PATTERN})?$`, 'i')
+      );
       if (onlyNum) {
-        const titleLine = pendingTextLines[0];
-        const combined = `${titleLine} - ${line}`;
-        const combinedParsed = extractItemFromLine(combined);
-        if (combinedParsed && combinedParsed.name) {
-          parsed = combinedParsed;
-          extraDescription = pendingTextLines.slice(1).join(' · ').slice(0, 400);
-          pendingTextLines = [];
+        const parsedVal = parseWhatsAppAmountToken(onlyNum[1], onlyNum[2], defaultCurrency);
+        const cur = normalizeWhatsAppCurrency(onlyNum[3], defaultCurrency);
+        if (parsedVal > 0) {
+          const rawTitle = cleanProductName(pendingTitleLines[0]) || pendingTitleLines[0];
+          const extraDesc = [...pendingTitleLines.slice(1), ...pendingDescLines]
+            .map((s) => s.replace(WHATSAPP_DESC_LABEL_REGEX, '').trim())
+            .filter(Boolean)
+            .join(' · ')
+            .slice(0, 400);
+          const weightMatch = rawTitle.match(/\b(\d+(?:[.,]\d+)?\s*(?:kg|g|gr|lb|lbs|l|lt|ml|oz|u|unid(?:ades)?))\b/i);
+          const matched = matchPlatformCategory(rawTitle, extraDesc);
+          drafts.push({
+            tempId: makeTempId(drafts.length),
+            selected: true,
+            name: rawTitle,
+            price: parsedVal,
+            cost: pendingCost,
+            currency: cur,
+            stock: pendingStock ?? 10,
+            category: matched?.name || 'Víveres y Granos',
+            masterCategoryId: matched?.id || 'plat-cat-viveres',
+            description: extraDesc,
+            sku: '',
+            weightContent: weightMatch ? weightMatch[1] : '',
+            image: '',
+            affiliateCommissionType: pendingCommission?.type,
+            affiliateCommissionRate: pendingCommission?.rate,
+            sourceFormat: 'whatsapp',
+            warnings: [],
+          });
+          resetPendingMeta();
+          continue;
         }
       }
     }
 
-    if (parsed && parsed.name && parsed.name.length >= 2) {
-      pendingTextLines = [];
-      const matched = matchPlatformCategory(`${parsed.name} ${extraDescription}`);
+    // Línea con producto completo (Nombre + Precio)
+    if (parsed && parsed.name && parsed.name.length >= 2 && parsed.price > 0) {
+      // Si había texto pendiente sin precio tras el producto anterior, guardarlo como descripción del anterior
+      if (drafts.length > 0 && pendingTitleLines.length > 0) {
+        flushPendingToLastDraft();
+      }
+      const combinedDesc = [parsed.inlineDescription, ...pendingDescLines]
+        .filter(Boolean)
+        .join(' · ')
+        .slice(0, 400);
+      const matched = matchPlatformCategory(parsed.name, combinedDesc);
       drafts.push({
         tempId: makeTempId(drafts.length),
         selected: parsed.price > 0,
         name: parsed.name,
         price: parsed.price,
-        cost: parsed.cost,
+        cost: parsed.cost > 0 ? parsed.cost : pendingCost,
         currency: parsed.currency,
-        stock: parsed.stock,
+        stock: parsed.hasExplicitStock ? parsed.stock : (pendingStock ?? 10),
         category: matched?.name || 'Víveres y Granos',
         masterCategoryId: matched?.id || 'plat-cat-viveres',
-        description: extraDescription,
+        description: combinedDesc,
         sku: '',
         weightContent: parsed.weight,
         image: '',
+        affiliateCommissionType: parsed.commission?.type ?? pendingCommission?.type,
+        affiliateCommissionRate: parsed.commission?.rate ?? pendingCommission?.rate,
         sourceFormat: 'whatsapp',
         warnings: [],
       });
-    } else if (!/^\d+$/.test(line) && line.length >= 3 && line.length <= 120) {
-      pendingTextLines.push(line);
-      if (pendingTextLines.length > 3) {
-        pendingTextLines = pendingTextLines.slice(-3);
-      }
-    } else {
-      pendingTextLines = [];
+      resetPendingMeta();
+      continue;
     }
+
+    // Texto descriptivo sin precio
+    if (!/^\d+$/.test(line) && line.length >= 3 && line.length <= 200) {
+      const startsNewProductBlock = afterBlankLine || nextLineIsPriceOnly(i);
+      const looksLikeTrailingDescription =
+        !startsNewProductBlock &&
+        drafts.length > 0 &&
+        pendingTitleLines.length === 0 &&
+        (/\b(?:garant[ií]a|entrega|env[ií]o|calidad|sellad[oa]|importad[oa]|fresc[oa]|nuevo|nueva|excelente|color|colores|tallas?|medidas?|incluye|contiene|sabor|vencimiento|origen|hecho|ideal|perfect[oa]|caja\s+de|paquete\s+de|con\s+tapa)\b/i.test(line) ||
+          line.length > 48);
+
+      if (looksLikeTrailingDescription) {
+        drafts[drafts.length - 1].description = appendDescriptionLine(drafts[drafts.length - 1].description, line);
+      } else {
+        const cleanedTitleCandidate = cleanProductName(line);
+        if (cleanedTitleCandidate && cleanedTitleCandidate.length >= 2) {
+          pendingTitleLines.push(cleanedTitleCandidate);
+          if (pendingTitleLines.length > 5) {
+            const [first, ...rest] = pendingTitleLines;
+            pendingDescLines.push(rest[0]);
+            pendingTitleLines = [first, ...rest.slice(1)];
+          }
+        }
+      }
+      afterBlankLine = false;
+    }
+  }
+
+  // Si al final del mensaje quedaron notas descriptivas/comisión sueltas tras el último producto, adjuntarlas
+  if (drafts.length > 0 && (pendingTitleLines.length > 0 || pendingDescLines.length > 0 || pendingCommission || pendingCost > 0 || pendingStock !== null)) {
+    flushPendingToLastDraft();
   }
 
   return revalidateDraftList(drafts, existingProductNames, protectedMarginPercent);
@@ -1510,27 +2101,66 @@ async function parseWhatsAppZipBuffer(
       : [];
 
     if (msgDrafts.length === 1 && msg.bodyLines.length > 1) {
-      const firstLine = msg.bodyLines[0]
-        .replace(/^(?:[\p{Extended_Pictographic}\uFE0F\u200D]|[*_~`•✅☑️🔹🔸📦🛒➡️👉▶️\-])+\s*/gu, '')
-        .replace(/[*_~`]/g, '')
-        .trim();
-      if (firstLine && firstLine.length >= 3 && !/^\$?\s*\d/.test(firstLine) && !msgDrafts[0].description) {
-        const extraLines = msg.bodyLines
-          .slice(1)
-          .map((l) => l.replace(/[*_~`]/g, '').trim())
-          .filter(Boolean)
-          .join(' · ');
-        if (extraLines && extraLines !== msgDrafts[0].name) {
-          msgDrafts[0].description = extraLines.slice(0, 400);
+      // Incorporar únicamente líneas descriptivas reales (sin repetir nombre, precio, comisión, costo ni stock)
+      const draft = msgDrafts[0];
+      const existingNameLow = draft.name.toLowerCase();
+      const extraDescParts: string[] = [];
+      for (const rawLine of msg.bodyLines) {
+        const cleaned = normalizeWhatsAppLine(rawLine);
+        if (!cleaned || isPureNoiseWhatsAppLine(cleaned)) continue;
+        if (cleaned.toLowerCase() === existingNameLow) continue;
+        const metaCheck = extractAllFieldsFromLine(cleaned, defaultCurrency);
+        if (metaCheck?.isMetaOnly) {
+          if (metaCheck.commission && !draft.affiliateCommissionRate) {
+            draft.affiliateCommissionType = metaCheck.commission.type;
+            draft.affiliateCommissionRate = metaCheck.commission.rate;
+          }
+          if (metaCheck.cost > 0 && draft.cost <= 0) draft.cost = metaCheck.cost;
+          if (metaCheck.hasExplicitStock) draft.stock = metaCheck.stock;
+          if (metaCheck.isShippingLine && metaCheck.shippingNote) {
+            extraDescParts.push(metaCheck.shippingNote);
+          } else if (metaCheck.inlineDescription) {
+            extraDescParts.push(metaCheck.inlineDescription);
+          }
+          continue;
         }
+        if (metaCheck?.priceOnly) continue;
+        if (metaCheck && metaCheck.price > 0) continue;
+        // Evitar duplicar la línea del título si es un subconjunto directo
+        if (existingNameLow && cleaned.toLowerCase().includes(existingNameLow) && cleaned.length <= draft.name.length + 12) {
+          continue;
+        }
+        extraDescParts.push(cleaned.replace(WHATSAPP_DESC_LABEL_REGEX, '').trim());
+      }
+      if (extraDescParts.length > 0 && !draft.description) {
+        draft.description = extraDescParts.filter(Boolean).join(' · ').slice(0, 400);
+      }
+      // Re-evaluar categoría oficial con nombre (peso principal) y descripción completa ensamblada
+      const reMatched = matchPlatformCategory(draft.name, draft.description);
+      if (reMatched) {
+        draft.category = reMatched.name;
+        draft.masterCategoryId = reMatched.id;
       }
     }
 
     // Si había imagen y un texto descriptivo pero sin precio explícito, crear borrador editable con la imagen
     if (msgDrafts.length === 0 && combinedKeys.length > 0) {
-      const cleanTitle = msg.bodyLines
-        .map((l) => l.replace(/[*_~`]/g, '').trim())
-        .filter((l) => l.length >= 2 && !isWhatsAppSystemNotice(l))[0];
+      let fallbackCommission: { type: 'percentage' | 'fixed'; rate: number } | undefined;
+      const cleanLines: string[] = [];
+      for (const rawLine of msg.bodyLines) {
+        const cleaned = normalizeWhatsAppLine(rawLine);
+        if (!cleaned || isPureNoiseWhatsAppLine(cleaned) || isWhatsAppSystemNotice(cleaned)) continue;
+        const commRes = extractCommissionFromText(cleaned, defaultCurrency);
+        if (commRes.commission && !fallbackCommission) {
+          fallbackCommission = commRes.commission;
+        }
+        if (commRes.onlyCommission) continue;
+        const maybeName = cleanProductName(commRes.cleaned.replace(WHATSAPP_DESC_LABEL_REGEX, ''));
+        if (maybeName && maybeName.length >= 2) {
+          cleanLines.push(maybeName);
+        }
+      }
+      const cleanTitle = cleanLines[0];
       if (cleanTitle || combinedKeys.length > 0) {
         const key0 = combinedKeys[0];
         const fallbackTitle =
@@ -1541,7 +2171,8 @@ async function parseWhatsAppZipBuffer(
             .replace(/[_-]+/g, ' ')
             .trim() ||
           `Producto Foto #${drafts.length + 1}`;
-        const matched = matchPlatformCategory(fallbackTitle);
+        const fallbackDesc = cleanLines.slice(1).join(' · ').slice(0, 400);
+        const matched = matchPlatformCategory(fallbackTitle, fallbackDesc);
         msgDrafts = [
           {
             tempId: makeTempId(drafts.length),
@@ -1553,10 +2184,12 @@ async function parseWhatsAppZipBuffer(
             stock: 10,
             category: matched?.name || 'Víveres y Granos',
             masterCategoryId: matched?.id || 'plat-cat-viveres',
-            description: msg.bodyLines.slice(1).join(' · ').slice(0, 400),
+            description: fallbackDesc,
             sku: '',
             weightContent: '',
             image: '',
+            affiliateCommissionType: fallbackCommission?.type,
+            affiliateCommissionRate: fallbackCommission?.rate,
             sourceFormat: 'whatsapp_zip',
             warnings: [],
           },
@@ -1934,6 +2567,11 @@ export function exportDraftsToExcel(drafts: ImportedProductDraft[], fileBaseName
     Costo: d.cost,
     Moneda: d.currency,
     Stock: d.stock,
+    Comision: d.affiliateCommissionRate
+      ? d.affiliateCommissionType === 'percentage'
+        ? `${d.affiliateCommissionRate}%`
+        : d.affiliateCommissionRate
+      : '',
     Categoria: d.category,
     Peso: d.weightContent || '',
     SKU: d.sku || '',
@@ -1951,7 +2589,7 @@ export function exportDraftsToExcel(drafts: ImportedProductDraft[], fileBaseName
  * Transforma y descarga los productos analizados en un archivo CSV UTF-8 compatible con Excel.
  */
 export function exportDraftsToCsv(drafts: ImportedProductDraft[], fileBaseName = 'Catalogo_Transformado_PaTi') {
-  const headers = ['Nombre', 'Precio', 'Costo', 'Moneda', 'Stock', 'Categoria', 'Peso', 'SKU', 'Descripcion', 'Imagen'];
+  const headers = ['Nombre', 'Precio', 'Costo', 'Moneda', 'Stock', 'Comision', 'Categoria', 'Peso', 'SKU', 'Descripcion', 'Imagen'];
   const escapeCell = (val: unknown) => `"${String(val ?? '').replace(/"/g, '""')}"`;
   const rows = drafts.map((d) =>
     [
@@ -1960,6 +2598,11 @@ export function exportDraftsToCsv(drafts: ImportedProductDraft[], fileBaseName =
       d.cost,
       d.currency,
       d.stock,
+      d.affiliateCommissionRate
+        ? d.affiliateCommissionType === 'percentage'
+          ? `${d.affiliateCommissionRate}%`
+          : d.affiliateCommissionRate
+        : '',
       d.category,
       d.weightContent || '',
       d.sku || '',

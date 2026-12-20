@@ -579,11 +579,15 @@ export default function BulkProductImporterModal({
       const prevWithImages = drafts.filter((d) => Boolean(d.image));
       const mapped: ImportedProductDraft[] = items.map((item: any, idx: number) => {
         const cleanName = String(item?.name || '').trim();
+        const desc = String(item?.description || '').trim();
         const price = Math.max(0, roundToCurrency(Number(item?.price) || 0));
         const cost = Math.max(0, roundToCurrency(Number(item?.cost) || 0));
         const stock = Math.max(0, Math.round(Number(item?.stock) || 10));
         const currency = normalizeCurrency(item?.currency, selectedCurrency);
-        const matchedCat = matchPlatformCategory(`${cleanName} ${item?.category || ''} ${item?.description || ''}`);
+        const officialById = PLATFORM_CATEGORIES.find((c) => c.id === String(item?.masterCategoryId || '').trim());
+        const matchedCat = officialById || matchPlatformCategory(cleanName, `${item?.category || ''} ${desc}`);
+        const commRate = Number(item?.affiliateCommissionRate) || 0;
+        const commType: 'percentage' | 'fixed' = item?.affiliateCommissionType === 'percentage' ? 'percentage' : 'fixed';
         const matchingImgDraft = prevWithImages.find((p) =>
           p.name.toLowerCase().includes(cleanName.toLowerCase().slice(0, 12)) ||
           cleanName.toLowerCase().includes(p.name.toLowerCase().slice(0, 12))
@@ -596,12 +600,13 @@ export default function BulkProductImporterModal({
           cost,
           currency,
           stock,
-          category: String(item?.category || '').trim() || matchedCat?.name || 'Víveres y Granos',
+          category: matchedCat?.name || String(item?.category || '').trim() || 'Víveres y Granos',
           masterCategoryId: matchedCat?.id || 'plat-cat-viveres',
-          description: String(item?.description || '').trim(),
+          description: desc,
           sku: '',
           weightContent: String(item?.weightContent || '').trim(),
           image: matchingImgDraft?.image || '',
+          ...(commRate > 0 ? { affiliateCommissionType: commType, affiliateCommissionRate: commRate } : {}),
           sourceFormat: 'ai',
           warnings: [],
         };
@@ -720,6 +725,12 @@ export default function BulkProductImporterModal({
           packagingOptions: [],
           wholesaleTiers: [],
           stockType: 'own',
+          ...(d.affiliateCommissionRate && d.affiliateCommissionRate > 0
+            ? {
+                affiliateCommissionType: d.affiliateCommissionType || 'fixed',
+                affiliateCommissionRate: d.affiliateCommissionRate,
+              }
+            : {}),
           active: true,
           createdAt: now + idx,
           updatedAt: now + idx,
@@ -1714,6 +1725,39 @@ export default function BulkProductImporterModal({
                         </div>
                       </div>
 
+                      {/* Descripción y comisión detectada (editables antes de guardar) */}
+                      <div className="mt-2 pl-6 flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+                        <Input
+                          value={row.description}
+                          onChange={(e) => updateDraftField(row.tempId, { description: e.target.value })}
+                          placeholder="Descripción (opcional)"
+                          className="h-7 text-[11px] rounded-xl bg-muted/30 min-w-0 flex-1"
+                        />
+                        {row.affiliateCommissionRate && row.affiliateCommissionRate > 0 ? (
+                          <div className="inline-flex items-center gap-1.5 px-2.5 h-7 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-[10px] font-black shrink-0 w-fit">
+                            <span>
+                              Comisión:{' '}
+                              {row.affiliateCommissionType === 'percentage'
+                                ? `${row.affiliateCommissionRate}%`
+                                : `${row.affiliateCommissionRate.toLocaleString()} ${row.currency}`}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateDraftField(row.tempId, {
+                                  affiliateCommissionRate: undefined,
+                                  affiliateCommissionType: undefined,
+                                })
+                              }
+                              className="opacity-70 hover:opacity-100 leading-none px-0.5"
+                              title="Quitar comisión detectada"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ) : null}
+                      </div>
+
                       {row.warnings.length > 0 && (
                         <div className="flex flex-wrap items-center gap-1.5 mt-2 pl-6">
                           {row.warnings.map((w, i) => (
@@ -1757,7 +1801,7 @@ export default function BulkProductImporterModal({
         <div className="p-4 sm:p-5 border-t border-border bg-muted/30 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shrink-0">
           <p className="text-[11px] text-muted-foreground">
             {step === 'preview'
-              ? 'Puedes editar nombres, precios, stock, categorías o adaptar columnas antes de guardar.'
+              ? 'Puedes editar nombres, precios, stock, descripción, comisiones o categorías antes de guardar.'
               : 'No se guarda ningún producto hasta que confirmes en la vista previa.'}
           </p>
           <div className="flex items-center justify-end gap-2">

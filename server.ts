@@ -2805,16 +2805,49 @@ app.post("/api/gemini/parse-catalog-text", async (req: Request, res: Response) =
     }
 
     const fallbackCurrency = defaultCurrency === "USD" || defaultCurrency === "MLC" ? defaultCurrency : "CUP";
+    const officialCategoriesList = [
+      "plat-cat-viveres | Víveres y Granos",
+      "plat-cat-aceites | Aceites y Mantecas",
+      "plat-cat-carnicos | Cárnicos y Embutidos",
+      "plat-cat-pescados | Pescados y Mariscos",
+      "plat-cat-lacteos | Lácteos y Huevos",
+      "plat-cat-aseo-personal | Aseo Personal y Belleza",
+      "plat-cat-limpieza-hogar | Limpieza del Hogar",
+      "plat-cat-bebidas | Bebidas y Refrescos",
+      "plat-cat-cervezas-licores | Cervezas, Vinos y Licores",
+      "plat-cat-cafe-infusiones | Café, Té e Infusiones",
+      "plat-cat-panaderia | Panadería y Galletas",
+      "plat-cat-snacks-confiteria | Snacks, Confitería y Dulces",
+      "plat-cat-condimentos-salsas | Condimentos, Salsas y Especias",
+      "plat-cat-frutas-vegetales | Frutas, Viandas y Vegetales",
+      "plat-cat-ferreteria | Ferretería y Construcción",
+      "plat-cat-electricidad | Electricidad e Iluminación",
+      "plat-cat-electrodomesticos | Electrodomésticos y Hogar",
+      "plat-cat-tecnologia | Tecnología y Telefonía",
+      "plat-cat-automotriz | Automotriz y Motos",
+      "plat-cat-mascotas | Mascotas y Veterinaria",
+      "plat-cat-farmacia | Farmacia y Bienestar",
+      "plat-cat-ropa-textil | Ropa, Calzado y Textiles",
+    ].join("\n");
+
     const prompt = `
-      Extrae productos comerciales del siguiente texto (puede provenir de grupos de WhatsApp, notas de voz transcritas, mensajes reenviados o tablas desordenadas de Cuba).
-      Reglas estrictas:
-      1. Devuelve cada producto en español claro, conservando unidades/peso en "weightContent" si aparecen (ej. 1L, 10 lb, 500g) y sin incluir el precio en el nombre.
-      2. "price" debe ser numérico (> 0 si aparece precio; si no hay precio explícito usa 0). Nunca confundas pesos (500g, 10lb, 24u) con precios.
-      3. "cost" debe ser numérico (0 si el texto no menciona costo de compra).
-      4. "currency" solo puede ser "CUP", "MLC" o "USD" (si no se especifica, usa "${fallbackCurrency}").
-      5. "stock" es entero >= 0 (si no se menciona disponibilidad, usa 10).
-      6. Omite saludos, teléfonos de contacto, URLs, fechas de mensajes de WhatsApp y encabezados vacíos.
-      7. Límite máximo: 80 productos.
+      Eres un evaluador experto de catálogos comerciales de Cuba (mensajes de WhatsApp, listas de gestores, tablas desordenadas).
+      Analiza semánticamente TODO el texto y extrae cada producto en sus campos exactos.
+
+      REGLAS ESTRICTAS:
+      1. "name": solo el nombre comercial limpio del producto. NUNCA incluyas precios, monedas (CUP/USD/MLC/MN), "Precio:", comisiones, "Comisión:", costos, stock, teléfonos ni textos de entrega.
+      2. "price": precio de venta al público numérico (> 0 si existe; si no aparece, usa 0). Nunca uses la comisión, el domicilio ni el peso (500g, 10lb, talla 42, 128GB, 16 pulgadas) como precio. Interpreta "12 mil" / "12k" como 12000.
+      3. "cost": costo de compra numérico (0 si no se menciona).
+      4. "affiliateCommissionType": "percentage" si la comisión está en %, "fixed" si es un monto fijo (omítelo si no se menciona comisión/ganancia de gestor).
+      5. "affiliateCommissionRate": monto o porcentaje numérico de la comisión/ganancia del gestor/vendedor (0 si no se menciona). NUNCA crees un producto llamado "Comisión" o "Ganancia".
+      6. "currency": solo "CUP", "MLC" o "USD" (MN/pesos/CUC => "CUP"; si no se especifica usa "${fallbackCurrency}").
+      7. "stock": entero >= 0 (si no se especifica disponibilidad exacta usa 10; no confundas rangos de tallas como "tallas 38 al 43 disponibles" con stock).
+      8. "weightContent": peso, volumen o presentación si aparece (ej. 1L, 10 lb, 500g, 24u).
+      9. "description": detalles reales del producto (material, características, sabores, colores, tallas, garantía, presentación, notas de envío).
+      10. "masterCategoryId" y "category": evalúa el PRODUCTO REAL (no palabras sueltas de la descripción como "motor de cobre" o "colores") y elige OBLIGATORIAMENTE una de estas categorías oficiales:
+      ${officialCategoriesList}
+      11. Omite saludos, teléfonos, URLs, fechas de WhatsApp, líneas que solo indiquen comisión/envío/domicilio y encabezados vacíos.
+      12. Límite máximo: 80 productos.
 
       TEXTO A PROCESAR:
       ${cleanText}
@@ -2822,7 +2855,7 @@ app.post("/api/gemini/parse-catalog-text", async (req: Request, res: Response) =
 
     const response = await generateWithFallback({
       contents: [{ parts: [{ text: prompt }] }],
-      timeoutMs: 12000,
+      timeoutMs: 15000,
       config: {
         responseMimeType: "application/json",
         responseSchema: {
@@ -2836,13 +2869,16 @@ app.post("/api/gemini/parse-catalog-text", async (req: Request, res: Response) =
                   name: { type: Type.STRING },
                   price: { type: Type.NUMBER },
                   cost: { type: Type.NUMBER },
+                  affiliateCommissionType: { type: Type.STRING },
+                  affiliateCommissionRate: { type: Type.NUMBER },
                   currency: { type: Type.STRING },
                   stock: { type: Type.INTEGER },
+                  masterCategoryId: { type: Type.STRING },
                   category: { type: Type.STRING },
                   weightContent: { type: Type.STRING },
                   description: { type: Type.STRING },
                 },
-                required: ["name", "price", "currency"],
+                required: ["name", "price", "currency", "masterCategoryId", "category"],
               },
             },
           },
