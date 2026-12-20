@@ -88,7 +88,7 @@ export const SAAS_PLANS: SaasPlanDefinition[] = [
       'Hasta 3 tiendas de prueba con productos demo',
       'Enlace directo listo para compartir por WhatsApp',
       'Carrito inteligente con cálculo automático en CUP/MLC/USD',
-      'Modo Ahorro de Datos y funcionamiento offline PWA',
+      'Modo Ahorro de Datos y catálogo visible sin internet',
     ],
   },
   {

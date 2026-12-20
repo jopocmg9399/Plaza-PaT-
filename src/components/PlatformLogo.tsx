@@ -128,20 +128,23 @@ export default function PlatformLogo({
 
   const currentIconSize = iconSizes[size] || 'w-9 h-9 sm:w-11 sm:h-11 rounded-xl';
 
-  // Dedicated PWA Header presentation
+  // Dedicated mobile app logo presentation (icon-only format badge, no technical text)
   if (isPWA) {
     const pwaContent = (
-      <div className={`flex flex-col items-center justify-center text-center gap-2 select-none ${className}`}>
+      <div className={`flex flex-col items-center justify-center text-center select-none shrink-0 ${className}`}>
         <div className="relative group">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 aspect-square rounded-2xl bg-white p-1.5 shadow-xl shadow-amber-500/15 flex items-center justify-center border-2 border-amber-500/60">
+          <div className="w-12 h-12 sm:w-16 sm:h-16 aspect-square rounded-2xl bg-white p-1.5 shadow-lg shadow-amber-500/15 flex items-center justify-center border-2 border-amber-500/60">
             <img 
               src={PATI_OFFICIAL_LOGO_URL} 
-              alt="Logo Oficial PaTí PWA" 
+              alt="Logo Oficial PaTí" 
               className="w-full h-full object-contain select-none rounded-lg"
             />
           </div>
-          <span className="absolute -bottom-1 -right-1 bg-amber-500 text-slate-950 font-black text-[9px] uppercase px-1.5 py-0.5 rounded-full shadow-md border-2 border-background flex items-center gap-0.5">
-            <Smartphone className="w-2.5 h-2.5" /> PWA
+          <span
+            className="absolute -bottom-1 -right-1 bg-amber-500 text-slate-950 p-1 rounded-full shadow-md border-2 border-background flex items-center justify-center"
+            aria-label="Vista en teléfono"
+          >
+            <Smartphone className="w-3 h-3" />
           </span>
         </div>
       </div>

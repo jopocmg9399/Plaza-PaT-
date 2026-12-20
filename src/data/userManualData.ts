@@ -222,7 +222,7 @@ export const CUSTOMER_SYSTEM_CORE_EXPLANATION = `
 5. LOGÍSTICA Y FLETE POR KM: Cálculo automático del costo de envío según la distancia en el mapa interactivo.
 6. MODO AHORRO DE DATOS (DATA SAVER): Navegación liviana que ahorra megas de conexión en Cuba.
 7. MÉTODOS DE PAGO: Facilidad de pago por Transfermóvil, EnZona, Efectivo contra entrega o Zelle según disponga la tienda.
-8. APLICACIÓN PWA: Puedes agregar la app a la pantalla de inicio de tu teléfono en segundos.
+8. ACCESO DIRECTO EN TU TELÉFONO: Puedes guardar la tienda en la pantalla de inicio de tu celular en segundos, igual que una app.
 `;
 
 export const CUSTOMER_KEYWORDS_GLOSSARY = `
@@ -233,7 +233,7 @@ export const CUSTOMER_KEYWORDS_GLOSSARY = `
 - Data Saver / Ahorro de Datos: Optimización que reduce el consumo de datos móviles al navegar el catálogo.
 - Transfermóvil / EnZona: Pasarelas oficiales cubanas de pago por transferencia bancaria en CUP.
 - CUP / MLC / Zelle: Monedas y formas de pago aceptadas por la tienda.
-- PWA: Acceso directo como aplicación en el celular sin descargas pesadas.
+- Acceso directo en tu celular: Permite abrir la tienda desde tu pantalla de inicio sin descargas pesadas.
 `;
 
 export const SYSTEM_CORE_EXPLANATION = `

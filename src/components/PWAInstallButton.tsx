@@ -146,12 +146,12 @@ export default function PWAInstallButton({
       setTimeout(() => {
         setIsPreloadingImages(false);
         fetchCacheStats();
-        toast.success('¡Imágenes y catálogo guardados para navegar 100% offline!', { icon: '⚡' });
+      toast.success('¡Imágenes y catálogo guardados para ver sin internet!', { icon: '⚡' });
       }, 1200);
     } else {
       setTimeout(() => {
         setIsPreloadingImages(false);
-        toast.info('Las imágenes del catálogo se guardan de forma automática para ahorrar megas ETECSA.');
+        toast.info('Las imágenes del catálogo se guardan solas para ayudarte a ahorrar datos.');
       }, 800);
     }
   };
@@ -256,17 +256,17 @@ export default function PWAInstallButton({
           "bg-gradient-to-r from-amber-500/15 via-primary/10 to-amber-500/15 border border-amber-500/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm",
           className
         )}>
-          <div className="flex items-center gap-3 text-center sm:text-left">
+          <div className="flex items-center gap-3 text-center sm:text-left min-w-0 flex-1">
             <div className="h-12 w-12 rounded-2xl bg-amber-500/20 flex items-center justify-center shrink-0 border border-amber-500/30">
               <Smartphone className="h-6 w-6 text-amber-600 dark:text-amber-400" />
             </div>
-            <div>
-              <h4 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-tight flex items-center justify-center sm:justify-start gap-2">
-                <span>Instala <span className="normal-case">PaTí</span> en tu teléfono</span>
-                <Badge variant="outline" className="text-[10px] border-amber-500/40 text-amber-700 dark:text-amber-300 py-0">App Móvil</Badge>
+            <div className="min-w-0 flex-1">
+              <h4 className="text-sm font-black text-slate-900 dark:text-white tracking-tight flex items-center justify-center sm:justify-start flex-wrap gap-2">
+                <span>Pon PaTí en tu teléfono</span>
+                <Badge variant="outline" className="text-[10px] border-amber-500/40 text-amber-700 dark:text-amber-300 py-0 shrink-0">Acceso rápido</Badge>
               </h4>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                Acceso directo desde tu pantalla, modo sin conexión para ver tiendas y menor consumo de datos.
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 break-words">
+                Ábrela directo desde tu pantalla, ahorra datos y revisa el catálogo incluso sin internet.
               </p>
             </div>
           </div>
@@ -279,34 +279,34 @@ export default function PWAInstallButton({
         </div>
       )}
 
-      {/* INTERACTIVE PWA PROPOSAL & MOBILE SUITE MODAL - FULL SPACE UTILIZATION */}
+      {/* INTERACTIVE MOBILE APP INSTALL MODAL */}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="w-[96vw] max-w-5xl lg:max-w-6xl h-[92dvh] max-h-[92dvh] flex flex-col p-4 sm:p-6 lg:p-7 rounded-3xl sm:rounded-[2.5rem] bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-auto">
-          {/* Top Header with Comprehensive Branding */}
-          <DialogHeader className="shrink-0 space-y-2 border-b border-slate-100 dark:border-slate-800/80 pb-3 sm:pb-4 pr-8 min-w-0">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0 flex-1">
+        <DialogContent className="w-[95vw] max-w-5xl lg:max-w-6xl h-[92dvh] max-h-[92dvh] flex flex-col p-3.5 sm:p-6 lg:p-7 rounded-3xl sm:rounded-[2.5rem] bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-auto">
+          {/* Top Header */}
+          <DialogHeader className="shrink-0 space-y-2 border-b border-slate-100 dark:border-slate-800/80 pb-3 sm:pb-4 pr-8 min-w-0 text-left">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 min-w-0">
+              <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1 w-full">
                 <PlatformLogo variant="pwa" size="md" />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <DialogTitle className="text-base sm:text-xl font-black uppercase tracking-tight text-slate-900 dark:text-white leading-tight truncate">
-                      {activeStoreTitle} · Propuesta de Aplicación Móvil
+                  <div className="flex items-center gap-2 flex-wrap min-w-0">
+                    <DialogTitle className="text-sm sm:text-xl font-black tracking-tight text-slate-900 dark:text-white leading-snug break-words [overflow-wrap:anywhere]">
+                      {activeStoreTitle} · App en tu teléfono
                     </DialogTitle>
-                    <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 text-[10px] font-black uppercase shrink-0">
-                      PWA Standalone
+                    <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 text-[10px] font-bold shrink-0">
+                      Acceso directo
                     </Badge>
                   </div>
-                  <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 leading-snug mt-0.5 line-clamp-2">
-                    Solución móvil nativa ligera: <strong>0 megas de descarga en tiendas</strong>, 100% offline con ahorro ETECSA y pedidos directos a WhatsApp.
+                  <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 leading-snug mt-0.5 break-words">
+                    Guárdala en tu pantalla en segundos, <strong>sin descargar nada de tiendas</strong>, ahorrando datos y haciendo pedidos directo por WhatsApp.
                   </DialogDescription>
                 </div>
               </div>
 
-              {/* Status Pills */}
-              <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                  {isStandalone ? 'Ejecutando como App' : 'Lista para Instalar'}
+              {/* Status pill */}
+              <div className="flex items-center gap-2 self-start sm:self-center shrink-0 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 whitespace-nowrap">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  {isStandalone ? 'Abierta como app' : 'Lista para guardar'}
                 </span>
                 <Button
                   variant="outline"
@@ -316,51 +316,51 @@ export default function PWAInstallButton({
                   title="Modo pantalla completa"
                 >
                   {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
-                  <span>{isFullscreen ? 'Salir' : 'Pantalla Completa'}</span>
+                  <span>{isFullscreen ? 'Salir' : 'Pantalla completa'}</span>
                 </Button>
               </div>
             </div>
 
-            {/* TAB SELECTOR - Distributing space evenly */}
-            <div className="mt-2 flex bg-slate-100 dark:bg-slate-900 p-1 rounded-2xl border border-slate-200/60 dark:border-slate-800 overflow-x-auto no-scrollbar max-w-full">
+            {/* TAB SELECTOR */}
+            <div className="mt-2 grid grid-cols-2 gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-2xl border border-slate-200/60 dark:border-slate-800 w-full min-w-0">
               <button
                 onClick={() => setModalTab('install')}
                 className={cn(
-                  "flex-1 py-2 px-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2",
+                  "min-w-0 py-2 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-black tracking-tight transition-all flex items-center justify-center gap-1.5",
                   modalTab === 'install'
                     ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm border border-slate-200/40 dark:border-slate-700"
                     : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
                 )}
               >
-                <Download className="h-4 w-4 text-amber-500" />
-                <span>Instalar en tu Dispositivo</span>
+                <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-500 shrink-0" />
+                <span className="truncate">Cómo instalar</span>
               </button>
               <button
                 onClick={() => setModalTab('preview')}
                 className={cn(
-                  "flex-1 py-2 px-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2",
+                  "min-w-0 py-2 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-black tracking-tight transition-all flex items-center justify-center gap-1.5",
                   modalTab === 'preview'
                     ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm border border-slate-200/40 dark:border-slate-700"
                     : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
                 )}
               >
-                <Smartphone className="h-4 w-4 text-indigo-500" />
-                <span>Simulador & Ventajas Móviles</span>
+                <Smartphone className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-indigo-500 shrink-0" />
+                <span className="truncate">Ver cómo se ve</span>
               </button>
             </div>
           </DialogHeader>
 
-          {/* MAIN MODAL BODY - SCROLLABLE & WELL DISTRIBUTED WITH min-h-0 */}
-          <div className="flex-1 min-h-0 overflow-y-auto py-3 sm:py-4 pr-1 space-y-4 pretty-scrollbar">
+          {/* MAIN MODAL BODY - SCROLLABLE & WELL CONTAINED */}
+          <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden py-3 sm:py-4 pr-0.5 sm:pr-1 space-y-4 pretty-scrollbar">
 
             {/* ========================================================================= */}
-            {/* TAB: PROPUESTA MÓVIL & SIMULADOR EN VIVO (FILLS THE ENTIRE SPACE) */}
+            {/* TAB: VISTA PREVIA & VENTAJAS                                              */}
             {/* ========================================================================= */}
             {modalTab === 'preview' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-in fade-in duration-200">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start animate-in fade-in duration-200 min-w-0">
                 
-                {/* COLUMNA IZQUIERDA: SIMULADOR DE SMARTPHONE EN VIVO (lg:col-span-5) */}
-                <div className="lg:col-span-5 flex flex-col items-center">
+                {/* COLUMNA IZQUIERDA: VISTA PREVIA DE TELÉFONO */}
+                <div className="lg:col-span-5 flex flex-col items-center w-full min-w-0">
                   
                   {/* Selector de Vistas del Teléfono */}
                   <div className="w-full max-w-[340px] mb-2.5 flex items-center justify-between gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-[10px] font-black uppercase">
@@ -406,7 +406,7 @@ export default function PWAInstallButton({
                           : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
                       )}
                     >
-                      Offline
+                      Sin red
                     </button>
                   </div>
 
@@ -493,11 +493,11 @@ export default function PWAInstallButton({
                             </div>
 
                             {/* Banner sin conexión */}
-                            <div className="p-1.5 rounded-xl bg-indigo-950/60 border border-indigo-800/60 flex items-center justify-between text-[8px] text-indigo-200">
-                              <span className="flex items-center gap-1 font-bold">
-                                <Zap className="h-2.5 w-2.5 text-amber-400" /> Modo 0 Megas Activo
+                            <div className="p-1.5 rounded-xl bg-indigo-950/60 border border-indigo-800/60 flex items-center justify-between text-[8px] text-indigo-200 gap-1 min-w-0">
+                              <span className="flex items-center gap-1 font-bold truncate">
+                                <Zap className="h-2.5 w-2.5 text-amber-400 shrink-0" /> Ahorro de datos
                               </span>
-                              <span className="text-emerald-400 font-mono">100% Offline</span>
+                              <span className="text-emerald-400 font-mono shrink-0">Sin red</span>
                             </div>
 
                             {/* Micro Tarjetas de Producto con IMÁGENES DIFERENTES */}
@@ -678,7 +678,7 @@ export default function PWAInstallButton({
                           <MessageSquare className="h-3 w-3" /> Pedidos
                         </button>
                         <button onClick={() => setSimulatorView('offline')} className={cn("flex flex-col items-center gap-0.5", simulatorView === 'offline' && "text-amber-400")}>
-                          <Zap className="h-3 w-3" /> Offline
+                          <Zap className="h-3 w-3" /> Sin red
                         </button>
                       </div>
 
@@ -697,144 +697,144 @@ export default function PWAInstallButton({
                 <div className="lg:col-span-7 space-y-4 min-w-0">
                   
                   {/* Encabezado y Valor Estratégico */}
-                  <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-500/10 via-primary/5 to-indigo-500/10 border border-amber-500/20 space-y-2">
-                    <div className="flex items-center gap-2">
+                  <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-500/10 via-primary/5 to-indigo-500/10 border border-amber-500/20 space-y-2 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
                       <Sparkles className="h-4 w-4 text-amber-500 shrink-0" />
-                      <h4 className="text-sm sm:text-base font-black uppercase tracking-tight text-slate-900 dark:text-white">
-                        ¿Por qué esta solución móvil es superior para Cuba?
+                      <h4 className="text-sm sm:text-base font-black tracking-tight text-slate-900 dark:text-white break-words">
+                        ¿Por qué te conviene guardarla en tu teléfono?
                       </h4>
                     </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                      En lugar de obligar al cliente a descargar una app pesada de 80 MB desde Google Play (que requiere VPN y gasta valiosos megas de saldo), tu tienda se instala con <strong>1 clic en la pantalla de inicio</strong> como una Progressive Web App (PWA).
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed break-words">
+                      En vez de descargar una aplicación pesada que llena la memoria y pide VPN, guardas la tienda con <strong>1 toque en tu pantalla de inicio</strong> y la usas igual que cualquier otra app.
                     </p>
                   </div>
 
-                  {/* MATRIZ DE 4 PILARES ESTRATÉGICOS (LLENA TODO EL ANCHO EN 2x2) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* MATRIZ DE 4 VENTAJAS */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
                     
                     {/* Pilar 1 */}
-                    <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-1.5 transition-all hover:border-amber-500/40">
-                      <div className="flex items-center gap-2">
+                    <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-1.5 transition-all hover:border-amber-500/40 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
                         <div className="h-7 w-7 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                           <Zap className="h-4 w-4" />
                         </div>
-                        <span className="text-xs font-black uppercase text-slate-900 dark:text-white">0.2s de Arranque</span>
+                        <span className="text-xs font-black text-slate-900 dark:text-white break-words">Abre al instante</span>
                       </div>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-                        Se abre al instante sin pantallas de carga. Pesa menos de 1 MB y no requiere descargas lentas de tiendas externas.
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug break-words">
+                        No ocupa espacio en tu memoria ni te hace esperar descargas largas en tiendas de apps.
                       </p>
                     </div>
 
                     {/* Pilar 2 */}
-                    <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-1.5 transition-all hover:border-indigo-500/40">
-                      <div className="flex items-center gap-2">
+                    <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-1.5 transition-all hover:border-indigo-500/40 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
                         <div className="h-7 w-7 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                           <WifiOff className="h-4 w-4" />
                         </div>
-                        <span className="text-xs font-black uppercase text-slate-900 dark:text-white">100% Sin Conexión</span>
+                        <span className="text-xs font-black text-slate-900 dark:text-white break-words">Funciona sin internet</span>
                       </div>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-                        Fotos y precios quedan en la memoria del teléfono. Los clientes pueden ver tus productos sin consumir datos de ETECSA.
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug break-words">
+                        Las fotos y precios se guardan en tu teléfono para que puedas ver el catálogo cuando quieras sin gastar saldo.
                       </p>
                     </div>
 
-                    {/* Pilar 3 - Orientado a ahorro al cliente */}
-                    <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-1.5 transition-all hover:border-emerald-500/40">
-                      <div className="flex items-center gap-2">
+                    {/* Pilar 3 */}
+                    <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-1.5 transition-all hover:border-emerald-500/40 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
                         <div className="h-7 w-7 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                           <Package className="h-4 w-4" />
                         </div>
-                        <span className="text-xs font-black uppercase text-slate-900 dark:text-white">Ahorro por Volumen</span>
+                        <span className="text-xs font-black text-slate-900 dark:text-white break-words">Ahorro por volumen</span>
                       </div>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-                        Empaques con nombres y cantidades diferenciadas. Descuentos por volumen para que el cliente ahorre más mientras más cajas o unidades compra.
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug break-words">
+                        Compra por unidad o en cajas completas con descuentos automáticos según la cantidad.
                       </p>
                     </div>
 
                     {/* Pilar 4 */}
-                    <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-1.5 transition-all hover:border-teal-500/40">
-                      <div className="flex items-center gap-2">
+                    <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-1.5 transition-all hover:border-teal-500/40 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
                         <div className="h-7 w-7 rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
                           <CreditCard className="h-4 w-4" />
                         </div>
-                        <span className="text-xs font-black uppercase text-slate-900 dark:text-white">WhatsApp + Transfermóvil</span>
+                        <span className="text-xs font-black text-slate-900 dark:text-white break-words">WhatsApp + Transfermóvil</span>
                       </div>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-                        Genera pedidos preformateados con total en CUP o MLC y enlaces para cobrar directo por Transfermóvil o EnZona.
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug break-words">
+                        Envía tu pedido listo con el total en CUP o MLC y coordina el pago fácil por Transfermóvil o EnZona.
                       </p>
                     </div>
 
                   </div>
 
-                  {/* COMPARATIVA VISUAL: PWA VS APP TRADICIONAL (TABLA COMPACTA Y BIEN CONTENIDA) */}
-                  <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2 overflow-hidden">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
-                      Comparativa de Rendimiento y Experiencia de Usuario:
+                  {/* COMPARATIVA SIMPLE */}
+                  <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2 overflow-hidden min-w-0">
+                    <span className="text-[11px] font-black tracking-tight text-slate-700 dark:text-slate-300 block break-words">
+                      ¿Cuál es la diferencia frente a descargar una app?
                     </span>
                     
-                    <div className="grid grid-cols-3 gap-2 text-[10px] text-center font-bold">
-                      <div className="p-2 rounded-xl bg-white dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 text-slate-500 truncate">
-                        Parámetro
+                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-[10px] text-center font-bold min-w-0">
+                      <div className="p-2 rounded-xl bg-white dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 text-slate-500 min-w-0 break-words leading-tight flex items-center justify-center">
+                        Ventaja
                       </div>
-                      <div className="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 truncate">
+                      <div className="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 min-w-0 break-words leading-tight flex items-center justify-center">
                         ✨ PaTí Ligera
                       </div>
-                      <div className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-700 dark:text-rose-400 truncate">
-                        App Nativa
+                      <div className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-700 dark:text-rose-400 min-w-0 break-words leading-tight flex items-center justify-center">
+                        App común
                       </div>
 
                       {/* Fila 1 */}
-                      <div className="p-1.5 rounded-lg bg-white/40 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400 text-left font-medium truncate">
+                      <div className="p-1.5 rounded-lg bg-white/40 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400 text-left font-medium min-w-0 break-words leading-tight">
                         Espacio
                       </div>
-                      <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-mono truncate">
+                      <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-mono min-w-0 break-words leading-tight">
                         &lt; 1 MB
                       </div>
-                      <div className="p-1.5 rounded-lg bg-rose-500/5 text-rose-600 dark:text-rose-400 font-mono truncate">
+                      <div className="p-1.5 rounded-lg bg-rose-500/5 text-rose-600 dark:text-rose-400 font-mono min-w-0 break-words leading-tight">
                         60 - 120 MB
                       </div>
 
                       {/* Fila 2 */}
-                      <div className="p-1.5 rounded-lg bg-white/40 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400 text-left font-medium truncate">
+                      <div className="p-1.5 rounded-lg bg-white/40 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400 text-left font-medium min-w-0 break-words leading-tight">
                         Instalación
                       </div>
-                      <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 truncate">
-                        1 Clic directo
+                      <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 min-w-0 break-words leading-tight">
+                        1 toque directo
                       </div>
-                      <div className="p-1.5 rounded-lg bg-rose-500/5 text-rose-600 dark:text-rose-400 truncate">
-                        VPN requerida
+                      <div className="p-1.5 rounded-lg bg-rose-500/5 text-rose-600 dark:text-rose-400 min-w-0 break-words leading-tight">
+                        Tienda + VPN
                       </div>
 
                       {/* Fila 3 */}
-                      <div className="p-1.5 rounded-lg bg-white/40 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400 text-left font-medium truncate">
+                      <div className="p-1.5 rounded-lg bg-white/40 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400 text-left font-medium min-w-0 break-words leading-tight">
                         Sin saldo
                       </div>
-                      <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 truncate">
-                        100% Funcional
+                      <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 min-w-0 break-words leading-tight">
+                        Ves el catálogo
                       </div>
-                      <div className="p-1.5 rounded-lg bg-rose-500/5 text-rose-600 dark:text-rose-400 truncate">
-                        Pantalla blanca
+                      <div className="p-1.5 rounded-lg bg-rose-500/5 text-rose-600 dark:text-rose-400 min-w-0 break-words leading-tight">
+                        No abre
                       </div>
                     </div>
                   </div>
 
                   {/* BARRA DE ACCIONES PRINCIPALES */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 min-w-0">
                     <Button
                       onClick={handleInstallNow}
-                      className="h-11 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-black uppercase text-xs tracking-wider shadow-lg shadow-amber-600/30 flex items-center justify-center gap-2 transition-transform active:scale-95"
+                      className="h-11 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs tracking-tight shadow-lg shadow-amber-600/30 flex items-center justify-center gap-2 transition-transform active:scale-95 min-w-0"
                     >
                       <Download className="h-4 w-4 shrink-0" />
-                      <span className="truncate">{isInstalled ? 'App Ya Instalada' : 'Instalar en Mi Teléfono'}</span>
+                      <span className="truncate">{isInstalled ? 'App ya guardada' : 'Guardar en mi teléfono'}</span>
                     </Button>
                     
                     <Button
                       onClick={handleCopyLink}
                       variant="outline"
-                      className="h-11 rounded-2xl border-slate-200 dark:border-slate-800 text-xs font-bold gap-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900"
+                      className="h-11 rounded-2xl border-slate-200 dark:border-slate-800 text-xs font-bold gap-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 min-w-0"
                     >
                       {copied ? <Check className="h-4 w-4 text-emerald-500 shrink-0" /> : <Copy className="h-4 w-4 text-slate-500 shrink-0" />}
-                      <span className="truncate">{copied ? '¡Enlace PWA Copiado!' : 'Copiar Enlace para Clientes'}</span>
+                      <span className="truncate">{copied ? '¡Enlace copiado!' : 'Copiar enlace'}</span>
                     </Button>
                   </div>
 
@@ -847,159 +847,159 @@ export default function PWAInstallButton({
             {/* TAB: GUÍA DE INSTALACIÓN RÁPIDA (FILLS FULL WIDTH IN 2 COLUMNS) */}
             {/* ========================================================================= */}
             {modalTab === 'install' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-in fade-in duration-200">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start animate-in fade-in duration-200 min-w-0">
                 
-                {/* Columna Izquierda: Guía paso a paso por plataforma (lg:col-span-7) */}
-                <div className="lg:col-span-7 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="text-sm font-black uppercase tracking-tight text-slate-900 dark:text-white">
-                        Instalación Instantánea según tu Dispositivo
+                {/* Columna Izquierda: Guía paso a paso por dispositivo */}
+                <div className="lg:col-span-7 space-y-4 min-w-0 w-full">
+                  <div className="flex items-start justify-between gap-2 flex-wrap min-w-0">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-sm font-black tracking-tight text-slate-900 dark:text-white break-words">
+                        Cómo guardarla según tu dispositivo
                       </h4>
-                      <p className="text-xs text-slate-500">
-                        No requiere descargas de Google Play o App Store. Añade el acceso directo en 5 segundos.
+                      <p className="text-xs text-slate-500 break-words">
+                        Sin descargar nada de Google Play ni App Store. Añade el ícono a tu pantalla en segundos.
                       </p>
                     </div>
                     {isInstalled && (
-                      <Badge className="bg-emerald-500 text-white text-[10px] py-1 px-2.5">
-                        ¡App Instalada!
+                      <Badge className="bg-emerald-500 text-white text-[10px] py-1 px-2.5 shrink-0">
+                        ¡Ya guardada!
                       </Badge>
                     )}
                   </div>
 
-                  <Tabs value={deviceTab} onValueChange={setDeviceTab} className="w-full">
-                    <TabsList className="grid grid-cols-3 bg-slate-100 dark:bg-slate-900 p-1 rounded-2xl h-10">
-                      <TabsTrigger value="android" className="rounded-xl text-xs font-bold data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800">
-                        <Smartphone className="h-3.5 w-3.5 mr-1 text-emerald-500" /> Android
+                  <Tabs value={deviceTab} onValueChange={setDeviceTab} className="w-full min-w-0">
+                    <TabsList className="grid grid-cols-3 bg-slate-100 dark:bg-slate-900 p-1 rounded-2xl h-10 w-full min-w-0">
+                      <TabsTrigger value="android" className="min-w-0 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 truncate">
+                        <Smartphone className="h-3.5 w-3.5 mr-1 text-emerald-500 shrink-0" /> Android
                       </TabsTrigger>
-                      <TabsTrigger value="ios" className="rounded-xl text-xs font-bold data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800">
-                        <Smartphone className="h-3.5 w-3.5 mr-1 text-blue-500" /> iPhone / iPad
+                      <TabsTrigger value="ios" className="min-w-0 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 truncate">
+                        <Smartphone className="h-3.5 w-3.5 mr-1 text-blue-500 shrink-0" /> <span className="sm:hidden">iPhone</span><span className="hidden sm:inline">iPhone / iPad</span>
                       </TabsTrigger>
-                      <TabsTrigger value="desktop" className="rounded-xl text-xs font-bold data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800">
-                        <Laptop className="h-3.5 w-3.5 mr-1 text-indigo-500" /> PC / Mac
+                      <TabsTrigger value="desktop" className="min-w-0 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 truncate">
+                        <Laptop className="h-3.5 w-3.5 mr-1 text-indigo-500 shrink-0" /> <span className="sm:hidden">PC</span><span className="hidden sm:inline">PC / Mac</span>
                       </TabsTrigger>
                     </TabsList>
 
                     {/* ANDROID STEPS */}
                     <TabsContent value="android" className="pt-3 space-y-2.5">
-                      <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
+                      <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 min-w-0">
                         <div className="h-6 w-6 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-black text-xs shrink-0">1</div>
-                        <div>
+                        <div className="min-w-0 flex-1 break-words">
                           <strong className="text-slate-900 dark:text-white block mb-0.5">Abre en Google Chrome</strong>
-                          Toca el menú de los 3 puntos <MoreVertical className="inline h-3.5 w-3.5 text-slate-500" /> situado en la esquina superior derecha del navegador.
+                          Toca el menú de los 3 puntos <MoreVertical className="inline h-3.5 w-3.5 text-slate-500" /> en la esquina superior derecha.
                         </div>
                       </div>
                       
-                      <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
+                      <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 min-w-0">
                         <div className="h-6 w-6 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-black text-xs shrink-0">2</div>
-                        <div>
-                          <strong className="text-slate-900 dark:text-white block mb-0.5">Selecciona "Instalar aplicación"</strong>
+                        <div className="min-w-0 flex-1 break-words">
+                          <strong className="text-slate-900 dark:text-white block mb-0.5">Toca "Instalar aplicación"</strong>
                           Si no ves esa opción, busca <span className="font-semibold text-amber-600 dark:text-amber-400">"Añadir a la pantalla principal"</span>.
                         </div>
                       </div>
 
-                      <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
+                      <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 min-w-0">
                         <div className="h-6 w-6 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-black text-xs shrink-0">3</div>
-                        <div>
-                          <strong className="text-slate-900 dark:text-white block mb-0.5">¡Listo! Icono nativo en tu pantalla</strong>
-                          La app aparecerá en el escritorio de tu teléfono junto a tus otras aplicaciones, lista para abrirse sin barra de navegador.
+                        <div className="min-w-0 flex-1 break-words">
+                          <strong className="text-slate-900 dark:text-white block mb-0.5">¡Listo! Ya queda en tu pantalla</strong>
+                          Verás el ícono junto a tus otras apps y abrirá directo a pantalla completa.
                         </div>
                       </div>
                     </TabsContent>
 
                     {/* IOS SAFARI STEPS */}
                     <TabsContent value="ios" className="pt-3 space-y-2.5">
-                      <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
+                      <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 min-w-0">
                         <div className="h-6 w-6 rounded-lg bg-blue-500/20 text-blue-700 dark:text-blue-300 flex items-center justify-center font-black text-xs shrink-0">1</div>
-                        <div>
-                          <strong className="text-slate-900 dark:text-white block mb-0.5">Abre en Safari de Apple</strong>
-                          Toca el botón <span className="font-semibold text-blue-600 dark:text-blue-400">Compartir</span> (<Share className="inline h-3.5 w-3.5 text-blue-500" /> cuadrado con flecha hacia arriba en la barra inferior).
+                        <div className="min-w-0 flex-1 break-words">
+                          <strong className="text-slate-900 dark:text-white block mb-0.5">Abre en Safari</strong>
+                          Toca el botón <span className="font-semibold text-blue-600 dark:text-blue-400">Compartir</span> (<Share className="inline h-3.5 w-3.5 text-blue-500" /> en la barra inferior).
                         </div>
                       </div>
 
-                      <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
+                      <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 min-w-0">
                         <div className="h-6 w-6 rounded-lg bg-blue-500/20 text-blue-700 dark:text-blue-300 flex items-center justify-center font-black text-xs shrink-0">2</div>
-                        <div>
+                        <div className="min-w-0 flex-1 break-words">
                           <strong className="text-slate-900 dark:text-white block mb-0.5">Toca "Añadir a pantalla de inicio"</strong>
-                          Desliza hacia abajo en el menú de Safari y presiona el ícono con el signo más (<PlusSquare className="inline h-3.5 w-3.5 text-slate-500" />).
+                          Desliza hacia abajo en el menú y presiona el ícono con el signo más (<PlusSquare className="inline h-3.5 w-3.5 text-slate-500" />).
                         </div>
                       </div>
 
-                      <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
+                      <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 min-w-0">
                         <div className="h-6 w-6 rounded-lg bg-blue-500/20 text-blue-700 dark:text-blue-300 flex items-center justify-center font-black text-xs shrink-0">3</div>
-                        <div>
+                        <div className="min-w-0 flex-1 break-words">
                           <strong className="text-slate-900 dark:text-white block mb-0.5">Pulsa "Añadir" arriba a la derecha</strong>
-                          Tendrás acceso directo con icono oficial de PaTí y experiencia inmersiva a pantalla completa.
+                          Tendrás el acceso directo en tu pantalla para entrar en un toque.
                         </div>
                       </div>
                     </TabsContent>
 
                     {/* DESKTOP STEPS */}
                     <TabsContent value="desktop" className="pt-3 space-y-2.5">
-                      <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
+                      <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 min-w-0">
                         <div className="h-6 w-6 rounded-lg bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-black text-xs shrink-0">1</div>
-                        <div>
-                          <strong className="text-slate-900 dark:text-white block mb-0.5">Icono de instalación en la barra de URL</strong>
-                          En Chrome, Edge o Brave, haz clic en el botón <Download className="inline h-3.5 w-3.5 text-indigo-500" /> ubicado a la derecha de la barra de direcciones.
+                        <div className="min-w-0 flex-1 break-words">
+                          <strong className="text-slate-900 dark:text-white block mb-0.5">Botón en la barra de direcciones</strong>
+                          En Chrome, Edge o Brave, haz clic en el ícono <Download className="inline h-3.5 w-3.5 text-indigo-500" /> a la derecha de la dirección web.
                         </div>
                       </div>
 
-                      <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
+                      <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 min-w-0">
                         <div className="h-6 w-6 rounded-lg bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-black text-xs shrink-0">2</div>
-                        <div>
-                          <strong className="text-slate-900 dark:text-white block mb-0.5">Confirma la instalación</strong>
-                          La aplicación se abrirá en su propia ventana independiente con icono en la barra de tareas de Windows o Dock de macOS.
+                        <div className="min-w-0 flex-1 break-words">
+                          <strong className="text-slate-900 dark:text-white block mb-0.5">Confirma para guardarla</strong>
+                          Se abrirá en su propia ventana con acceso rápido en tu computadora.
                         </div>
                       </div>
                     </TabsContent>
                   </Tabs>
 
                   {/* Acciones de Instalación */}
-                  <div className="pt-2">
+                  <div className="pt-2 min-w-0">
                     {hasNativePrompt && !isInstalled ? (
                       <Button
                         onClick={handleInstallNow}
-                        className="w-full h-11 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-black uppercase text-xs tracking-wider shadow-lg shadow-amber-600/30 flex items-center justify-center gap-2"
+                        className="w-full h-11 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs tracking-tight shadow-lg shadow-amber-600/30 flex items-center justify-center gap-2"
                       >
-                        <Download className="h-4 w-4" />
-                        Instalar en 1 Clic Directo
+                        <Download className="h-4 w-4 shrink-0" />
+                        <span className="truncate">Guardar en 1 toque</span>
                       </Button>
                     ) : (
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <Button
                           onClick={handleCopyLink}
                           variant="outline"
-                          className="h-11 rounded-2xl border-slate-200 dark:border-slate-800 text-xs font-bold gap-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900"
+                          className="h-11 rounded-2xl border-slate-200 dark:border-slate-800 text-xs font-bold gap-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 min-w-0"
                         >
-                          {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4 text-slate-500" />}
-                          <span>{copied ? '¡Copiado!' : 'Copiar Enlace PWA'}</span>
+                          {copied ? <Check className="h-4 w-4 text-emerald-500 shrink-0" /> : <Copy className="h-4 w-4 text-slate-500 shrink-0" />}
+                          <span className="truncate">{copied ? '¡Enlace copiado!' : 'Copiar enlace'}</span>
                         </Button>
                         <Button
                           onClick={toggleFullscreen}
-                          className="h-11 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold gap-2 shadow-md shadow-indigo-600/20"
+                          className="h-11 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold gap-2 shadow-md shadow-indigo-600/20 min-w-0"
                         >
-                          {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-                          <span>{isFullscreen ? 'Salir Pantalla' : 'Probar Modo App'}</span>
+                          {isFullscreen ? <Minimize2 className="h-4 w-4 shrink-0" /> : <Maximize2 className="h-4 w-4 shrink-0" />}
+                          <span className="truncate">{isFullscreen ? 'Salir de pantalla' : 'Pantalla completa'}</span>
                         </Button>
                       </div>
                     )}
                   </div>
                 </div>
 
-                {/* Columna Derecha: Panel de Diagnóstico & Herramientas de Difusión (lg:col-span-5) */}
-                <div className="lg:col-span-5 space-y-4">
+                {/* Columna Derecha: Compartir & Beneficios */}
+                <div className="lg:col-span-5 space-y-4 min-w-0 w-full">
                   
-                  {/* Tarjeta de Código QR & Compartir */}
-                  <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3">
-                    <div className="flex items-center gap-2 text-slate-900 dark:text-white font-black text-xs uppercase tracking-tight">
-                      <QrCode className="h-4 w-4 text-amber-500" />
-                      <span>Comparte tu App con Clientes</span>
+                  {/* Tarjeta de Compartir */}
+                  <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3 min-w-0">
+                    <div className="flex items-center gap-2 text-slate-900 dark:text-white font-black text-xs tracking-tight">
+                      <QrCode className="h-4 w-4 text-amber-500 shrink-0" />
+                      <span>Comparte este enlace</span>
                     </div>
-                    <p className="text-[11px] text-slate-500 leading-relaxed">
-                      Comparte el enlace en tus estados de WhatsApp o grupos de Telegram para que tus clientes añadan el catálogo a su pantalla.
+                    <p className="text-[11px] text-slate-500 leading-relaxed break-words">
+                      Envíalo por WhatsApp o Telegram para que tus amigos y clientes abran la tienda y la guarden en su teléfono.
                     </p>
 
-                    <div className="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 min-w-0">
+                    <div className="p-2.5 sm:p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 min-w-0">
                       <div className="truncate text-xs font-mono text-slate-600 dark:text-slate-300 min-w-0 flex-1">
                         {typeof window !== 'undefined' ? window.location.origin : 'https://pati.cu'}
                       </div>
@@ -1013,35 +1013,35 @@ export default function PWAInstallButton({
                     </div>
                   </div>
 
-                  {/* Checklist de Capacidades Nativas */}
-                  <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
-                    <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-white block">
-                      Capacidades Nativas Activas:
+                  {/* Checklist en lenguaje natural */}
+                  <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2.5 min-w-0">
+                    <span className="text-xs font-black tracking-tight text-slate-800 dark:text-white block">
+                      ¿Qué incluye?
                     </span>
                     
                     <div className="space-y-1.5 text-xs">
-                      <div className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/60">
-                        <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-medium">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                          Pantalla Completa como App
+                      <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/60 min-w-0">
+                        <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-medium min-w-0 flex-1 leading-tight">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                          <span className="break-words">Abre a pantalla completa</span>
                         </span>
-                        <Badge className="bg-emerald-500/10 text-emerald-600 text-[9px] py-0">Activo</Badge>
+                        <Badge className="bg-emerald-500/10 text-emerald-600 text-[9px] py-0 shrink-0">Listo</Badge>
                       </div>
 
-                      <div className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/60">
-                        <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-medium">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                          Catálogo Disponible sin Conexión
+                      <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/60 min-w-0">
+                        <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-medium min-w-0 flex-1 leading-tight">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                          <span className="break-words">Catálogo visible sin internet</span>
                         </span>
-                        <Badge className="bg-emerald-500/10 text-emerald-600 text-[9px] py-0">Operativo</Badge>
+                        <Badge className="bg-emerald-500/10 text-emerald-600 text-[9px] py-0 shrink-0">Listo</Badge>
                       </div>
 
-                      <div className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/60">
-                        <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-medium">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                          Pedidos y Carrito Respaldados
+                      <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/60 min-w-0">
+                        <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-medium min-w-0 flex-1 leading-tight">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                          <span className="break-words">Carrito y pedidos guardados</span>
                         </span>
-                        <Badge className="bg-emerald-500/10 text-emerald-600 text-[9px] py-0">Seguro</Badge>
+                        <Badge className="bg-emerald-500/10 text-emerald-600 text-[9px] py-0 shrink-0">Seguro</Badge>
                       </div>
                     </div>
                   </div>
@@ -1053,11 +1053,11 @@ export default function PWAInstallButton({
 
           </div>
 
-          {/* Footer - Unified Actions */}
-          <div className="shrink-0 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-500">
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-[11px] text-slate-500 dark:text-slate-400">
-                PaTí Plaza Digital · Compra Rápida & Segura
+          {/* Footer */}
+          <div className="shrink-0 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 text-xs text-slate-500 min-w-0">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <span className="font-semibold text-[11px] text-slate-500 dark:text-slate-400 break-words">
+                PaTí Plaza Digital · Compra fácil y rápida
               </span>
             </div>
 
@@ -1065,7 +1065,7 @@ export default function PWAInstallButton({
               variant="ghost"
               size="sm"
               onClick={() => setIsOpen(false)}
-              className="h-8 px-4 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+              className="h-8 px-4 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white shrink-0"
             >
               Cerrar
             </Button>
