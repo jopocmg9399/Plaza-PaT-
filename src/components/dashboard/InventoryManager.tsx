@@ -482,15 +482,15 @@ export default function InventoryManager({
             const isOut = (p.stock || 0) <= 0;
             const canonicalCode = getCanonicalProductQrCode(p);
             return (
-              <Card key={p.id} className="p-4 border border-border">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
+              <Card key={p.id} className="p-4 border border-border overflow-hidden">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
                     <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center font-bold text-sm shrink-0">
                       {p.name?.[0] || 'P'}
                     </div>
-                    <div>
-                      <h4 className="font-bold text-foreground text-sm flex items-center gap-2 flex-wrap">
-                        {p.name}
+                    <div className="min-w-0 flex-1">
+                      <h4 className="font-bold text-foreground text-sm flex items-center gap-2 flex-wrap break-words [overflow-wrap:anywhere]">
+                        <span className="min-w-0 break-words [overflow-wrap:anywhere] max-h-12 overflow-y-auto">{p.name}</span>
                         {isOut ? (
                           <span className="inline-flex items-center text-[10px] font-bold text-rose-600 bg-rose-500/10 px-1.5 py-0.5 rounded">
                             <AlertTriangle className="w-3 h-3 mr-1" /> Agotado

@@ -177,13 +177,16 @@ export default function ProductComparisonModal({
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <div className="text-center space-y-1">
+                  <div className="text-center space-y-1 min-w-0">
                     {isCheapest && (
                       <Badge className="bg-emerald-600 text-white font-black text-[9px] uppercase px-2 py-0.5 rounded-full">
                         🏆 Más Económico
                       </Badge>
                     )}
-                    <h4 className="font-extrabold text-sm text-slate-900 dark:text-white line-clamp-2 uppercase tracking-tight">
+                    <h4
+                      className="font-extrabold text-sm text-slate-900 dark:text-white uppercase tracking-tight leading-snug break-words [overflow-wrap:anywhere] max-h-12 overflow-y-auto px-1"
+                      title={product.name}
+                    >
                       {product.name}
                     </h4>
                   </div>

@@ -36,7 +36,7 @@ import { deduplicateProducts, deduplicateStores, getCanonicalStoreKey } from '..
 import { sanitizeDemoProductData } from '../utils/productImageSanitizer';
 import PWAInstallButton from '../components/PWAInstallButton';
 import PlazaWalkthrough from '../components/PlazaWalkthrough';
-import PlatformLogo, { PaTiEmblem, PaTiPlusCoin, PaTiCartMedallion } from '../components/PlatformLogo';
+import PlatformLogo, { PaTiEmblem, PaTiPlusCoin, PaTiCartMedallion, PATI_OFFICIAL_LOGO_URL } from '../components/PlatformLogo';
 import { useCart } from '../context/CartContext';
 import RegionalLocationSelector, { GeographicZone } from '../components/RegionalLocationSelector';
 import {
@@ -95,6 +95,10 @@ export default function PlatformHome() {
   const [selectedZone, setSelectedZone] = useState<GeographicZone>('all');
   const [isNearMeActive, setIsNearMeActive] = useState<boolean>(false);
   const [platformSettings, setPlatformSettings] = useState<any>(null);
+  const [headerLogoFailed, setHeaderLogoFailed] = useState(false);
+  useEffect(() => {
+    setHeaderLogoFailed(false);
+  }, [platformSettings?.logo]);
   const [isTutorialOpen, setIsTutorialOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isOffline, setIsOffline] = useState(typeof navigator !== 'undefined' ? !navigator.onLine : false);
@@ -973,17 +977,24 @@ export default function PlatformHome() {
         } : undefined}
       />
       {/* Header Premium (Limpio y sin compresión de buscador) */}
-      <header className="sticky top-0 z-50 bg-card/85 backdrop-blur-xl border-b border-border shadow-sm w-full max-w-full">
-        <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
-          {platformSettings?.logo &&
+      <header id="app-sticky-header" className="sticky top-0 z-50 bg-card/85 backdrop-blur-xl border-b border-border shadow-sm w-full max-w-full">
+        <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
+          {!headerLogoFailed &&
+          platformSettings?.logo &&
           !['/pati_cart_logo.png', '/pati_store_cart.jpg', '/pati_cart_badge.jpg', '/pati-logo.png', '/logo.svg', '/assets/aistudio/logo_PaTi_7fc268d3.png'].includes(platformSettings.logo) ? (
-            <Link to="/plaza" className="flex items-center gap-2 sm:gap-3 group min-w-0 shrink-0">
+            <Link to="/plaza" className="flex items-center gap-2 sm:gap-3 group min-w-0">
               <div className="h-10 w-10 sm:h-12 sm:w-12 aspect-square bg-white rounded-xl sm:rounded-2xl flex items-center justify-center shadow-md border border-amber-500/40 group-hover:scale-105 transition-transform overflow-hidden p-0.5 shrink-0">
-                <img src={getProxyImageUrl(platformSettings.logo)} alt="Logo Plaza Digital" className="h-full w-full object-contain" referrerPolicy="no-referrer" />
+                <img
+                  src={getProxyImageUrl(platformSettings.logo)}
+                  alt="Logo Plaza Digital"
+                  className="h-full w-full object-contain rounded-lg"
+                  referrerPolicy="no-referrer"
+                  onError={() => setHeaderLogoFailed(true)}
+                />
               </div>
               <div className="flex flex-col min-w-0">
                 <span className="text-base sm:text-xl font-black tracking-tight text-foreground leading-none truncate">Plaza Digital</span>
-                <span className="text-[8px] sm:text-[10px] font-extrabold text-amber-600 dark:text-amber-300 tracking-wider uppercase truncate mt-0.5">Comercio Local • Cuba</span>
+                <span className="hidden sm:block text-[10px] font-extrabold text-amber-600 dark:text-amber-300 tracking-wider uppercase truncate mt-0.5">Comercio Local • Cuba</span>
               </div>
             </Link>
           ) : (
@@ -1084,14 +1095,14 @@ export default function PlatformHome() {
 
         {/* Barra de verificación de sesión en el encabezado para dispositivos compartidos */}
         {!authLoading && user && (
-          <div className="border-t border-border/70 bg-amber-500/10">
-            <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="border-t border-border/70 bg-amber-500/10 overflow-x-clip">
+            <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 text-xs">
                 <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
                 <span className="text-muted-foreground font-semibold shrink-0 hidden sm:inline">
                   Sesión iniciada:
                 </span>
-                <span className="font-bold text-foreground truncate max-w-[160px] sm:max-w-[240px]">
+                <span className="font-bold text-foreground truncate max-w-full sm:max-w-[240px]">
                   {isPlatformOwner ? 'Administrador de Plaza' : (user.displayName || user.email || 'Cuenta activa')}
                 </span>
                 {!isPlatformOwner && user.email && user.displayName && (
@@ -1103,13 +1114,13 @@ export default function PlatformHome() {
                   · ¿Usas un dispositivo compartido?
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
-                <Link to="/Dashboard">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto sm:ml-auto">
+                <Link to="/Dashboard" className="shrink-0">
                   <Button
                     type="button"
                     size="sm"
                     className={cn(
-                      "h-8 px-2.5 sm:px-3 rounded-xl text-[11px] font-black uppercase tracking-wider gap-1.5 shadow-xs",
+                      "h-8 px-2.5 sm:px-3 rounded-xl text-[10px] sm:text-[11px] font-black uppercase tracking-wider gap-1.5 shadow-xs whitespace-nowrap",
                       isPlatformOwner
                         ? "bg-amber-500 hover:bg-amber-600 text-white"
                         : "bg-primary hover:bg-primary/90 text-primary-foreground"
@@ -1125,7 +1136,7 @@ export default function PlatformHome() {
                   size="sm"
                   disabled={isSwitchingAccount}
                   onClick={handleHeaderSwitchAccount}
-                  className="h-8 px-2.5 sm:px-3 rounded-xl text-[11px] font-bold bg-card hover:bg-secondary border-border gap-1.5"
+                  className="h-8 px-2.5 sm:px-3 rounded-xl text-[10px] sm:text-[11px] font-bold bg-card hover:bg-secondary border-border gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <ArrowLeftRight className="h-3.5 w-3.5 text-primary shrink-0" />
                   <span>{isSwitchingAccount ? 'Cambiando...' : 'Cambiar cuenta'}</span>
@@ -1135,7 +1146,7 @@ export default function PlatformHome() {
                   variant="outline"
                   size="sm"
                   onClick={handleHeaderLogout}
-                  className="h-8 px-2.5 sm:px-3 rounded-xl text-[11px] font-bold bg-card hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30 gap-1.5"
+                  className="h-8 px-2.5 sm:px-3 rounded-xl text-[10px] sm:text-[11px] font-bold bg-card hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30 gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <LogOut className="h-3.5 w-3.5 shrink-0" />
                   <span>Cerrar sesión</span>
@@ -1362,7 +1373,7 @@ export default function PlatformHome() {
       )}
 
       {/* Hero Section */}
-      <section className="relative pt-14 pb-10 sm:py-16 px-3 sm:px-6 overflow-x-clip w-full max-w-full">
+      <section className="relative pt-20 pb-10 sm:py-16 px-3 sm:px-6 overflow-x-clip w-full max-w-full">
         <div className="max-w-7xl mx-auto w-full">
           <div className="max-w-3xl w-full">
             <motion.div 
@@ -2198,8 +2209,11 @@ export default function PlatformHome() {
                         </div>
 
                         {/* Product Details */}
-                        <CardContent className="p-4 sm:p-5 space-y-2.5">
-                          <h4 className="text-sm sm:text-base font-black text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+                        <CardContent className="p-4 sm:p-5 space-y-2.5 min-w-0">
+                          <h4
+                            className="text-sm sm:text-base font-black text-foreground leading-snug break-words [overflow-wrap:anywhere] max-h-[3.25rem] overflow-y-auto pr-0.5 group-hover:text-primary transition-colors"
+                            title={prod.name}
+                          >
                             {prod.name}
                           </h4>
 
@@ -2392,7 +2406,10 @@ export default function PlatformHome() {
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <h4 className="text-xs font-bold text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+                            <h4
+                              className="text-xs font-bold text-foreground leading-snug break-words [overflow-wrap:anywhere] max-h-[2.75rem] overflow-y-auto pr-0.5 group-hover:text-primary transition-colors"
+                              title={prod.name}
+                            >
                               {prod.name}
                             </h4>
                             <div className="text-[10px] text-muted-foreground mt-0.5 truncate">
@@ -2543,7 +2560,7 @@ export default function PlatformHome() {
                           ) : (
                             <div className="h-full w-full bg-gradient-to-r from-secondary via-muted to-secondary flex items-center justify-center">
                               {platformSettings?.logo ? (
-                                <OptimizedImage src={platformSettings.logo} alt="" width={72} objectFit="contain" className="h-12 w-12 object-contain opacity-40" />
+                                <OptimizedImage src={platformSettings.logo} alt="" width={72} objectFit="contain" fallbackSrc={PATI_OFFICIAL_LOGO_URL} className="h-12 w-12 object-contain opacity-40" />
                               ) : (
                                 <PaTiEmblem size="md" className="opacity-40" />
                               )}
@@ -2575,6 +2592,7 @@ export default function PlatformHome() {
                                 alt={store.name}
                                 width={64}
                                 objectFit="contain"
+                                fallbackSrc={PATI_OFFICIAL_LOGO_URL}
                                 className="h-full w-full object-contain"
                               />
                             ) : (

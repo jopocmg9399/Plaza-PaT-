@@ -259,7 +259,10 @@ app.use(
       res.setHeader("X-Content-Type-Options", "nosniff");
       res.setHeader("Cache-Control", "public, max-age=604800");
     }
-  })
+  }),
+  (_req: Request, res: Response) => {
+    res.status(404).end();
+  }
 );
 
 // Service Worker y Web Manifest con cabeceras PWA estándar
@@ -1895,7 +1898,19 @@ app.get("/api/platform-settings", async (_req: Request, res: Response) => {
   try {
     await syncServerDatabaseFromFirestore(true);
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
-    const settings = getServerPlatformSettings();
+    const settings = { ...(getServerPlatformSettings() || {}) };
+    const isExistingUpload = (val: unknown) => {
+      if (typeof val !== "string" || !val.startsWith("/uploads/")) return true;
+      const fileName = path.basename(val.split("?")[0]);
+      if (!fileName) return false;
+      return fs.existsSync(path.join(uploadsDir, fileName));
+    };
+    if (settings.logo && !isExistingUpload(settings.logo)) {
+      settings.logo = "/assets/aistudio/logo_PaTi_7fc268d3.png";
+    }
+    if (settings.storeImage && !isExistingUpload(settings.storeImage)) {
+      settings.storeImage = "";
+    }
     res.json(settings);
   } catch (err: any) {
     res.status(500).json({ error: err?.message || "Error al obtener configuración de la plataforma" });

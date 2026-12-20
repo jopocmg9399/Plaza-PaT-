@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { getProxyImageUrl } from '../lib/utils';
 import { scoreProductFuzzy } from '../lib/fuzzySearch';
 import { sanitizeProductImageUrl } from '../utils/productImageSanitizer';
@@ -224,6 +224,10 @@ export const DataSaverProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }
   });
   const [pendingOrdersCount, setPendingOrdersCount] = useState<number>(0);
+  const lastNetworkToastRef = useRef<{ status: boolean | null; at: number }>({
+    status: typeof navigator !== 'undefined' ? navigator.onLine : null,
+    at: 0,
+  });
 
   const dismissFloatingNotice = useCallback(() => {
     setIsNoticeDismissed(true);
@@ -283,7 +287,15 @@ export const DataSaverProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const q = detectConnectionQuality();
       setConnectionQuality(q);
       setIsNoticeDismissed(false);
-      toast.success('Conexión a internet restablecida. Catálogo en línea.');
+
+      const now = Date.now();
+      if (lastNetworkToastRef.current.status !== true || now - lastNetworkToastRef.current.at > 4000) {
+        lastNetworkToastRef.current = { status: true, at: now };
+        toast.success('Conexión restablecida. Catálogo en línea.', {
+          id: 'network-status',
+          duration: 3000,
+        });
+      }
       // Auto-sync any offline orders
       syncPendingOfflineOrders().then((synced) => {
         if (synced > 0) {
@@ -298,7 +310,15 @@ export const DataSaverProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       setIsOnline(false);
       setConnectionQuality('offline');
       setIsNoticeDismissed(false);
-      toast.warning('Sin conexión a internet. Activando navegación con catálogo en caché local.');
+
+      const now = Date.now();
+      if (lastNetworkToastRef.current.status !== false || now - lastNetworkToastRef.current.at > 4000) {
+        lastNetworkToastRef.current = { status: false, at: now };
+        toast.warning('Sin conexión. Navegando con el catálogo guardado.', {
+          id: 'network-status',
+          duration: 4500,
+        });
+      }
     };
 
     window.addEventListener('online', handleOnline);

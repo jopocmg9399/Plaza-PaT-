@@ -2229,7 +2229,7 @@ function ProductCard({ product, storeSlug, storeName, addToCart, settings, platf
   const isDiscounted = isWholesaleDiscounted || (promoCalc.hasPromo && totalPrice < originalTotalPrice) || (isSpecialOfferDiscounted && totalPrice < originalTotalPrice);
 
   return (
-    <Card id={`product-${product.id}`} data-tour={isFirst ? 'first-product-card' : undefined} className="overflow-hidden flex flex-col border-0 bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-sm hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 active:scale-[0.99] group h-full">
+    <Card id={`product-${product.id}`} data-tour={isFirst ? 'first-product-card' : undefined} className="overflow-hidden flex flex-col min-w-0 border-0 bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-sm hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 active:scale-[0.99] group h-full">
       <div className="aspect-square bg-slate-100 dark:bg-slate-800 relative overflow-hidden flex-shrink-0">
         <Link to={productDetailUrl} className="block w-full h-full" title={`Ver ficha completa de ${product.name}`}>
           <OptimizedImage 
@@ -2392,10 +2392,10 @@ function ProductCard({ product, storeSlug, storeName, addToCart, settings, platf
           </div>
         )}
       </div>
-      <CardHeader className="p-6 pb-2">
-        <div className="flex items-start justify-between gap-2">
-          <Link to={productDetailUrl} className="group/title flex-1">
-            <h3 className="text-lg font-black text-slate-800 dark:text-white leading-[1.1] mb-1 tracking-tight group-hover:text-primary group-hover/title:underline transition-colors">{product.name}</h3>
+      <CardHeader className="p-6 pb-2 min-w-0">
+        <div className="flex items-start justify-between gap-2 min-w-0">
+          <Link to={productDetailUrl} className="group/title flex-1 min-w-0" title={product.name}>
+            <h3 className="text-lg font-black text-slate-800 dark:text-white leading-[1.15] mb-1 tracking-tight break-words [overflow-wrap:anywhere] max-h-[4.25rem] overflow-y-auto pr-1 group-hover:text-primary group-hover/title:underline transition-colors">{product.name}</h3>
           </Link>
         </div>
         <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 italic font-medium leading-relaxed">

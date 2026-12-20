@@ -912,7 +912,10 @@ export default function LocalPriceComparison({
                           </Badge>
                         )}
                       </div>
-                      <h3 className="font-black text-sm text-slate-900 dark:text-white line-clamp-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                      <h3
+                        className="font-black text-sm text-slate-900 dark:text-white leading-snug break-words [overflow-wrap:anywhere] max-h-12 overflow-y-auto pr-0.5 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors"
+                        title={grp.displayName}
+                      >
                         {grp.displayName}
                       </h3>
                       
@@ -1190,8 +1193,13 @@ export default function LocalPriceComparison({
                     {multiStoreGroups.slice(0, 6).map((grp) => (
                       <Card key={grp.groupKey} className="rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                         <div className="flex items-center justify-between gap-3">
-                          <div className="min-w-0">
-                            <h4 className="font-black text-sm text-slate-900 dark:text-white truncate">{grp.displayName}</h4>
+                          <div className="min-w-0 flex-1">
+                            <h4
+                              className="font-black text-sm text-slate-900 dark:text-white leading-snug break-words [overflow-wrap:anywhere] max-h-12 overflow-y-auto pr-0.5"
+                              title={grp.displayName}
+                            >
+                              {grp.displayName}
+                            </h4>
                             <p className={`text-[11px] font-bold ${grp.maxSavingsAmount > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-sky-600 dark:text-sky-400'}`}>
                               {grp.maxSavingsAmount > 0
                                 ? `Ahorras hasta $${grp.maxSavingsAmount.toLocaleString()} ${grp.currency} (${grp.maxSavingsPercent}%)`

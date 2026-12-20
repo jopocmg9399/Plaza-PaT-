@@ -70,6 +70,13 @@ import {
 } from '../../utils/productCatalogImporter';
 import { calculateProtectedFloorPrice, roundToCurrency } from '../../utils/financialPricingAlgorithm';
 
+export interface BulkImportProgress {
+  current: number;
+  total: number;
+  message: string;
+  percent: number;
+}
+
 interface BulkProductImporterModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -78,7 +85,10 @@ interface BulkProductImporterModalProps {
   defaultProtectedMargin?: number;
   existingProductNames?: string[];
   canUseAi?: boolean;
-  onImportProducts: (products: Product[]) => Promise<void>;
+  onImportProducts: (
+    products: Product[],
+    onProgress?: (progress: BulkImportProgress) => void
+  ) => Promise<void>;
 }
 
 const WHATSAPP_SAMPLE_TEXT = `🍗 Pollo Cuarto de Muslo 10lb - $3,400 CUP stock 25
@@ -118,6 +128,7 @@ export default function BulkProductImporterModal({
   const [parsingStatus, setParsingStatus] = useState('');
   const [isAiParsing, setIsAiParsing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [importProgress, setImportProgress] = useState<BulkImportProgress | null>(null);
 
   // Estado para adaptar cualquier estructura tabular (Excel/CSV/JSON)
   const [detectedFormat, setDetectedFormat] = useState<ImportSourceFormat>('excel');
@@ -134,6 +145,8 @@ export default function BulkProductImporterModal({
     messagesParsed?: number;
   } | null>(null);
   const [rawChatTextForAi, setRawChatTextForAi] = useState('');
+  const [visiblePreviewCount, setVisiblePreviewCount] = useState(60);
+  const [failedPreviewImages, setFailedPreviewImages] = useState<Set<string>>(() => new Set());
 
   // Estado de Google Drive (token únicamente en memoria vía src/firebase.ts)
   const [driveToken, setDriveToken] = useState<string | null>(() => getDriveAccessToken());
@@ -180,6 +193,8 @@ export default function BulkProductImporterModal({
     setDriveError(null);
     setDriveSearch('');
     setDownloadingDriveId(null);
+    setVisiblePreviewCount(60);
+    setFailedPreviewImages(new Set());
   };
 
   const handleClose = () => {
@@ -246,6 +261,8 @@ export default function BulkProductImporterModal({
       }
 
       setDrafts(result.drafts);
+      setVisiblePreviewCount(60);
+      setFailedPreviewImages(new Set());
       // Si se detectaron filas pero faltó mapear precio o nombre, abrir automáticamente el mapeador visual
       setShowColumnMapper(
         Boolean(hasTabular && (!result.columnMapping?.name || !result.columnMapping?.price || result.drafts.length === 0))
@@ -263,8 +280,22 @@ export default function BulkProductImporterModal({
         );
       }
     } catch (err: any) {
-      console.error('Error parseando archivo de catálogo:', err);
-      toast.error(err?.message || 'No se pudo leer el archivo seleccionado.');
+      const errName = String(err?.name || '');
+      const errMsg = String(err?.message || '');
+      const isFileUnreadable =
+        errName === 'NotFoundError' ||
+        errName === 'NotReadableError' ||
+        /could not be found|not readable|permission/i.test(errMsg);
+
+      if (isFileUnreadable) {
+        console.warn('No se pudo acceder al archivo seleccionado:', errMsg || errName);
+        toast.error(
+          'El archivo ya no está accesible o se movió. Descárgalo o guárdalo localmente en tu dispositivo (ej. Descargas) y vuelve a seleccionarlo.'
+        );
+      } else {
+        console.error('Error parseando archivo de catálogo:', err);
+        toast.error(err?.message || 'No se pudo leer el archivo seleccionado.');
+      }
     } finally {
       setIsParsing(false);
       setParsingStatus('');
@@ -272,10 +303,41 @@ export default function BulkProductImporterModal({
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    await processImportedFile(file);
+    const input = e.target;
+    const file = input.files?.[0];
+    if (!file) {
+      input.value = '';
+      return;
+    }
+
+    setIsParsing(true);
+    setParsingStatus(`Leyendo "${file.name}" en memoria...`);
+
+    let safeFile: File = file;
+    try {
+      // Leer los bytes en memoria antes de limpiar input.value para evitar NotFoundError
+      // en navegadores móviles/WebView o selectores de nube que invalidan el handle.
+      const bytes = await file.arrayBuffer();
+      safeFile = new File([bytes], file.name, {
+        type: file.type,
+        lastModified: file.lastModified,
+      });
+    } catch (readErr: any) {
+      const readName = String(readErr?.name || '');
+      const readMsg = String(readErr?.message || '');
+      console.warn('No se pudo leer el archivo seleccionado antes de procesarlo:', readMsg || readName);
+      input.value = '';
+      setIsParsing(false);
+      setParsingStatus('');
+      toast.error(
+        'No se pudo leer el archivo seleccionado. Si está en la nube o fue movido, descárgalo a tu dispositivo y vuelve a intentarlo.'
+      );
+      return;
+    } finally {
+      input.value = '';
+    }
+
+    await processImportedFile(safeFile);
   };
 
   const loadDriveDirectory = async (
@@ -620,6 +682,12 @@ export default function BulkProductImporterModal({
     }
 
     setIsSaving(true);
+    setImportProgress({
+      current: 0,
+      total: selectedValidDrafts.length,
+      percent: 4,
+      message: `Preparando ${selectedValidDrafts.length} producto${selectedValidDrafts.length === 1 ? '' : 's'}...`,
+    });
     try {
       const now = Date.now();
       const productsToSave: Product[] = selectedValidDrafts.map((d, idx) => {
@@ -658,7 +726,15 @@ export default function BulkProductImporterModal({
         };
       });
 
-      await onImportProducts(productsToSave);
+      await onImportProducts(productsToSave, (progress) => {
+        setImportProgress(progress);
+      });
+      setImportProgress({
+        current: productsToSave.length,
+        total: productsToSave.length,
+        percent: 100,
+        message: `¡${productsToSave.length} producto${productsToSave.length === 1 ? '' : 's'} importados con éxito!`,
+      });
       toast.success(`¡${productsToSave.length} productos importados al catálogo!`);
       resetModalState();
       onClose();
@@ -667,32 +743,87 @@ export default function BulkProductImporterModal({
       toast.error(err?.message || 'Ocurrió un error guardando los productos importados.');
     } finally {
       setIsSaving(false);
+      setImportProgress(null);
     }
   };
 
+  const parsingPercentMatch = parsingStatus.match(/(\d+)\s+de\s+(\d+)/i);
+  const computedParsingPercent = parsingPercentMatch
+    ? Math.min(95, Math.max(8, Math.round((Number(parsingPercentMatch[1]) / Math.max(1, Number(parsingPercentMatch[2]))) * 95)))
+    : null;
+
   return (
-    <Dialog open={isOpen} onOpenChange={(open: boolean) => { if (!open) handleClose(); }}>
+    <Dialog open={isOpen} onOpenChange={(open: boolean) => { if (!open && !isSaving) handleClose(); }}>
       <DialogContent className="w-[96vw] sm:max-w-5xl max-h-[92dvh] flex flex-col p-0 rounded-3xl border border-border bg-card shadow-2xl overflow-hidden">
-        <DialogHeader className="p-4 sm:p-6 border-b border-border bg-muted/30 shrink-0">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <Upload className="w-5 h-5" />
+        <DialogHeader className="p-3.5 sm:p-5 border-b border-border bg-muted/30 shrink-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 pr-7 sm:pr-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl sm:rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <Upload className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
-              <div>
-                <DialogTitle className="text-base sm:text-xl font-black text-foreground">
+              <div className="min-w-0">
+                <DialogTitle className="text-sm sm:text-xl font-black text-foreground truncate">
                   Importar Catálogo Universal
                 </DialogTitle>
-                <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+                <DialogDescription className={`text-[11px] sm:text-xs text-muted-foreground mt-0.5 ${step === 'preview' ? 'hidden sm:block' : ''}`}>
                   Importa exportaciones de WhatsApp (.zip con fotos o .txt), Excel (.xlsx/.xls), CSV o JSON de cualquier estructura.
                 </DialogDescription>
               </div>
             </div>
-            <Badge variant="outline" className="text-[10px] font-bold">
-              {step === 'input' ? 'Paso 1: Cargar Origen' : `Paso 2: Revisar (${drafts.length})`}
+            <Badge variant="outline" className="text-[10px] font-bold shrink-0">
+              {step === 'input' ? 'Paso 1: Origen' : `Paso 2: Revisar (${drafts.length})`}
             </Badge>
           </div>
         </DialogHeader>
+
+        {/* Barra de progreso persistente para lectura, IA o guardado masivo */}
+        {(isSaving || isParsing || isAiParsing) && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="px-4 sm:px-6 py-3 border-b border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/15 shrink-0 space-y-2"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Loader2 className="w-4 h-4 text-amber-600 dark:text-amber-400 animate-spin shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm font-black text-foreground truncate">
+                    {isSaving
+                      ? (importProgress?.message || 'Importando productos...')
+                      : isAiParsing
+                        ? 'Analizando y ordenando tu lista con IA...'
+                        : (parsingStatus || 'Procesando archivo de catálogo...')}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground truncate">
+                    No cierres esta ventana mientras termina el proceso.
+                  </p>
+                </div>
+              </div>
+              <span className="text-xs font-black tabular-nums text-amber-700 dark:text-amber-300 shrink-0">
+                {isSaving && importProgress
+                  ? `${importProgress.percent}%`
+                  : computedParsingPercent !== null
+                    ? `${computedParsingPercent}%`
+                    : '...'}
+              </span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-amber-950/10 dark:bg-slate-800 overflow-hidden">
+              {isSaving && importProgress ? (
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-amber-500 via-emerald-500 to-emerald-600 transition-all duration-300 ease-out"
+                  style={{ width: `${Math.max(4, Math.min(100, importProgress.percent))}%` }}
+                />
+              ) : computedParsingPercent !== null ? (
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-amber-500 to-primary transition-all duration-300 ease-out"
+                  style={{ width: `${computedParsingPercent}%` }}
+                />
+              ) : (
+                <div className="h-full w-1/2 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-emerald-500 animate-pulse" />
+              )}
+            </div>
+          </div>
+        )}
 
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
           {step === 'input' ? (
@@ -1245,31 +1376,36 @@ export default function BulkProductImporterModal({
               )}
             </>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               {/* Barra de acciones en vista previa */}
-              <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-muted/40 border border-border">
-                <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 sm:p-3 rounded-2xl bg-muted/40 border border-border">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     onClick={() => setStep('input')}
-                    className="h-8 rounded-xl text-xs font-bold gap-1.5"
+                    className="h-8 rounded-xl text-[11px] font-bold gap-1"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>Volver</span>
+                    <span>Cambiar archivo</span>
                   </Button>
-                  <Badge className="bg-emerald-600 text-white text-[11px] font-black">
-                    {selectedValidDrafts.length} listos para importar
+                  <Badge className="bg-emerald-600 text-white text-[10px] sm:text-[11px] font-black">
+                    {selectedValidDrafts.length} listos
                   </Badge>
-                  {mediaStats && mediaStats.zipImagesFound > 0 && (
-                    <Badge variant="outline" className="text-[11px] font-bold border-emerald-500/40 text-emerald-700 dark:text-emerald-300 gap-1">
+                  {mediaStats && mediaStats.zipImagesFound > 0 ? (
+                    <Badge variant="outline" className="text-[10px] sm:text-[11px] font-bold border-emerald-500/40 text-emerald-700 dark:text-emerald-300 gap-1">
                       <ImageIcon className="w-3 h-3" />
-                      {mediaStats.zipImagesAttached} de {mediaStats.zipImagesFound} fotos vinculadas
+                      {mediaStats.zipImagesAttached}/{mediaStats.zipImagesFound} fotos
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="text-[10px] sm:text-[11px] font-bold border-border text-muted-foreground gap-1">
+                      <ImageIcon className="w-3 h-3" />
+                      {drafts.filter((d) => Boolean(d.image) && !failedPreviewImages.has(d.tempId)).length}/{drafts.length} con foto
                     </Badge>
                   )}
                   {floorViolations.length > 0 && (
-                    <Badge className="bg-rose-600 text-white text-[11px] font-black">
+                    <Badge className="bg-rose-600 text-white text-[10px] sm:text-[11px] font-black">
                       {floorViolations.length} bajo margen ({defaultProtectedMargin}%)
                     </Badge>
                   )}
@@ -1410,153 +1546,209 @@ export default function BulkProductImporterModal({
                 </div>
               )}
 
+              {/* Encabezado de columnas en escritorio */}
+              {drafts.length > 0 && (
+                <div className="hidden md:grid md:grid-cols-12 gap-2.5 px-3 text-[10px] font-black uppercase tracking-wider text-muted-foreground">
+                  <div className="md:col-span-4 pl-6">Foto y Producto</div>
+                  <div className="md:col-span-2">Precio Venta</div>
+                  <div className="md:col-span-2">Costo</div>
+                  <div className="md:col-span-1">Moneda</div>
+                  <div className="md:col-span-1">Stock</div>
+                  <div className="md:col-span-2">Categoría</div>
+                </div>
+              )}
+
               {/* Tabla editable responsiva */}
-              <div className="space-y-2.5">
-                {drafts.map((row) => (
-                  <div
-                    key={row.tempId}
-                    className={`p-3 rounded-2xl border transition-all ${
-                      row.selected
-                        ? 'border-border bg-background'
-                        : 'border-border/50 bg-muted/20 opacity-65'
-                    }`}
-                  >
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
-                      <div className="md:col-span-4 flex items-center gap-2 min-w-0">
-                        <input
-                          type="checkbox"
-                          checked={row.selected}
-                          onChange={(e) => updateDraftField(row.tempId, { selected: e.target.checked })}
-                          className="h-4 w-4 rounded border-border accent-emerald-600 shrink-0"
-                        />
-                        {row.image ? (
-                          <img
-                            src={row.image}
-                            alt={row.name}
-                            className="h-9 w-9 rounded-lg object-cover border border-border shrink-0 bg-muted"
+              <div className="space-y-2">
+                {drafts.slice(0, visiblePreviewCount).map((row) => {
+                  const hasValidImage = Boolean(row.image) && !failedPreviewImages.has(row.tempId);
+                  return (
+                    <div
+                      key={row.tempId}
+                      className={`p-2.5 sm:p-3 rounded-2xl border transition-all ${
+                        row.selected
+                          ? 'border-border bg-background'
+                          : 'border-border/50 bg-muted/20 opacity-65'
+                      }`}
+                    >
+                      <div className="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-2.5 items-center">
+                        <div className="md:col-span-4 flex items-center gap-2 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={row.selected}
+                            onChange={(e) => updateDraftField(row.tempId, { selected: e.target.checked })}
+                            className="h-4 w-4 rounded border-border accent-emerald-600 shrink-0"
                           />
-                        ) : null}
-                        <Input
-                          value={row.name}
-                          onChange={(e) => updateDraftField(row.tempId, { name: e.target.value })}
-                          placeholder="Nombre del producto"
-                          className="h-8 text-xs font-bold rounded-xl"
-                        />
-                      </div>
-
-                      <div className="md:col-span-2">
-                        <label className="text-[10px] font-bold text-muted-foreground md:hidden">Precio Venta</label>
-                        <Input
-                          type="number"
-                          min={0}
-                          step="0.01"
-                          value={row.price}
-                          onChange={(e) =>
-                            updateDraftField(row.tempId, {
-                              price: Math.max(0, Number(e.target.value) || 0),
-                            })
-                          }
-                          className="h-8 text-xs font-black tabular-nums rounded-xl"
-                        />
-                      </div>
-
-                      <div className="md:col-span-2">
-                        <label className="text-[10px] font-bold text-muted-foreground md:hidden">Costo</label>
-                        <Input
-                          type="number"
-                          min={0}
-                          step="0.01"
-                          value={row.cost}
-                          onChange={(e) =>
-                            updateDraftField(row.tempId, {
-                              cost: Math.max(0, Number(e.target.value) || 0),
-                            })
-                          }
-                          className="h-8 text-xs font-bold tabular-nums rounded-xl"
-                          placeholder="Costo"
-                        />
-                      </div>
-
-                      <div className="md:col-span-1">
-                        <select
-                          value={row.currency}
-                          onChange={(e) =>
-                            updateDraftField(row.tempId, { currency: e.target.value as Currency })
-                          }
-                          className="w-full h-8 rounded-xl border border-input bg-background px-2 text-xs font-bold"
-                        >
-                          <option value="CUP">CUP</option>
-                          <option value="MLC">MLC</option>
-                          <option value="USD">USD</option>
-                        </select>
-                      </div>
-
-                      <div className="md:col-span-1">
-                        <label className="text-[10px] font-bold text-muted-foreground md:hidden">Stock</label>
-                        <Input
-                          type="number"
-                          min={0}
-                          value={row.stock}
-                          onChange={(e) =>
-                            updateDraftField(row.tempId, {
-                              stock: Math.max(0, Math.round(Number(e.target.value) || 0)),
-                            })
-                          }
-                          className="h-8 text-xs font-bold tabular-nums rounded-xl"
-                        />
-                      </div>
-
-                      <div className="md:col-span-2 flex items-center gap-1.5">
-                        <select
-                          value={row.masterCategoryId}
-                          onChange={(e) => {
-                            const cat = PLATFORM_CATEGORIES.find((c) => c.id === e.target.value);
-                            updateDraftField(row.tempId, {
-                              masterCategoryId: e.target.value,
-                              category: cat?.name || row.category,
-                            });
-                          }}
-                          className="w-full h-8 rounded-xl border border-input bg-background px-2 text-[11px] font-semibold truncate"
-                        >
-                          {PLATFORM_CATEGORIES.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.name}
-                            </option>
-                          ))}
-                        </select>
-                        <Button
-                          type="button"
-                          size="icon"
-                          variant="ghost"
-                          onClick={() => removeDraftRow(row.tempId)}
-                          className="h-8 w-8 text-rose-500 hover:text-rose-600 shrink-0"
-                          title="Quitar fila"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </Button>
-                      </div>
-                    </div>
-
-                    {row.warnings.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-1.5 mt-2 pl-6">
-                        {row.warnings.map((w, i) => (
-                          <Badge
-                            key={i}
-                            variant="outline"
-                            className={`text-[10px] font-bold gap-1 ${
-                              w.includes('piso') || w.includes('Precio en 0')
-                                ? 'border-rose-500/40 text-rose-600 bg-rose-500/10'
-                                : 'border-amber-500/40 text-amber-700 dark:text-amber-400 bg-amber-500/10'
-                            }`}
+                          {hasValidImage ? (
+                            <img
+                              src={row.image}
+                              alt={row.name}
+                              onError={() =>
+                                setFailedPreviewImages((prev) => {
+                                  const next = new Set(prev);
+                                  next.add(row.tempId);
+                                  return next;
+                                })
+                              }
+                              className="h-9 w-9 rounded-lg object-cover border border-border shrink-0 bg-muted"
+                            />
+                          ) : (
+                            <div
+                              title="Sin foto"
+                              className="h-9 w-9 rounded-lg border border-dashed border-border bg-muted/50 text-muted-foreground/60 flex items-center justify-center shrink-0"
+                            >
+                              <ImageIcon className="w-4 h-4" />
+                            </div>
+                          )}
+                          <Input
+                            value={row.name}
+                            onChange={(e) => updateDraftField(row.tempId, { name: e.target.value })}
+                            placeholder="Nombre del producto"
+                            className="h-8 text-xs font-bold rounded-xl min-w-0"
+                          />
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => removeDraftRow(row.tempId)}
+                            className="h-8 w-8 md:hidden text-rose-500 hover:text-rose-600 shrink-0"
+                            title="Quitar fila"
                           >
-                            <AlertTriangle className="w-2.5 h-2.5" />
-                            {w}
-                          </Badge>
-                        ))}
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-4 md:contents gap-2 pl-6 md:pl-0">
+                          <div className="md:col-span-2">
+                            <label className="text-[10px] font-bold text-muted-foreground md:hidden block mb-0.5">Precio Venta</label>
+                            <Input
+                              type="number"
+                              min={0}
+                              step="0.01"
+                              value={row.price}
+                              onChange={(e) =>
+                                updateDraftField(row.tempId, {
+                                  price: Math.max(0, Number(e.target.value) || 0),
+                                })
+                              }
+                              className="h-8 text-xs font-black tabular-nums rounded-xl"
+                            />
+                          </div>
+
+                          <div className="md:col-span-2">
+                            <label className="text-[10px] font-bold text-muted-foreground md:hidden block mb-0.5">Costo</label>
+                            <Input
+                              type="number"
+                              min={0}
+                              step="0.01"
+                              value={row.cost}
+                              onChange={(e) =>
+                                updateDraftField(row.tempId, {
+                                  cost: Math.max(0, Number(e.target.value) || 0),
+                                })
+                              }
+                              className="h-8 text-xs font-bold tabular-nums rounded-xl"
+                              placeholder="Costo"
+                            />
+                          </div>
+
+                          <div className="md:col-span-1">
+                            <label className="text-[10px] font-bold text-muted-foreground md:hidden block mb-0.5">Moneda</label>
+                            <select
+                              value={row.currency}
+                              onChange={(e) =>
+                                updateDraftField(row.tempId, { currency: e.target.value as Currency })
+                              }
+                              className="w-full h-8 rounded-xl border border-input bg-background px-2 text-xs font-bold"
+                            >
+                              <option value="CUP">CUP</option>
+                              <option value="MLC">MLC</option>
+                              <option value="USD">USD</option>
+                            </select>
+                          </div>
+
+                          <div className="md:col-span-1">
+                            <label className="text-[10px] font-bold text-muted-foreground md:hidden block mb-0.5">Stock</label>
+                            <Input
+                              type="number"
+                              min={0}
+                              value={row.stock}
+                              onChange={(e) =>
+                                updateDraftField(row.tempId, {
+                                  stock: Math.max(0, Math.round(Number(e.target.value) || 0)),
+                                })
+                              }
+                              className="h-8 text-xs font-bold tabular-nums rounded-xl"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="md:col-span-2 flex items-center gap-1.5 pl-6 md:pl-0">
+                          <select
+                            value={row.masterCategoryId}
+                            onChange={(e) => {
+                              const cat = PLATFORM_CATEGORIES.find((c) => c.id === e.target.value);
+                              updateDraftField(row.tempId, {
+                                masterCategoryId: e.target.value,
+                                category: cat?.name || row.category,
+                              });
+                            }}
+                            className="w-full h-8 rounded-xl border border-input bg-background px-2 text-[11px] font-semibold truncate"
+                          >
+                            {PLATFORM_CATEGORIES.map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.name}
+                              </option>
+                            ))}
+                          </select>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => removeDraftRow(row.tempId)}
+                            className="hidden md:inline-flex h-8 w-8 text-rose-500 hover:text-rose-600 shrink-0"
+                            title="Quitar fila"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
                       </div>
-                    )}
+
+                      {row.warnings.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5 mt-2 pl-6">
+                          {row.warnings.map((w, i) => (
+                            <Badge
+                              key={i}
+                              variant="outline"
+                              className={`text-[10px] font-bold gap-1 ${
+                                w.includes('piso') || w.includes('Precio en 0')
+                                  ? 'border-rose-500/40 text-rose-600 bg-rose-500/10'
+                                  : 'border-amber-500/40 text-amber-700 dark:text-amber-400 bg-amber-500/10'
+                              }`}
+                            >
+                              <AlertTriangle className="w-2.5 h-2.5" />
+                              {w}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {drafts.length > visiblePreviewCount && (
+                  <div className="flex justify-center pt-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setVisiblePreviewCount((c) => c + 60)}
+                      className="rounded-xl text-xs font-bold"
+                    >
+                      Mostrar más ({drafts.length - visiblePreviewCount} restantes de {drafts.length})
+                    </Button>
                   </div>
-                ))}
+                )}
               </div>
             </div>
           )}
@@ -1582,7 +1774,11 @@ export default function BulkProductImporterModal({
                 {isSaving ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Importando...</span>
+                    <span>
+                      {importProgress && importProgress.total > 0
+                        ? `Importando ${importProgress.current}/${importProgress.total} (${importProgress.percent}%)...`
+                        : 'Importando...'}
+                    </span>
                   </>
                 ) : (
                   <>

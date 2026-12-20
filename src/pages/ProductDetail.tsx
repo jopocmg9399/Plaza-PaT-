@@ -705,7 +705,7 @@ export default function ProductDetail() {
                 </div>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-foreground leading-tight">
+              <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-foreground leading-tight break-words [overflow-wrap:anywhere]">
                 {product.name}
               </h1>
 

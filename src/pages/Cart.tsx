@@ -820,11 +820,11 @@ export default function Cart() {
                         </div>
                       )}
                     </div>
-                    <div className="flex-1 flex flex-col justify-between">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="font-black text-lg text-foreground leading-tight">{item.name}</h3>
+                    <div className="flex-1 min-w-0 flex flex-col justify-between">
+                      <div className="flex justify-between items-start gap-2 min-w-0">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap min-w-0">
+                            <h3 className="font-black text-lg text-foreground leading-tight break-words [overflow-wrap:anywhere] max-h-14 overflow-y-auto pr-1">{item.name}</h3>
                             {currentStock !== undefined && (
                               <Badge className={cn(
                                 "font-black text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-full border flex items-center gap-1",

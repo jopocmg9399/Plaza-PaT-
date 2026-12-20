@@ -825,32 +825,95 @@ export default function ProductManager({ storeId: propStoreId, store: propStore,
     }
   };
 
-  const handleBulkImportProducts = async (importedProducts: Product[]) => {
+  const handleBulkImportProducts = async (
+    importedProducts: Product[],
+    onProgress?: (progress: { current: number; total: number; message: string; percent: number }) => void
+  ) => {
     if (!effectiveStoreId || importedProducts.length === 0) return;
     if (!canAddInventory) {
       toast.error(inventoryIntakeAccess.reason);
       return;
     }
 
-    importedProducts.forEach((prod) => {
-      addProductToStoreCache(effectiveStoreId, prod);
+    const total = importedProducts.length;
+    onProgress?.({
+      current: 0,
+      total,
+      percent: 8,
+      message: `Guardando ${total} producto${total === 1 ? '' : 's'} en tu dispositivo...`,
     });
+
+    const cacheChunkSize = 15;
+    for (let i = 0; i < total; i += cacheChunkSize) {
+      const slice = importedProducts.slice(i, i + cacheChunkSize);
+      slice.forEach((prod) => {
+        addProductToStoreCache(effectiveStoreId, prod);
+      });
+      const savedLocal = Math.min(total, i + slice.length);
+      const localPercent = 8 + Math.round((savedLocal / total) * 24);
+      onProgress?.({
+        current: savedLocal,
+        total,
+        percent: localPercent,
+        message: `Guardando en caché local (${savedLocal} de ${total})...`,
+      });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
 
     setProducts((prev) => deduplicateProducts([...importedProducts, ...prev]));
 
+    onProgress?.({
+      current: 0,
+      total,
+      percent: 35,
+      message: `Sincronizando 0 de ${total} productos con la nube...`,
+    });
+
     try {
-      const saveTimeout = new Promise((resolve) => setTimeout(() => resolve('timeout'), 3500));
-      await Promise.race([
-        Promise.allSettled(
-          importedProducts.map((prod) =>
-            setDoc(doc(db, 'products', prod.id), prod as any, { merge: true })
-          )
-        ),
-        saveTimeout,
-      ]);
+      const batchSize = 5;
+      const maxCloudSyncMs = 12000;
+      const startedAt = Date.now();
+      let synced = 0;
+
+      for (let i = 0; i < total; i += batchSize) {
+        if (Date.now() - startedAt > maxCloudSyncMs) {
+          onProgress?.({
+            current: total,
+            total,
+            percent: 96,
+            message: 'Guardados localmente. El resto se sincronizará en segundo plano.',
+          });
+          break;
+        }
+        const batch = importedProducts.slice(i, i + batchSize);
+        const batchTimeout = new Promise((resolve) => setTimeout(() => resolve('timeout'), 3500));
+        await Promise.race([
+          Promise.allSettled(
+            batch.map((prod) =>
+              setDoc(doc(db, 'products', prod.id), prod as any, { merge: true })
+            )
+          ),
+          batchTimeout,
+        ]);
+        synced = Math.min(total, i + batch.length);
+        const syncPercent = 35 + Math.round((synced / total) * 60);
+        onProgress?.({
+          current: synced,
+          total,
+          percent: syncPercent,
+          message: `Sincronizando ${synced} de ${total} productos con la nube...`,
+        });
+      }
     } catch (err) {
       console.warn('Sincronización remota masiva diferida en caché local:', err);
     }
+
+    onProgress?.({
+      current: total,
+      total,
+      percent: 100,
+      message: `¡${total} producto${total === 1 ? '' : 's'} listos en tu catálogo!`,
+    });
   };
 
   const handleProductImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -3428,8 +3491,8 @@ export default function ProductManager({ storeId: propStoreId, store: propStore,
                 className="overflow-hidden border border-border bg-card shadow-sm hover:shadow-md transition-shadow rounded-2xl flex flex-col justify-between"
               >
                 <CardContent className="p-4 space-y-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
+                  <div className="flex items-start justify-between gap-3 min-w-0">
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
                       <div className="w-14 h-14 rounded-xl bg-muted border border-border/80 overflow-hidden flex items-center justify-center shrink-0">
                         {prod.image ? (
                           <img 
@@ -3444,8 +3507,11 @@ export default function ProductManager({ storeId: propStoreId, store: propStore,
                           <Package className="w-6 h-6 text-muted-foreground/60" />
                         )}
                       </div>
-                      <div className="min-w-0">
-                        <h4 className="font-bold text-foreground text-base leading-tight truncate">
+                      <div className="min-w-0 flex-1">
+                        <h4
+                          className="font-bold text-foreground text-base leading-snug break-words [overflow-wrap:anywhere] max-h-14 overflow-y-auto pr-1"
+                          title={prod.name}
+                        >
                           {prod.name}
                         </h4>
                         <div className="flex items-center gap-1.5 mt-1 flex-wrap">

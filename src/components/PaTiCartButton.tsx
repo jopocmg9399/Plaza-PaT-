@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { Store } from '../types';
 import { PaTiCartMedallion } from './PlatformLogo';
@@ -17,6 +17,7 @@ export default function PaTiCartButton({
   className = '',
 }: PaTiCartButtonProps) {
   const { count, activeStoreId } = useCart();
+  const { pathname } = useLocation();
   const effectiveStoreId = store?.id || activeStoreId;
   const cartUrl = effectiveStoreId ? `/cart?storeId=${effectiveStoreId}` : '/cart';
   const [topOffsetPx, setTopOffsetPx] = useState<number | null>(null);
@@ -24,11 +25,31 @@ export default function PaTiCartButton({
   useEffect(() => {
     if (variant !== 'floating' && variant !== 'dock') return;
 
-    const measureHeader = () => {
-      const headerEl =
+    let ro: ResizeObserver | null = null;
+    let observedHeader: Element | null = null;
+    let observedBanner: Element | null = null;
+
+    const getHeaderElements = () => ({
+      headerEl:
         document.getElementById('app-sticky-header') ||
-        document.querySelector('header');
-      const subBannerEl = document.getElementById('app-subheader-banner');
+        document.querySelector('header'),
+      subBannerEl: document.getElementById('app-subheader-banner'),
+    });
+
+    const attachResizeObserver = (headerEl: Element | null, subBannerEl: Element | null) => {
+      if (typeof ResizeObserver === 'undefined') return;
+      if (headerEl === observedHeader && subBannerEl === observedBanner) return;
+      ro?.disconnect();
+      ro = new ResizeObserver(measureHeader);
+      if (headerEl) ro.observe(headerEl);
+      if (subBannerEl) ro.observe(subBannerEl);
+      observedHeader = headerEl;
+      observedBanner = subBannerEl;
+    };
+
+    const measureHeader = () => {
+      const { headerEl, subBannerEl } = getHeaderElements();
+      attachResizeObserver(headerEl, subBannerEl);
       if (!headerEl) {
         setTopOffsetPx(78);
         return;
@@ -44,23 +65,24 @@ export default function PaTiCartButton({
     window.addEventListener('resize', measureHeader, { passive: true });
     window.addEventListener('scroll', measureHeader, { passive: true });
 
-    let ro: ResizeObserver | null = null;
-    const headerEl =
-      document.getElementById('app-sticky-header') ||
-      document.querySelector('header');
-    const subBannerEl = document.getElementById('app-subheader-banner');
-    if ((headerEl || subBannerEl) && typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(measureHeader);
-      if (headerEl) ro.observe(headerEl);
-      if (subBannerEl) ro.observe(subBannerEl);
+    let mo: MutationObserver | null = null;
+    if (typeof MutationObserver !== 'undefined') {
+      mo = new MutationObserver(() => {
+        const { headerEl, subBannerEl } = getHeaderElements();
+        if (headerEl !== observedHeader || subBannerEl !== observedBanner) {
+          measureHeader();
+        }
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
     }
 
     return () => {
       window.removeEventListener('resize', measureHeader);
       window.removeEventListener('scroll', measureHeader);
       ro?.disconnect();
+      mo?.disconnect();
     };
-  }, [variant]);
+  }, [variant, pathname]);
 
   // FLOATING & PERSISTENT VARIANT (ARRIBA A LA DERECHA, SIEMPRE DEBAJO DE LA LÍNEA DE MENÚ, SOLO LOGO + CANTIDADES, MÁS GRANDE)
   if (variant === 'floating' || variant === 'dock') {

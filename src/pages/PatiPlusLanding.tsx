@@ -6,6 +6,8 @@ import {
   ChevronDown,
   ChevronRight,
   ExternalLink,
+  Info,
+  Loader2,
   Menu,
   MessageCircle,
   PackageSearch,
@@ -24,8 +26,8 @@ import { useAuth } from '../context/AuthContext';
 import { loginAsDemoMerchant, loginWithGoogle } from '../firebase';
 import { ThemeToggle } from '../components/ThemeToggle';
 import PWAInstallButton from '../components/PWAInstallButton';
-import VpnStatusButton from '../components/VpnStatusButton';
 import SEO from '../components/SEO';
+import { finishNavigationProgress, startNavigationProgress } from '../components/NavigationProgressBar';
 import { toast } from 'sonner';
 import { TRIAL_STORE_SLUG } from '../data/trialStoreData';
 import { getFundadorOfferStatus, getSaasPlans } from '../utils/saasPlans';
@@ -50,6 +52,8 @@ export default function PatiPlusLanding() {
     SaasPlanPricingOverrides | undefined
   >(undefined);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [isCreatingStore, setIsCreatingStore] = useState(false);
+  const [activeFooterAction, setActiveFooterAction] = useState<string | null>(null);
 
   // Zero-Broken-Image fallbacks
   const [heroImgFailed, setHeroImgFailed] = useState(false);
@@ -132,24 +136,32 @@ export default function PatiPlusLanding() {
     val.toLocaleString('es-ES').replace(/,/g, '.');
 
   const handleCreateStore = async () => {
-    if (user) {
-      navigate('/Dashboard?createStore=true');
-      return;
-    }
+    if (isCreatingStore) return;
+    setIsCreatingStore(true);
+    startNavigationProgress();
     try {
-      const res = await loginWithGoogle();
-      if (res?.user) {
+      if (user) {
         navigate('/Dashboard?createStore=true');
         return;
       }
+      try {
+        const res = await loginWithGoogle();
+        if (res?.user) {
+          navigate('/Dashboard?createStore=true');
+          return;
+        }
+      } catch {
+        // Fallback to 14-day demo merchant flow when Google Sign-In is skipped or unavailable
+      }
+      const demoRes = loginAsDemoMerchant('Emprendedor Prueba 14D');
+      if (demoRes?.user) {
+        toast.info('Acceso directo activado: configura tu prueba gratis de 14 días.');
+      }
+      navigate('/Dashboard?createStore=true');
     } catch {
-      // Fallback to 14-day demo merchant flow when Google Sign-In is skipped or unavailable
+      finishNavigationProgress();
+      setIsCreatingStore(false);
     }
-    const demoRes = loginAsDemoMerchant('Emprendedor Prueba 14D');
-    if (demoRes?.user) {
-      toast.info('Acceso directo activado: configura tu prueba gratis de 14 días.');
-    }
-    navigate('/Dashboard?createStore=true');
   };
 
   const benefits = [
@@ -305,10 +317,12 @@ export default function PatiPlusLanding() {
             </Link>
             <Button
               type="button"
+              disabled={isCreatingStore}
               onClick={handleCreateStore}
-              className="hidden sm:inline-flex h-9 px-3.5 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white font-bold text-xs whitespace-nowrap shrink-0 shadow-[0_3px_0_#92400E] active:translate-y-[1px]"
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white font-bold text-xs whitespace-nowrap shrink-0 shadow-[0_3px_0_#92400E] active:translate-y-[1px] disabled:opacity-80"
             >
-              Abrir mi tienda
+              {isCreatingStore && <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />}
+              <span>{isCreatingStore ? 'Abriendo...' : 'Abrir mi tienda'}</span>
             </Button>
             <Button
               type="button"
@@ -380,19 +394,20 @@ export default function PatiPlusLanding() {
 
             <Button
               type="button"
+              disabled={isCreatingStore}
               onClick={() => {
                 setMobileNavOpen(false);
                 handleCreateStore();
               }}
-              className="w-full h-12 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white font-bold text-sm mt-2"
+              className="w-full h-12 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white font-bold text-sm mt-2 inline-flex items-center justify-center gap-2 disabled:opacity-80"
             >
-              Abrir mi tienda
+              {isCreatingStore && <Loader2 className="h-4 w-4 animate-spin shrink-0" />}
+              <span>{isCreatingStore ? 'Abriendo...' : 'Abrir mi tienda'}</span>
             </Button>
 
             <div className="pt-4 mt-3 border-t border-[#FDE68A] dark:border-amber-500/20 flex flex-wrap items-center gap-2">
-              <ThemeToggle />
-              <PWAInstallButton variant="header" />
-              <VpnStatusButton variant="header" />
+              <ThemeToggle className="h-9 w-9 rounded-xl border border-[#FDE68A] dark:border-amber-500/30 bg-white dark:bg-slate-800 text-[#6C3C0C] dark:text-amber-300" />
+              <PWAInstallButton variant="header" showTextOnMobile={true} />
             </div>
           </div>
         </SheetContent>
@@ -991,75 +1006,160 @@ export default function PatiPlusLanding() {
       </main>
 
       {/* FOOTER */}
-      <footer className="bg-[#F9F4E8] dark:bg-slate-900 border-t-2 border-[#FDE68A] dark:border-amber-500/25 mt-4 py-7">
-        <div className="max-w-3xl mx-auto px-5 space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
-            <Link to="/" className="inline-flex items-center gap-2">
+      <footer className="bg-[#F9F4E8] dark:bg-slate-900 border-t-2 border-[#FDE68A] dark:border-amber-500/25 mt-6 py-8">
+        <div className="max-w-3xl mx-auto px-4 sm:px-5 space-y-6">
+          {/* Fila 1: Marca y utilidades */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link
+              to="/"
+              aria-label="Inicio"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="inline-flex items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 active:scale-[0.98] transition-transform"
+            >
               {!logoImgFailed ? (
                 <img
                   src={landingLogoImg}
-                  alt="PaTí Plaza Digital"
+                  alt="Logo PaTí Plaza Digital"
                   referrerPolicy="no-referrer"
                   onError={() => setLogoImgFailed(true)}
-                  className="h-[34px] w-auto rounded-lg object-contain"
+                  className="h-10 w-auto rounded-lg object-contain"
                 />
               ) : (
-                <span className="inline-flex h-8 px-2.5 items-center justify-center rounded-lg bg-[#D97706] text-white font-display font-bold text-sm">
+                <span className="inline-flex h-9 px-3 items-center justify-center rounded-lg bg-[#D97706] text-white font-display font-bold text-sm">
                   PaTí
                 </span>
               )}
             </Link>
 
-            <div className="flex items-center gap-2">
-              <VpnStatusButton variant="header" />
-              <PWAInstallButton variant="header" />
-              <ThemeToggle />
+            <div className="flex items-center gap-2 shrink-0">
+              <PWAInstallButton variant="header" showTextOnMobile={true} />
+              <ThemeToggle className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl border border-[#FDE68A] dark:border-amber-500/30 bg-white dark:bg-slate-800 hover:bg-[#FFFCF5] dark:hover:bg-slate-700 text-[#6C3C0C] dark:text-amber-300 shadow-xs active:scale-95 transition-all" />
             </div>
           </div>
 
-          <p className="text-[13px] text-[#374151] dark:text-slate-300">
-            <Link
-              to="/plaza"
-              className="font-bold text-[#6C3C0C] dark:text-amber-300 hover:underline underline-offset-4"
-            >
-              Explorar la Plaza
-            </Link>
-            {' · '}
-            <Link
-              to={`/store/${TRIAL_STORE_SLUG}`}
-              className="font-semibold text-[#6C3C0C] dark:text-amber-300 hover:underline underline-offset-4"
-            >
-              Tienda de prueba
-            </Link>
-            {' · '}
-            <Link
-              to="/nosotros"
-              className="font-semibold text-[#6C3C0C] dark:text-amber-300 hover:underline underline-offset-4"
-            >
-              Sobre nosotros
-            </Link>
-          </p>
+          {/* Fila 2: Botones de navegación ordenados */}
+          <div className="space-y-2.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6C3C0C]/80 dark:text-amber-300/80">
+              Explorar y accesos rápidos
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <Link
+                to="/plaza"
+                onClick={() => {
+                  setActiveFooterAction('plaza');
+                  startNavigationProgress();
+                }}
+                className="group flex items-center justify-between gap-3 min-h-[50px] px-4 py-3 rounded-2xl bg-[#D97706] hover:bg-[#B45309] text-white font-bold text-sm border border-[#B45309] shadow-[0_3px_0_#92400E] active:translate-y-[1px] active:shadow-[0_1px_0_#92400E] transition-all"
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  {activeFooterAction === 'plaza' ? (
+                    <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+                  ) : (
+                    <StoreIcon className="h-4 w-4 shrink-0" />
+                  )}
+                  <span className="truncate">
+                    {activeFooterAction === 'plaza' ? 'Abriendo la Plaza...' : 'Explorar la Plaza'}
+                  </span>
+                </span>
+                <ChevronRight className="h-4 w-4 opacity-90 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
 
-          <p className="text-[13px] text-[#374151] dark:text-slate-300">
-            WhatsApp y teléfono:{' '}
+              <Link
+                to={`/store/${TRIAL_STORE_SLUG}`}
+                onClick={() => {
+                  setActiveFooterAction('demo');
+                  startNavigationProgress();
+                }}
+                className="group flex items-center justify-between gap-3 min-h-[50px] px-4 py-3 rounded-2xl bg-white dark:bg-slate-800 hover:bg-[#FFFCF5] dark:hover:bg-slate-700/80 text-[#6C3C0C] dark:text-amber-200 font-bold text-sm border-2 border-[#FDE68A] dark:border-amber-500/35 shadow-[0_2px_0_#FDE68A] dark:shadow-none active:translate-y-[1px] transition-all"
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  {activeFooterAction === 'demo' ? (
+                    <Loader2 className="h-4 w-4 animate-spin text-[#D97706] shrink-0" />
+                  ) : (
+                    <ShoppingBag className="h-4 w-4 text-[#D97706] shrink-0" />
+                  )}
+                  <span className="truncate">
+                    {activeFooterAction === 'demo' ? 'Cargando tienda...' : 'Tienda de prueba'}
+                  </span>
+                </span>
+                <ChevronRight className="h-4 w-4 text-[#D97706] shrink-0 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+
+              <Link
+                to="/nosotros"
+                onClick={() => {
+                  setActiveFooterAction('nosotros');
+                  startNavigationProgress();
+                }}
+                className="group flex items-center justify-between gap-3 min-h-[50px] px-4 py-3 rounded-2xl bg-white dark:bg-slate-800 hover:bg-[#FFFCF5] dark:hover:bg-slate-700/80 text-[#6C3C0C] dark:text-amber-200 font-bold text-sm border-2 border-[#FDE68A] dark:border-amber-500/35 shadow-[0_2px_0_#FDE68A] dark:shadow-none active:translate-y-[1px] transition-all"
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  {activeFooterAction === 'nosotros' ? (
+                    <Loader2 className="h-4 w-4 animate-spin text-[#D97706] shrink-0" />
+                  ) : (
+                    <Info className="h-4 w-4 text-[#D97706] shrink-0" />
+                  )}
+                  <span className="truncate">
+                    {activeFooterAction === 'nosotros' ? 'Abriendo...' : 'Sobre nosotros'}
+                  </span>
+                </span>
+                <ChevronRight className="h-4 w-4 text-[#D97706] shrink-0 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+
+              <Link
+                to="/seguir-pedido"
+                onClick={() => {
+                  setActiveFooterAction('seguir');
+                  startNavigationProgress();
+                }}
+                className="group flex items-center justify-between gap-3 min-h-[50px] px-4 py-3 rounded-2xl bg-white dark:bg-slate-800 hover:bg-[#FFFCF5] dark:hover:bg-slate-700/80 text-[#6C3C0C] dark:text-amber-200 font-bold text-sm border-2 border-[#FDE68A] dark:border-amber-500/35 shadow-[0_2px_0_#FDE68A] dark:shadow-none active:translate-y-[1px] transition-all"
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  {activeFooterAction === 'seguir' ? (
+                    <Loader2 className="h-4 w-4 animate-spin text-[#D97706] shrink-0" />
+                  ) : (
+                    <PackageSearch className="h-4 w-4 text-[#D97706] shrink-0" />
+                  )}
+                  <span className="truncate">
+                    {activeFooterAction === 'seguir' ? 'Abriendo...' : 'Seguir mi pedido'}
+                  </span>
+                </span>
+                <ChevronRight className="h-4 w-4 text-[#D97706] shrink-0 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Fila 3: Contacto oficial por WhatsApp */}
+          <div className="p-4 rounded-2xl bg-white/90 dark:bg-slate-800/80 border border-[#FDE68A] dark:border-amber-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5 min-w-0">
+              <p className="text-sm font-bold text-[#111827] dark:text-slate-100">
+                Atención y soporte directo
+              </p>
+              <p className="text-xs text-[#374151] dark:text-slate-400">
+                Lunes a sábado · Camagüey, Cuba
+              </p>
+            </div>
             <a
               href={WHATSAPP_DIRECT_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-bold text-[#6C3C0C] dark:text-amber-300 hover:underline underline-offset-4"
+              className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-[0_3px_0_#047857] active:translate-y-[1px] active:shadow-[0_1px_0_#047857] transition-all whitespace-nowrap shrink-0"
             >
-              +53 5466 1605
-            </a>{' '}
-            · lunes a sábado
-          </p>
+              <MessageCircle className="h-4 w-4 shrink-0" />
+              <span>WhatsApp +53 5466 1605</span>
+              <ExternalLink className="h-3.5 w-3.5 opacity-85 shrink-0" />
+            </a>
+          </div>
 
-          <p className="text-[13px] text-[#374151] dark:text-slate-400">
-            Camagüey, Cuba.
-          </p>
-
-          <p className="pt-2 text-[13px] font-bold text-[#D97706] dark:text-amber-400">
-            PaTí, Pa Mí, Pa Todos.
-          </p>
+          {/* Fila 4: Cierre */}
+          <div className="pt-4 border-t border-[#FDE68A]/80 dark:border-amber-500/20 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+            <p className="text-[13px] font-bold text-[#D97706] dark:text-amber-400">
+              PaTí, Pa Mí, Pa Todos.
+            </p>
+            <p className="text-xs text-[#374151] dark:text-slate-400">
+              Camagüey, Cuba.
+            </p>
+          </div>
         </div>
       </footer>
     </div>

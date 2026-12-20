@@ -1176,15 +1176,160 @@ function extractAttachmentsFromWhatsAppLine(
   return { cleanedLine: working.trim(), imageKeys: Array.from(new Set(foundKeys)) };
 }
 
-export async function parseWhatsAppZipFile(
-  file: File,
+function hasMagicBytes(bytes: Uint8Array, signature: number[], offset = 0): boolean {
+  if (bytes.length < offset + signature.length) return false;
+  for (let i = 0; i < signature.length; i++) {
+    if (bytes[offset + i] !== signature[i]) return false;
+  }
+  return true;
+}
+
+function isZipContainerBytes(bytes: Uint8Array): boolean {
+  return (
+    hasMagicBytes(bytes, [0x50, 0x4b, 0x03, 0x04]) ||
+    hasMagicBytes(bytes, [0x50, 0x4b, 0x05, 0x06]) ||
+    hasMagicBytes(bytes, [0x50, 0x4b, 0x07, 0x08])
+  );
+}
+
+function isPdfBytes(bytes: Uint8Array): boolean {
+  return hasMagicBytes(bytes, [0x25, 0x50, 0x44, 0x46]); // %PDF
+}
+
+function isImageBytes(bytes: Uint8Array): boolean {
+  return (
+    hasMagicBytes(bytes, [0xff, 0xd8, 0xff]) || // JPEG
+    hasMagicBytes(bytes, [0x89, 0x50, 0x4e, 0x47]) || // PNG
+    hasMagicBytes(bytes, [0x47, 0x49, 0x46, 0x38]) || // GIF
+    (hasMagicBytes(bytes, [0x52, 0x49, 0x46, 0x46]) && hasMagicBytes(bytes, [0x57, 0x45, 0x42, 0x50], 8)) // WEBP
+  );
+}
+
+function isOle2OfficeBytes(bytes: Uint8Array): boolean {
+  return hasMagicBytes(bytes, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
+}
+
+function isUnsupportedArchiveBytes(bytes: Uint8Array): boolean {
+  return (
+    hasMagicBytes(bytes, [0x52, 0x61, 0x72, 0x21]) || // RAR
+    hasMagicBytes(bytes, [0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c]) || // 7z
+    hasMagicBytes(bytes, [0x1f, 0x8b]) // GZIP
+  );
+}
+
+function hasNullBytes(bytes: Uint8Array, maxScan = 8192): boolean {
+  const limit = Math.min(bytes.length, maxScan);
+  for (let i = 0; i < limit; i++) {
+    if (bytes[i] === 0) return true;
+  }
+  return false;
+}
+
+function countControlChars(text: string, maxScan = 16000): { control: number; replacement: number; scanned: number } {
+  const len = Math.min(text.length, maxScan);
+  let control = 0;
+  let replacement = 0;
+  for (let i = 0; i < len; i++) {
+    const code = text.charCodeAt(i);
+    if (code === 0xfffd) {
+      replacement++;
+    } else if (
+      code <= 0x08 ||
+      code === 0x0b ||
+      code === 0x0c ||
+      (code >= 0x0e && code <= 0x1f)
+    ) {
+      control++;
+    }
+  }
+  return { control, replacement, scanned: len };
+}
+
+function isLikelyBinaryText(text: string): boolean {
+  if (!text) return false;
+  const { control, replacement, scanned } = countControlChars(text);
+  if (scanned === 0) return false;
+  const controlRatio = control / scanned;
+  const replacementRatio = replacement / scanned;
+  return controlRatio > 0.005 || control >= 8 || replacementRatio > 0.015;
+}
+
+function decodeTextBufferSafely(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer);
+  if (bytes.length === 0) return '';
+
+  // Detectar BOM UTF-16LE / UTF-16BE / UTF-8
+  if (hasMagicBytes(bytes, [0xff, 0xfe])) {
+    const decoded = new TextDecoder('utf-16le', { fatal: false }).decode(bytes);
+    if (isLikelyBinaryText(decoded)) {
+      throw new Error(
+        'El archivo contiene caracteres binarios o está dañado. Usa Excel (.xlsx/.xls), CSV, JSON o exportación de WhatsApp (.zip / .txt).'
+      );
+    }
+    return decoded;
+  }
+  if (hasMagicBytes(bytes, [0xfe, 0xff])) {
+    const decoded = new TextDecoder('utf-16be', { fatal: false }).decode(bytes);
+    if (isLikelyBinaryText(decoded)) {
+      throw new Error(
+        'El archivo contiene caracteres binarios o está dañado. Usa Excel (.xlsx/.xls), CSV, JSON o exportación de WhatsApp (.zip / .txt).'
+      );
+    }
+    return decoded;
+  }
+
+  // Archivos de texto UTF-8 / Windows-1252 nunca contienen bytes nulos (0x00)
+  if (hasNullBytes(bytes)) {
+    throw new Error(
+      'No se pudo leer este archivo porque parece un formato binario no compatible o dañado. Usa Excel (.xlsx/.xls), CSV, JSON o exportación de WhatsApp (.zip / .txt).'
+    );
+  }
+
+  const utf8Text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+  const stats = countControlChars(utf8Text);
+
+  if (stats.control > 0 && (stats.control / Math.max(1, stats.scanned) > 0.005 || stats.control >= 8)) {
+    throw new Error(
+      'No se pudo leer este archivo porque parece un formato binario no compatible o dañado. Usa Excel (.xlsx/.xls), CSV, JSON o exportación de WhatsApp (.zip / .txt).'
+    );
+  }
+
+  // Si hay pocos caracteres inválidos UTF-8 (ej. acentos en CSV guardado en Windows-1252 por Excel), recuperarlos
+  if (stats.replacement > 0) {
+    if (stats.replacement / Math.max(1, stats.scanned) <= 0.04) {
+      const win1252 = new TextDecoder('windows-1252', { fatal: false }).decode(bytes);
+      if (!isLikelyBinaryText(win1252)) {
+        return win1252;
+      }
+    }
+    throw new Error(
+      'El archivo contiene caracteres ilegibles o un formato binario no compatible. Guárdalo como Excel (.xlsx), CSV UTF-8, JSON o .zip de WhatsApp.'
+    );
+  }
+
+  return utf8Text;
+}
+
+function hasExcessiveCorruptDraftNames(drafts: ImportedProductDraft[]): boolean {
+  if (drafts.length === 0) return false;
+  let corrupt = 0;
+  for (const d of drafts) {
+    const sample = `${d.name || ''} ${d.description || ''}`;
+    if (sample.includes('\uFFFD') || /[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(sample)) {
+      corrupt++;
+    }
+  }
+  return corrupt / drafts.length >= 0.25 || (drafts.length >= 3 && corrupt >= 3);
+}
+
+async function parseWhatsAppZipBuffer(
+  buffer: ArrayBuffer,
   defaultCurrency: Currency = 'CUP',
   existingProductNames: string[] = [],
   protectedMarginPercent: number = 20,
   onProgress?: (status: string) => void
 ): Promise<CatalogParseResult> {
   onProgress?.('Descomprimiendo exportación de WhatsApp...');
-  const buffer = await file.arrayBuffer();
   const zip = await JSZip.loadAsync(buffer);
 
   const imageEntries = new Map<string, { entry: JSZip.JSZipObject; originalName: string }>();
@@ -1212,7 +1357,11 @@ export async function parseWhatsAppZipFile(
 
   textCandidates.sort((a, b) => b.priority - a.priority);
   const chosenChat = textCandidates[0];
-  const rawChatText = chosenChat ? await chosenChat.entry.async('string') : '';
+  let rawChatText = '';
+  if (chosenChat) {
+    const chatBuf = await chosenChat.entry.async('arraybuffer');
+    rawChatText = decodeTextBufferSafely(chatBuf);
+  }
 
   const zipImageLookup = new Map<string, string>();
   imageEntries.forEach((v, k) => zipImageLookup.set(k, v.originalName));
@@ -1221,7 +1370,7 @@ export async function parseWhatsAppZipFile(
   if (!rawChatText.trim() && imageEntries.size > 0) {
     const drafts: ImportedProductDraft[] = [];
     let idx = 0;
-    for (const [key, item] of imageEntries.entries()) {
+    for (const [, item] of imageEntries.entries()) {
       onProgress?.(`Procesando imagen ${idx + 1} de ${imageEntries.size}...`);
       const url = await compressAndUploadZipImage(item.entry, item.originalName);
       const friendlyName = item.originalName
@@ -1356,7 +1505,6 @@ export async function parseWhatsAppZipFile(
     if (!textBody && combinedKeys.length === 0) continue;
 
     // Caso 1: Mensaje con múltiples líneas donde todas juntas describen UN solo producto con su foto
-    // (Ej: línea 1 = título, línea 2 = descripción/peso, línea 3 = precio)
     let msgDrafts = textBody
       ? parseWhatsAppCatalogText(textBody, defaultCurrency, existingProductNames, protectedMarginPercent)
       : [];
@@ -1452,6 +1600,29 @@ export async function parseWhatsAppZipFile(
   };
 }
 
+export async function parseWhatsAppZipFile(
+  file: File,
+  defaultCurrency: Currency = 'CUP',
+  existingProductNames: string[] = [],
+  protectedMarginPercent: number = 20,
+  onProgress?: (status: string) => void
+): Promise<CatalogParseResult> {
+  const buffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  if (!isZipContainerBytes(bytes)) {
+    throw new Error(
+      'El archivo seleccionado no es un .zip válido o está dañado. Verifica la exportación de WhatsApp.'
+    );
+  }
+  return parseWhatsAppZipBuffer(
+    buffer,
+    defaultCurrency,
+    existingProductNames,
+    protectedMarginPercent,
+    onProgress
+  );
+}
+
 /**
  * Parsea archivos .zip (WhatsApp + multimedia), .xlsx, .xls, .ods, .csv, .tsv, .json o .txt exportados de WhatsApp.
  */
@@ -1463,19 +1634,90 @@ export async function parseCatalogFile(
   onProgress?: (status: string) => void
 ): Promise<CatalogParseResult> {
   const fileName = (file.name || '').toLowerCase();
+  const mimeType = (file.type || '').toLowerCase();
+  const buffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
 
-  if (fileName.endsWith('.zip')) {
-    return parseWhatsAppZipFile(
-      file,
-      defaultCurrency,
-      existingProductNames,
-      protectedMarginPercent,
-      onProgress
+  if (bytes.length === 0) {
+    throw new Error('El archivo seleccionado está vacío.');
+  }
+
+  // Rechazar formatos binarios no tabulares con mensajes claros
+  if (isPdfBytes(bytes)) {
+    throw new Error(
+      'Los archivos PDF no pueden importarse directamente como lista de productos. Exporta tu catálogo a Excel (.xlsx), CSV o desde WhatsApp (.zip / .txt).'
+    );
+  }
+  if (isImageBytes(bytes)) {
+    throw new Error(
+      'Seleccionaste una imagen suelta. Para importar productos con fotos automáticamente, inclúyelas en un archivo .zip exportado desde WhatsApp.'
+    );
+  }
+  if (isUnsupportedArchiveBytes(bytes)) {
+    throw new Error(
+      'Este formato comprimido (RAR/7Z/GZIP) no es compatible. Usa un archivo .zip estándar (como el que exporta WhatsApp) o Excel/CSV.'
     );
   }
 
-  if (fileName.endsWith('.txt')) {
-    const text = await file.text();
+  const isZip = isZipContainerBytes(bytes);
+  const isOle2 = isOle2OfficeBytes(bytes);
+
+  // Inspeccionar contenedores ZIP (incluyendo archivos sin extensión descargados de Android/Drive)
+  if (isZip) {
+    let zipEntries: string[] = [];
+    try {
+      const peekZip = await JSZip.loadAsync(buffer);
+      peekZip.forEach((relPath, entry) => {
+        if (!entry.dir && !relPath.startsWith('__MACOSX/')) {
+          zipEntries.push(relPath.toLowerCase());
+        }
+      });
+    } catch {
+      throw new Error('El archivo comprimido parece estar dañado o incompleto.');
+    }
+
+    const isExcelOpenXml = zipEntries.some(
+      (p) => p === 'xl/workbook.xml' || p.startsWith('xl/worksheets/')
+    );
+    const isOdsSpreadsheet =
+      zipEntries.includes('content.xml') &&
+      (fileName.endsWith('.ods') || mimeType.includes('opendocument.spreadsheet') || zipEntries.includes('mimetype'));
+    const hasWordXml = zipEntries.some((p) => p === 'word/document.xml');
+    const hasWhatsAppAssets = zipEntries.some(
+      (p) => p.endsWith('.txt') || /\.(jpg|jpeg|png|webp|gif)$/i.test(p)
+    );
+
+    if (hasWordXml && !isExcelOpenXml) {
+      throw new Error(
+        'Los documentos de Word (.docx) no pueden importarse directamente. Copia el texto en "Pegar Chat o Lista" o guárdalo como Excel (.xlsx) / CSV.'
+      );
+    }
+
+    // Si es un ZIP con chat .txt o fotos (aunque no tenga extensión .zip), procesarlo como WhatsApp ZIP
+    if (!isExcelOpenXml && !isOdsSpreadsheet && (fileName.endsWith('.zip') || hasWhatsAppAssets)) {
+      return parseWhatsAppZipBuffer(
+        buffer,
+        defaultCurrency,
+        existingProductNames,
+        protectedMarginPercent,
+        onProgress
+      );
+    }
+
+    if (!isExcelOpenXml && !isOdsSpreadsheet) {
+      throw new Error(
+        'El archivo .zip no contiene un chat de WhatsApp (.txt), fotos ni una hoja Excel (.xlsx/.ods) válida.'
+      );
+    }
+  } else if (fileName.endsWith('.zip')) {
+    throw new Error(
+      'El archivo tiene extensión .zip pero no es un archivo ZIP válido o está dañado.'
+    );
+  }
+
+  // Archivos de texto de WhatsApp (.txt)
+  if (fileName.endsWith('.txt') || (!fileName.includes('.') && mimeType === 'text/plain')) {
+    const text = decodeTextBufferSafely(buffer);
     const drafts = parseWhatsAppCatalogText(text, defaultCurrency, existingProductNames, protectedMarginPercent);
     return {
       drafts,
@@ -1484,8 +1726,9 @@ export async function parseCatalogFile(
     };
   }
 
-  if (fileName.endsWith('.json')) {
-    const text = await file.text();
+  // Archivos JSON
+  if (fileName.endsWith('.json') || mimeType === 'application/json') {
+    const text = decodeTextBufferSafely(buffer);
     const parsed = JSON.parse(text);
     const rows = extractBestArrayFromJson(parsed);
     if (rows.length === 0) {
@@ -1512,14 +1755,21 @@ export async function parseCatalogFile(
     };
   }
 
-  const isCsvLike = fileName.endsWith('.csv') || fileName.endsWith('.tsv');
+  const isCsvLike = fileName.endsWith('.csv') || fileName.endsWith('.tsv') || mimeType.includes('csv');
   const format: ImportSourceFormat = isCsvLike ? 'csv' : 'excel';
 
-  const buffer = await file.arrayBuffer();
+  // Si NO es ZIP/XLSX/ODS ni OLE2/XLS, verificar primero que sea texto legible y NO basura binaria
+  let safeDecodedText: string | null = null;
+  if (!isZip && !isOle2) {
+    safeDecodedText = decodeTextBufferSafely(buffer);
+  }
+
   const sheets: TabularSheetData[] = [];
 
   try {
-    const workbook = XLSX.read(buffer, { type: 'array', codepage: 65001, cellDates: true });
+    const workbook = safeDecodedText !== null
+      ? XLSX.read(safeDecodedText, { type: 'string', cellDates: true })
+      : XLSX.read(buffer, { type: 'array', codepage: 65001, cellDates: true });
     for (const sName of workbook.SheetNames) {
       const sheet = workbook.Sheets[sName];
       if (!sheet) continue;
@@ -1533,9 +1783,19 @@ export async function parseCatalogFile(
     console.warn('SheetJS error, intentando fallback de texto/HTML:', xlsxErr);
   }
 
-  // Fallback para archivos .xls exportados como HTML o CSV con separadores especiales
+  // Fallback para archivos .xls exportados como HTML o CSV con separadores especiales (solo si es texto válido)
   if (sheets.length === 0) {
-    const text = new TextDecoder('utf-8', { fatal: false }).decode(buffer);
+    if (isOle2) {
+      throw new Error(
+        'No se pudo leer este archivo antiguo de Office (.xls). Ábrelo en Excel o Google Sheets y guárdalo como .xlsx o .csv.'
+      );
+    }
+    if (isZip) {
+      throw new Error(
+        'No se encontraron hojas de productos válidas en este archivo Excel/ODS. Verifica que no esté vacío ni protegido con contraseña.'
+      );
+    }
+    const text = safeDecodedText ?? decodeTextBufferSafely(buffer);
     const htmlSheet = parseHtmlTableFallback(text);
     if (htmlSheet) {
       sheets.push(htmlSheet);
@@ -1584,6 +1844,12 @@ export async function parseCatalogFile(
       bestSheet = candidate;
       bestDrafts = candidateDrafts;
     }
+  }
+
+  if (hasExcessiveCorruptDraftNames(bestDrafts)) {
+    throw new Error(
+      'No se pudo interpretar el contenido de este archivo porque contiene texto corrupto o un formato binario no compatible. Usa Excel (.xlsx), CSV UTF-8, JSON o un .zip válido de WhatsApp.'
+    );
   }
 
   return {

@@ -11,6 +11,7 @@ import { DataSaverProvider } from "./context/DataSaverContext";
 import { VpnProvider } from "./context/VpnContext";
 import PaTiCartButton from "./components/PaTiCartButton";
 import DemoWhatsAppSimulatorModal from "./components/DemoWhatsAppSimulatorModal";
+import NavigationProgressBar from "./components/NavigationProgressBar";
 
 const PlatformHome = lazy(() => import("./pages/PlatformHome"));
 const Catalog = lazy(() => import("./pages/Catalog"));
@@ -106,6 +107,7 @@ export default function App() {
         <VpnProvider>
           <CartProvider>
             <Router>
+              <NavigationProgressBar />
               <ScrollToTop />
               <UtmTracker />
               <div className="min-h-screen w-full max-w-full overflow-x-clip bg-background text-foreground font-sans antialiased transition-colors duration-300">

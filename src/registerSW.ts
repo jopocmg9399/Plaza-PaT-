@@ -1,5 +1,4 @@
 import { syncPendingOfflineOrders } from './utils/offlineCache';
-import { toast } from 'sonner';
 
 let swRegistration: ServiceWorkerRegistration | null = null;
 
@@ -73,23 +72,13 @@ export function registerServiceWorker() {
     window.addEventListener('load', register);
   }
 
-  // Escuchar transiciones de conexión de red
+  // Escuchar transiciones de conexión de red (los avisos visuales se centralizan en DataSaverContext para no duplicarlos)
   window.addEventListener('online', () => {
-    toast.success('¡Conexión restablecida! Sincronizando catálogo y pedidos pendientes.', {
-      id: 'network-status',
-      duration: 4000,
-      icon: '⚡'
-    });
     syncPendingOfflineOrders().catch(() => {});
     window.dispatchEvent(new CustomEvent('pati_network_status_change', { detail: { isOnline: true } }));
   });
 
   window.addEventListener('offline', () => {
-    toast.warning('Modo sin conexión activado. Tu catálogo guardado y carrito siguen 100% operativos.', {
-      id: 'network-status',
-      duration: 6000,
-      icon: '📦'
-    });
     window.dispatchEvent(new CustomEvent('pati_network_status_change', { detail: { isOnline: false } }));
   });
 }

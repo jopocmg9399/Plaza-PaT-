@@ -2199,7 +2199,19 @@ function Sidebar({ settings, navItems, location, onLogout, onSwitchAccount, isAd
           (!logoToShow) && (isAdmin ? "bg-slate-900 text-white" : "bg-primary text-white")
         )}>
           {logoToShow ? (
-            <img src={getProxyImageUrl(logoToShow)} alt="Logo" className="h-full w-full object-contain" referrerPolicy="no-referrer" />
+            <img
+              src={getProxyImageUrl(logoToShow)}
+              alt="Logo"
+              className="h-full w-full object-contain"
+              referrerPolicy="no-referrer"
+              onError={(e) => {
+                const img = e.currentTarget as HTMLImageElement;
+                if (!img.dataset.fallbackTried) {
+                  img.dataset.fallbackTried = '1';
+                  img.src = '/assets/aistudio/logo_PaTi_7fc268d3.png';
+                }
+              }}
+            />
           ) : (
             <PaTiEmblem size="lg" />
           )}
