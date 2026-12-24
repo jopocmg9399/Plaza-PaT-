@@ -231,7 +231,7 @@ export const SEEDED_TRIAL_STORE: Store = {
     ],
     socialLinks: {
       whatsapp: TRIAL_WHATSAPP_NUMBER,
-      facebook: 'https://facebook.com/patiplazadigital',
+      facebook: 'https://www.facebook.com/VentasyMercadeo.PaTi?mibextid=ZbWKwL',
       instagram: 'https://instagram.com/patiplazadigital'
     },
     affiliateSystemEnabled: true,

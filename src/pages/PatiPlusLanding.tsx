@@ -232,7 +232,7 @@ export default function PatiPlusLanding() {
     },
     {
       q: '¿Dónde están?',
-      a: 'Desde Camagüey, Cuba para todo el país. La atención, las altas y el soporte se realizan por WhatsApp, de lunes a sábado.',
+      a: 'Desde Camagüey, Cuba para todo el país. La atención, las altas y el soporte se realizan por WhatsApp, correo oficial y Facebook las 24 horas, los 7 días de la semana (24/7).',
     },
   ];
 
@@ -1129,26 +1129,45 @@ export default function PatiPlusLanding() {
             </div>
           </div>
 
-          {/* Fila 3: Contacto oficial por WhatsApp */}
-          <div className="p-4 rounded-2xl bg-white/90 dark:bg-slate-800/80 border border-[#FDE68A] dark:border-amber-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-0.5 min-w-0">
-              <p className="text-sm font-bold text-[#111827] dark:text-slate-100">
-                Atención y soporte directo
-              </p>
-              <p className="text-xs text-[#374151] dark:text-slate-400">
-                Lunes a sábado · Camagüey, Cuba
-              </p>
+          {/* Fila 3: Contacto oficial */}
+          <div className="p-4 rounded-2xl bg-white/90 dark:bg-slate-800/80 border border-[#FDE68A] dark:border-amber-500/25 flex flex-col gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <p className="text-sm font-bold text-[#111827] dark:text-slate-100">
+                  Atención y soporte directo
+                </p>
+                <p className="text-xs text-[#374151] dark:text-slate-400">
+                  Atención 24/7 · Camagüey, Cuba
+                </p>
+              </div>
+              <a
+                href={WHATSAPP_DIRECT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-[0_3px_0_#047857] active:translate-y-[1px] active:shadow-[0_1px_0_#047857] transition-all whitespace-nowrap shrink-0"
+              >
+                <MessageCircle className="h-4 w-4 shrink-0" />
+                <span>WhatsApp +53 5466 1605</span>
+                <ExternalLink className="h-3.5 w-3.5 opacity-85 shrink-0" />
+              </a>
             </div>
-            <a
-              href={WHATSAPP_DIRECT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-[0_3px_0_#047857] active:translate-y-[1px] active:shadow-[0_1px_0_#047857] transition-all whitespace-nowrap shrink-0"
-            >
-              <MessageCircle className="h-4 w-4 shrink-0" />
-              <span>WhatsApp +53 5466 1605</span>
-              <ExternalLink className="h-3.5 w-3.5 opacity-85 shrink-0" />
-            </a>
+            <div className="pt-2.5 border-t border-[#FDE68A]/70 dark:border-amber-500/20 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[#6C3C0C] dark:text-amber-200">
+              <a
+                href="mailto:ventasymercadeo.pati@gmail.com"
+                className="inline-flex items-center gap-1.5 hover:underline break-all"
+              >
+                <span>Correo: ventasymercadeo.pati@gmail.com</span>
+              </a>
+              <a
+                href="https://www.facebook.com/VentasyMercadeo.PaTi?mibextid=ZbWKwL"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap"
+              >
+                <span>Facebook Oficial PaTí</span>
+                <ExternalLink className="h-3 w-3 shrink-0" />
+              </a>
+            </div>
           </div>
 
           {/* Fila 4: Cierre */}

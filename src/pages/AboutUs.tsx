@@ -21,7 +21,8 @@ import {
   ExternalLink,
   ChevronRight,
   Send,
-  Building2
+  Building2,
+  Facebook
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -42,9 +43,14 @@ interface PlatformAboutSettings {
   supportTelegram?: string;
   supportEmail?: string;
   supportAddress?: string;
+  socialFacebook?: string;
   logo?: string;
   banner?: string;
 }
+
+const OFFICIAL_EMAIL = 'ventasymercadeo.pati@gmail.com';
+const OFFICIAL_WHATSAPP = '+5354661605';
+const OFFICIAL_FACEBOOK = 'https://www.facebook.com/VentasyMercadeo.PaTi?mibextid=ZbWKwL';
 
 const DEFAULT_SETTINGS: PlatformAboutSettings = {
   name: 'PaTí - Plaza de Comercio Digital Soberano',
@@ -55,8 +61,9 @@ const DEFAULT_SETTINGS: PlatformAboutSettings = {
   supportPhone: '+53 5466-1605',
   supportWhatsapp: '+53 5466-1605',
   supportTelegram: '@PaTiSoporteOficial',
-  supportEmail: 'jopocmg9399@gmail.com',
+  supportEmail: OFFICIAL_EMAIL,
   supportAddress: 'Calle Línea y L, Vedado, Plaza de la Revolución, La Habana, Cuba',
+  socialFacebook: OFFICIAL_FACEBOOK,
 };
 
 export default function AboutUs() {
@@ -86,10 +93,16 @@ export default function AboutUs() {
       .catch(() => {});
   }, []);
 
+  const publicEmail =
+    settings.supportEmail && settings.supportEmail.trim().toLowerCase() !== 'jopocmg9399@gmail.com'
+      ? settings.supportEmail.trim()
+      : OFFICIAL_EMAIL;
+  const publicFacebook = settings.socialFacebook?.trim() || OFFICIAL_FACEBOOK;
+  const publicWhatsapp = settings.supportWhatsapp || settings.supportPhone || OFFICIAL_WHATSAPP;
+
   const handleSendWhatsAppInquiry = (e: React.FormEvent) => {
     e.preventDefault();
-    const phone = settings.supportWhatsapp || settings.supportPhone || '+53 5466-1605';
-    const cleanPhone = phone.replace(/[^0-9]/g, '');
+    const cleanPhone = publicWhatsapp.replace(/[^0-9]/g, '');
     const message = `Hola equipo de PaTí. Mi nombre es ${inquiryName.trim() || 'un usuario/comerciante'}. Tengo una consulta/sugerencia sobre la plataforma: ${inquiryText.trim() || 'Deseo más información sobre cómo abrir mi tienda o comprar.'}`;
     const url = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(message)}`;
     window.open(url, '_blank');
@@ -321,7 +334,7 @@ export default function AboutUs() {
                         {settings.supportWhatsapp || '+53 5466-1605'}
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
-                      <span className="text-xs text-muted-foreground">Respuesta rápida todos los días (8:00 AM - 10:00 PM)</span>
+                      <span className="text-xs text-muted-foreground">Atención 24/7 todos los días</span>
                     </div>
                   </div>
 
@@ -330,10 +343,26 @@ export default function AboutUs() {
                     <div>
                       <span className="font-bold text-foreground block">Línea Telefónica Directa:</span>
                       <a 
-                        href={`tel:${settings.supportPhone || '+5354661605'}`} 
+                        href={`tel:${(settings.supportPhone || OFFICIAL_WHATSAPP).replace(/[^+0-9]/g, '')}`} 
                         className="text-foreground font-semibold hover:underline"
                       >
-                        {settings.supportPhone || '+53 5466-1605'}
+                        {settings.supportPhone || '+53 5466 1605'}
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <Facebook className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <span className="font-bold text-foreground block">Página de Facebook Oficial:</span>
+                      <a 
+                        href={publicFacebook}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 dark:text-blue-400 font-semibold hover:underline inline-flex items-center gap-1 break-words"
+                      >
+                        VentasyMercadeo.PaTi
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                       </a>
                     </div>
                   </div>
@@ -350,13 +379,13 @@ export default function AboutUs() {
 
                   <div className="flex items-start gap-3">
                     <Mail className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-bold text-foreground block">Correo Electrónico de Dirección:</span>
+                    <div className="min-w-0">
+                      <span className="font-bold text-foreground block">Correo Electrónico Oficial:</span>
                       <a 
-                        href={`mailto:${settings.supportEmail || 'jopocmg9399@gmail.com'}`}
-                        className="text-foreground hover:underline"
+                        href={`mailto:${publicEmail}`}
+                        className="text-foreground font-semibold hover:underline break-all"
                       >
-                        {settings.supportEmail || 'jopocmg9399@gmail.com'}
+                        {publicEmail}
                       </a>
                     </div>
                   </div>

@@ -141,7 +141,7 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
     supportPhone: '+53 5466-1605',
     supportWhatsapp: '+53 5466-1605',
     supportTelegram: '@PaTiSoporteOficial',
-    supportEmail: 'jopocmg9399@gmail.com',
+    supportEmail: 'ventasymercadeo.pati@gmail.com',
     supportAddress: 'Calle Línea y L, Vedado, Plaza de la Revolución, La Habana, Cuba',
     platformTransferCard: '',
     platformTransferPhone: '+53 5466-1605',
@@ -2333,7 +2333,7 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                     <Input
                       value={formData.supportEmail}
                       onChange={(e) => setFormData({ ...formData, supportEmail: e.target.value })}
-                      placeholder="jopocmg9399@gmail.com"
+                      placeholder="ventasymercadeo.pati@gmail.com"
                       className="mt-1 rounded-xl"
                     />
                   </div>

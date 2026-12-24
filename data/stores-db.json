@@ -2,30 +2,35 @@
   "stores": [
     {
       "id": "store_mxppj3we_vsw6w",
-      "name": "Surtidero",
       "logo": "/icon.svg",
+      "commissionRate": 5,
+      "location": {
+        "locality": "Playa Santa Lucía",
+        "province": "Camagüey",
+        "address": "Playa Santa Lucía , Nuevitas, Camagüey, Cuba",
+        "coordinates": {
+          "lat": 21.539639,
+          "lng": -77.028605
+        },
+        "municipality": "Nuevitas"
+      },
       "ownerName": "Jorge Parrado Ortiz",
+      "ownerPhone": "51234567",
+      "ownerId": "svNr0s6zJFUVO0UOxfgzIBCXs9E2",
+      "name": "Surtidero",
+      "isTrial": true,
+      "banner": "/icon.svg",
+      "featured": false,
+      "launchedAt": null,
       "active": false,
+      "createdAt": 1797399963518,
+      "description": "Prueba de las facilidades de l plataforma PaTí",
+      "slug": "surtidero",
       "settings": {
-        "name": "Surtidero",
         "logo": "/icon.svg",
-        "thermalFooterMessage": "Gracias por su compra en PaTí",
-        "description": "Prueba de las facilidades de l plataforma PaTí",
-        "homeDeliveryMaxDistance": 30,
-        "mlcPaymentInstructions": "Pagar via Transferencia MLC",
-        "affiliateMode": "recommendation",
-        "activePaymentMethods": [
-          "transfer",
-          "cash",
-          "zelle"
-        ],
-        "mainCurrency": "CUP",
-        "homeDeliveryPlaces": "Nuevitas, Camagüey",
-        "homeDeliveryPrice": 200,
-        "phone": "51234567",
-        "homeDeliveryZones": [],
-        "email": "jopocmg9399@gmail.com",
         "affiliateSystemEnabled": false,
+        "mainCurrency": "CUP",
+        "thermalFooterMessage": "Gracias por su compra en PaTí",
         "enabledCurrencies": [
           "CUP",
           "MLC",
@@ -33,103 +38,203 @@
           "EUR",
           "ZELLE"
         ],
-        "whatsappNumber": "51234567",
+        "phone": "51234567",
+        "email": "jopocmg9399@gmail.com",
+        "affiliateMode": "recommendation",
+        "mlcPaymentInstructions": "Pagar via Transferencia MLC",
         "homeDeliveryPriceType": "by_distance",
+        "homeDeliveryPricePerKm": 50,
+        "homeDeliveryPrice": 200,
+        "storeImage": "/icon.svg",
+        "homeDeliveryPlaces": "Nuevitas, Camagüey",
+        "whatsappNumber": "51234567",
+        "activePaymentMethods": [
+          "transfer",
+          "cash",
+          "zelle"
+        ],
+        "thermalPaperWidth": "58mm",
+        "homeDeliveryEnabled": true,
+        "homeDeliveryMaxDistance": 30,
         "zelleInstructions": "Transferir vía Zelle en USD al correo oficial de la tienda.",
+        "cupPaymentInstructions": "Pagar via Transfermóvil",
+        "name": "Surtidero",
         "exchangeRates": {
           "USD": 320,
-          "EUR": 340,
           "CUP": 1,
+          "ZELLE": 320,
           "MLC": 270,
-          "ZELLE": 320
+          "EUR": 340
         },
-        "thermalPaperWidth": "58mm",
-        "storeImage": "/icon.svg",
         "homeDeliveryBasePrice": 200,
-        "cupPaymentInstructions": "Pagar via Transfermóvil",
         "address": "Playa Santa Lucía , Nuevitas, Camagüey, Cuba",
-        "homeDeliveryPricePerKm": 50,
+        "description": "Prueba de las facilidades de l plataforma PaTí",
         "banner": "/icon.svg",
-        "homeDeliveryEnabled": true
+        "homeDeliveryZones": []
       },
-      "description": "Prueba de las facilidades de l plataforma PaTí",
-      "launchedAt": null,
-      "slug": "surtidero",
-      "banner": "/icon.svg",
-      "commissionRate": 5,
-      "isTrial": true,
-      "location": {
-        "address": "Playa Santa Lucía , Nuevitas, Camagüey, Cuba",
-        "coordinates": {
-          "lng": -77.028605,
-          "lat": 21.539639
-        },
-        "province": "Camagüey",
-        "municipality": "Nuevitas",
-        "locality": "Playa Santa Lucía"
-      },
-      "ownerPhone": "51234567",
-      "trialEndsAt": 1798609563518,
-      "createdAt": 1797399963518,
       "storeImage": "/icon.svg",
-      "ownerId": "svNr0s6zJFUVO0UOxfgzIBCXs9E2",
-      "featured": false
+      "trialEndsAt": 1798609563518
     },
     {
       "id": "tienda-demo-pati",
-      "featured": true,
-      "ownerId": "demo-owner-id",
-      "status": "active",
-      "description": "Tu tienda de confianza en Sagua la Grande. Ofertas en víveres, aseo y artículos de primera necesidad.",
-      "createdAt": 1794770620648,
       "location": {
+        "locality": "Centro Pueblo",
         "province": "Villa Clara",
         "municipality": "Sagua la Grande",
-        "address": "Calle Martí #45, Sagua la Grande, Villa Clara",
-        "locality": "Centro Pueblo"
+        "address": "Calle Martí #45, Sagua la Grande, Villa Clara"
       },
-      "commissionRate": 5,
       "name": "Supermercado Central PaTí",
-      "logo": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=300&q=80",
       "storeImage": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=800&q=80",
+      "ownerName": "Carlos Pérez",
+      "active": true,
+      "featured": true,
+      "description": "Tu tienda de confianza en Sagua la Grande. Ofertas en víveres, aseo y artículos de primera necesidad.",
+      "commissionRate": 5,
+      "logo": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=300&q=80",
+      "createdAt": 1794770620648,
+      "ownerPhone": "5352000000",
+      "slug": "supermercado-central",
+      "status": "active",
       "settings": {
-        "storeImage": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=800&q=80",
-        "cupPaymentInstructions": "Pago en efectivo o Transfermóvil.",
-        "mainCurrency": "CUP",
         "name": "Supermercado Central PaTí",
         "activePaymentMethods": [
           "cash",
           "transfer"
         ],
-        "logo": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=300&q=80",
-        "address": "Calle Martí #45, Sagua la Grande",
-        "phone": "5352000000",
-        "exchangeRates": {
-          "USD": 330,
-          "MLC": 320,
-          "CUP": 1
-        },
-        "whatsappNumber": "5352000000",
         "enabledCurrencies": [
           "CUP",
           "MLC",
           "USD"
         ],
-        "description": "Venta de víveres, aseo y productos de primera necesidad."
+        "storeImage": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=800&q=80",
+        "mainCurrency": "CUP",
+        "exchangeRates": {
+          "CUP": 1,
+          "MLC": 320,
+          "USD": 330
+        },
+        "cupPaymentInstructions": "Pago en efectivo o Transfermóvil.",
+        "address": "Calle Martí #45, Sagua la Grande",
+        "description": "Venta de víveres, aseo y productos de primera necesidad.",
+        "logo": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=300&q=80",
+        "phone": "5352000000",
+        "whatsappNumber": "5352000000"
       },
-      "ownerName": "Carlos Pérez",
-      "active": true,
-      "ownerPhone": "5352000000",
-      "slug": "supermercado-central"
+      "ownerId": "demo-owner-id"
     },
     {
       "id": "tienda-prueba-bodega-vedado",
-      "trialEndsAt": 1774609600000,
+      "logo": "/bodega_criolla_logo.png",
+      "location": {
+        "province": "La Habana",
+        "locality": "Vedado",
+        "address": "Calle 23 e/ L y M, Edificio 45, Vedado, La Habana",
+        "coordinates": {
+          "lng": -82.3842,
+          "lat": 23.1388
+        },
+        "municipality": "Plaza de la Revolución"
+      },
+      "commissionRate": 5,
+      "status": "active",
+      "ownerName": "Jorge Pérez (Emprendedor PaTí)",
+      "ownerId": "owner_jopocmg9399",
+      "ownerPhone": "5352345678",
+      "name": "PaTí",
+      "isTrial": true,
+      "banner": "/bodega_criolla_banner.jpg",
+      "featured": true,
+      "active": true,
+      "isVerified": false,
+      "createdAt": 1773400000000,
+      "slug": "bodega-criolla-vedado-prueba",
+      "description": "Tienda de prueba oficial PaTí de víveres, aseo y bebidas con atención personalizada y pedidos directos vía WhatsApp en La Habana.",
       "settings": {
+        "activePaymentMethods": [
+          "cash",
+          "transfer",
+          "zelle"
+        ],
+        "zelleInstructions": "Transferencia en USD vía Zelle. Solicita la cuenta Zelle verificada de la tienda al confirmar tu pedido por WhatsApp e indica el # de pedido en la nota.",
+        "protectedMarginEnabled": true,
+        "socialLinks": {
+          "facebook": "https://facebook.com/bodegavedadocuba",
+          "whatsapp": "5352345678",
+          "instagram": "https://instagram.com/bodegavedadocuba"
+        },
+        "openingHours": "Lunes a Sábado: 8:30 AM - 7:30 PM | Domingos: 9:00 AM - 2:00 PM",
+        "whatsappNumber": "5352345678",
+        "defaultProfitMargin": 30,
+        "affiliateSystemEnabled": true,
+        "email": "jopocmg9399@gmail.com",
+        "telegramUsername": "bodega_vedado_cuba",
+        "defaultCommissionType": "percentage",
+        "commissionRate": 5,
+        "name": "PaTí",
+        "homeDeliveryZones": [
+          {
+            "id": "zone-vedado",
+            "name": "Vedado / Plaza",
+            "estimatedTime": "25 - 40 min",
+            "price": 200
+          },
+          {
+            "name": "Nuevo Vedado / Puentes Grandes",
+            "price": 250,
+            "estimatedTime": "30 - 45 min",
+            "id": "zone-nuevo-vedado"
+          },
+          {
+            "price": 300,
+            "id": "zone-centro-habana",
+            "estimatedTime": "35 - 50 min",
+            "name": "Centro Habana / Habana Vieja"
+          },
+          {
+            "id": "zone-playa",
+            "price": 380,
+            "name": "Miramar / Playa",
+            "estimatedTime": "40 - 60 min"
+          },
+          {
+            "name": "Cerro / 10 de Octubre",
+            "estimatedTime": "40 - 60 min",
+            "id": "zone-cerro",
+            "price": 350
+          }
+        ],
+        "marginCalculationMode": "margin",
+        "minProfitMargin": 15,
+        "homeDeliveryMaxDistance": 30,
+        "phone": "5352345678",
+        "homeDeliveryPriceType": "by_distance",
+        "affiliateMode": "recommendation",
+        "autoApplyProtectedPrice": true,
+        "homeDeliveryPricePerKm": 50,
+        "deliveryFeePerKm": 45,
+        "mainCurrency": "CUP",
+        "mlcPaymentInstructions": "Transferencia a tarjeta magnética MLC (BPA/BANDEC/Metropolitano).",
+        "policies": {
+          "returnPolicy": "Revisamos cada producto antes del despacho. Si algún artículo llega dañado, abierto o diferente a lo solicitado, realiza el reporte dentro de las 24 horas posteriores a la entrega con foto por WhatsApp para reposición inmediata o reembolso.",
+          "privacyPolicy": "Tus datos de contacto (nombre, teléfono y dirección de entrega) se utilizan exclusivamente para coordinar el envío y seguimiento de tu pedido en PaTí. No compartimos información personal con terceros ajenos a la entrega.",
+          "shippingPolicy": "Entregamos en el día para pedidos confirmados antes de las 5:00 PM en La Habana. Zonas cubiertas: Vedado, Nuevo Vedado, Centro Habana, Miramar, Playa y municipios cercanos. El envío es gratis en compras iguales o superiores a $7,500 CUP."
+        },
+        "loyaltyConfig": {
+          "cupValuePerPoint": 5,
+          "pointsPer100CUP": 1,
+          "enabled": true
+        },
+        "deliveryFee": 250,
+        "description": "Tienda de prueba oficial PaTí de víveres, aseo y bebidas con atención personalizada y pedidos directos vía WhatsApp en La Habana.",
+        "homeDeliveryPlaces": "",
+        "cupPaymentInstructions": "Pago en efectivo al mensajero contra entrega, o por transferencia Transfermóvil/EnZona al recibir el resumen por WhatsApp.",
+        "minOrderAmount": 400,
+        "storeImage": "/bodega_criolla_destacada.jpg",
+        "zelleAccount": "",
         "suggestedBundles": [
           {
-            "id": "bundle-domingo-familiar",
             "description": "Arroz Criollo 1 kg, Frijol Negro 1 kg, Pollo Entero 2 kg, Aceite 1 L y 4 TuKola bien frías.",
+            "id": "bundle-domingo-familiar",
             "productIds": [
               "prod-tienda-prueba-bodega-vedado-1",
               "prod-tienda-prueba-bodega-vedado-3",
@@ -140,170 +245,65 @@
             "title": "Almuerzo Familiar de Domingo (4 personas)"
           },
           {
-            "title": "Combo Despensa & Aseo del Mes",
-            "description": "Arroz, Aceite Vegetal, Detergente Multiuso 1 kg y Jabón Aloe Vera.",
             "productIds": [
               "prod-tienda-prueba-bodega-vedado-1",
               "prod-tienda-prueba-bodega-vedado-2",
               "prod-tienda-prueba-bodega-vedado-6",
               "prod-tienda-prueba-bodega-vedado-7"
             ],
-            "id": "bundle-hogar-limpio"
+            "description": "Arroz, Aceite Vegetal, Detergente Multiuso 1 kg y Jabón Aloe Vera.",
+            "id": "bundle-hogar-limpio",
+            "title": "Combo Despensa & Aseo del Mes"
           }
         ],
-        "description": "Tienda de prueba oficial PaTí de víveres, aseo y bebidas con atención personalizada y pedidos directos vía WhatsApp en La Habana.",
-        "homeDeliveryMinDistance": 1,
-        "policies": {
-          "returnPolicy": "Revisamos cada producto antes del despacho. Si algún artículo llega dañado, abierto o diferente a lo solicitado, realiza el reporte dentro de las 24 horas posteriores a la entrega con foto por WhatsApp para reposición inmediata o reembolso.",
-          "shippingPolicy": "Entregamos en el día para pedidos confirmados antes de las 5:00 PM en La Habana. Zonas cubiertas: Vedado, Nuevo Vedado, Centro Habana, Miramar, Playa y municipios cercanos. El envío es gratis en compras iguales o superiores a $7,500 CUP.",
-          "privacyPolicy": "Tus datos de contacto (nombre, teléfono y dirección de entrega) se utilizan exclusivamente para coordinar el envío y seguimiento de tu pedido en PaTí. No compartimos información personal con terceros ajenos a la entrega."
-        },
-        "homeDeliveryPriceType": "by_distance",
-        "affiliateSystemEnabled": true,
-        "defaultCeilingMarginPercent": 40,
-        "commissionRate": 5,
-        "homeDeliveryMaxDistance": 30,
-        "email": "jopocmg9399@gmail.com",
-        "banner": "/bodega_criolla_banner.jpg",
-        "affiliateMode": "recommendation",
-        "activePaymentMethods": [
-          "cash",
-          "transfer",
-          "zelle"
-        ],
-        "deliveryFee": 250,
-        "mlcPaymentInstructions": "Transferencia a tarjeta magnética MLC (BPA/BANDEC/Metropolitano).",
-        "phone": "5352345678",
-        "whatsappNumber": "5352345678",
-        "logo": "/bodega_criolla_logo.png",
-        "name": "PaTí",
-        "defaultProfitMargin": 30,
-        "telegramUsername": "bodega_vedado_cuba",
-        "homeDeliveryBasePrice": 200,
-        "storeImage": "/bodega_criolla_destacada.jpg",
-        "protectedMarginEnabled": true,
-        "zelleAccount": "",
-        "defaultCommissionType": "percentage",
-        "mainCurrency": "CUP",
-        "cupPaymentInstructions": "Pago en efectivo al mensajero contra entrega, o por transferencia Transfermóvil/EnZona al recibir el resumen por WhatsApp.",
-        "homeDeliveryPrice": 200,
-        "homeDeliveryPricePerKm": 50,
-        "socialLinks": {
-          "instagram": "https://instagram.com/bodegavedadocuba",
-          "facebook": "https://facebook.com/bodegavedadocuba",
-          "whatsapp": "5352345678"
-        },
         "address": "Calle 23 e/ L y M, Edificio 45, Vedado, La Habana",
-        "freeDeliveryThreshold": 7500,
-        "openingHours": "Lunes a Sábado: 8:30 AM - 7:30 PM | Domingos: 9:00 AM - 2:00 PM",
-        "homeDeliveryPlaces": "",
-        "minProfitMargin": 15,
-        "marginCalculationMode": "margin",
-        "homeDeliveryZones": [
-          {
-            "estimatedTime": "25 - 40 min",
-            "name": "Vedado / Plaza",
-            "id": "zone-vedado",
-            "price": 200
-          },
-          {
-            "name": "Nuevo Vedado / Puentes Grandes",
-            "price": 250,
-            "id": "zone-nuevo-vedado",
-            "estimatedTime": "30 - 45 min"
-          },
-          {
-            "name": "Centro Habana / Habana Vieja",
-            "estimatedTime": "35 - 50 min",
-            "id": "zone-centro-habana",
-            "price": 300
-          },
-          {
-            "estimatedTime": "40 - 60 min",
-            "price": 380,
-            "id": "zone-playa",
-            "name": "Miramar / Playa"
-          },
-          {
-            "price": 350,
-            "id": "zone-cerro",
-            "estimatedTime": "40 - 60 min",
-            "name": "Cerro / 10 de Octubre"
-          }
-        ],
-        "autoApplyProtectedPrice": true,
-        "exchangeRates": {
-          "USD": 335,
-          "MLC": 325,
-          "EUR": 360,
-          "CUP": 1
-        },
-        "lowStockThreshold": 10,
+        "homeDeliveryBasePrice": 200,
         "homeDeliveryEnabled": true,
-        "minOrderAmount": 400,
         "defaultCommissionRate": 5,
-        "zelleInstructions": "Transferencia en USD vía Zelle. Solicita la cuenta Zelle verificada de la tienda al confirmar tu pedido por WhatsApp e indica el # de pedido en la nota.",
-        "deliveryFeePerKm": 45,
-        "loyaltyConfig": {
-          "cupValuePerPoint": 5,
-          "pointsPer100CUP": 1,
-          "enabled": true
-        },
         "enabledCurrencies": [
           "CUP",
           "MLC",
           "USD"
-        ]
-      },
-      "ownerName": "Jorge Pérez (Emprendedor PaTí)",
-      "status": "active",
-      "commissionRate": 5,
-      "active": true,
-      "name": "PaTí",
-      "logo": "/bodega_criolla_logo.png",
-      "location": {
-        "province": "La Habana",
-        "locality": "Vedado",
-        "municipality": "Plaza de la Revolución",
-        "coordinates": {
-          "lat": 23.1388,
-          "lng": -82.3842
+        ],
+        "homeDeliveryPrice": 200,
+        "exchangeRates": {
+          "CUP": 1,
+          "USD": 335,
+          "MLC": 325,
+          "EUR": 360
         },
-        "address": "Calle 23 e/ L y M, Edificio 45, Vedado, La Habana"
+        "logo": "/bodega_criolla_logo.png",
+        "banner": "/bodega_criolla_banner.jpg",
+        "defaultCeilingMarginPercent": 40,
+        "freeDeliveryThreshold": 7500,
+        "lowStockThreshold": 10,
+        "homeDeliveryMinDistance": 1
       },
       "storeImage": "/bodega_criolla_destacada.jpg",
-      "ownerId": "owner_jopocmg9399",
-      "isVerified": false,
-      "createdAt": 1773400000000,
-      "banner": "/bodega_criolla_banner.jpg",
-      "ownerPhone": "5352345678",
-      "featured": true,
-      "description": "Tienda de prueba oficial PaTí de víveres, aseo y bebidas con atención personalizada y pedidos directos vía WhatsApp en La Habana.",
-      "slug": "bodega-criolla-vedado-prueba",
-      "isTrial": true
+      "trialEndsAt": 1774609600000
     }
   ],
   "categories": {
     "tienda-demo-pati": [
       {
         "id": "cat-aseo",
-        "description": "Productos de higiene personal y del hogar",
-        "createdAt": 1792519934742,
         "name": "Aseo y Limpieza",
-        "storeId": "tienda-demo-pati"
+        "storeId": "tienda-demo-pati",
+        "createdAt": 1792519934742,
+        "description": "Productos de higiene personal y del hogar"
       },
       {
         "id": "cat-bebidas",
-        "description": "Jugos, maltas y bebidas frías",
+        "storeId": "tienda-demo-pati",
         "name": "Bebidas y Refrescos",
-        "createdAt": 1792519935421,
-        "storeId": "tienda-demo-pati"
+        "description": "Jugos, maltas y bebidas frías",
+        "createdAt": 1792519935421
       },
       {
         "id": "cat-viveres",
         "createdAt": 1792519934464,
-        "storeId": "tienda-demo-pati",
         "description": "Alimentos esenciales para la familia",
+        "storeId": "tienda-demo-pati",
         "name": "Víveres y Granos"
       }
     ],
@@ -311,30 +311,30 @@
       {
         "id": "cat-tienda-prueba-bodega-vedado-1",
         "description": "Arroz, frijoles, aceite y alimentos esenciales de primera necesidad",
-        "name": "Víveres y Granos",
         "createdAt": 1773400000000,
+        "name": "Víveres y Granos",
         "storeId": "tienda-prueba-bodega-vedado"
       },
       {
         "id": "cat-tienda-prueba-bodega-vedado-2",
-        "createdAt": 1773400000000,
+        "description": "Jabones, detergentes, pastas dentales y desinfectantes",
         "storeId": "tienda-prueba-bodega-vedado",
         "name": "Aseo Personal y Hogar",
-        "description": "Jabones, detergentes, pastas dentales y desinfectantes"
+        "createdAt": 1773400000000
       },
       {
         "id": "cat-tienda-prueba-bodega-vedado-3",
-        "description": "Pollo fresco, picadillo, salchichas y embutidos",
         "name": "Cárnicos y Congelados",
         "createdAt": 1773400000000,
+        "description": "Pollo fresco, picadillo, salchichas y embutidos",
         "storeId": "tienda-prueba-bodega-vedado"
       },
       {
         "id": "cat-tienda-prueba-bodega-vedado-4",
+        "createdAt": 1773400000000,
         "description": "Refrescos en lata, maltas, jugos y aguas embotelladas",
-        "storeId": "tienda-prueba-bodega-vedado",
         "name": "Bebidas y Refrescos",
-        "createdAt": 1773400000000
+        "storeId": "tienda-prueba-bodega-vedado"
       }
     ],
     "store_mxppj3we_vsw6w": []
@@ -343,87 +343,318 @@
     "tienda-demo-pati": [
       {
         "id": "prod-demo-1",
-        "description": "Arroz de grano largo entero, ideal para las comidas diarias.",
+        "name": "Arroz Blanco Extra (1 kg)",
+        "price": 450,
+        "createdAt": 1792519935950,
+        "image": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=500&q=80",
+        "currency": "CUP",
         "stock": 120,
+        "storeId": "tienda-demo-pati",
         "active": true,
         "cost": 320,
-        "image": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=500&q=80",
-        "price": 450,
-        "storeId": "tienda-demo-pati",
         "category": "Víveres y Granos",
-        "currency": "CUP",
-        "name": "Arroz Blanco Extra (1 kg)",
-        "createdAt": 1792519935950,
+        "description": "Arroz de grano largo entero, ideal para las comidas diarias.",
         "imageUrl": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=500&q=80"
       },
       {
         "id": "prod-demo-2",
-        "stock": 45,
-        "active": true,
-        "category": "Víveres y Granos",
-        "currency": "CUP",
-        "wholesaleTiers": [],
-        "customMarginEnabled": true,
-        "baseCost": 750,
-        "name": "Aceite Vegetal de Girasol (1 Litro)",
-        "createdAt": 1792519935950,
-        "protectedMargin": 20,
-        "targetProfitMargin": 30,
-        "cost": 750,
         "updatedAt": 1793901716259,
-        "storeId": "tienda-demo-pati",
-        "description": "Aceite 100% refinado para cocina y frituras.",
-        "packagingOptions": [],
+        "currency": "CUP",
+        "customMarginEnabled": true,
         "price": 961,
+        "createdAt": 1792519935950,
         "minProfitMargin": 20,
+        "storeId": "tienda-demo-pati",
+        "targetProfitMargin": 30,
+        "description": "Aceite 100% refinado para cocina y frituras.",
+        "category": "Víveres y Granos",
+        "stock": 45,
+        "name": "Aceite Vegetal de Girasol (1 Litro)",
+        "wholesaleTiers": [],
+        "packagingOptions": [],
+        "protectedMargin": 20,
+        "cost": 750,
+        "active": true,
+        "baseCost": 750,
         "image": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500&q=80",
         "imageUrl": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500&q=80",
         "isSlowMover": false
       },
       {
         "id": "prod-demo-3",
+        "stock": 60,
         "name": "Café Molido Cubano (250g)",
+        "category": "Víveres y Granos",
         "createdAt": 1792519935950,
-        "price": 650,
-        "cost": 480,
-        "image": "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=500&q=80",
-        "active": true,
+        "storeId": "tienda-demo-pati",
         "description": "Café de tueste oscuro con aroma y sabor intenso.",
         "currency": "CUP",
-        "category": "Víveres y Granos",
-        "stock": 60,
-        "storeId": "tienda-demo-pati",
+        "cost": 480,
+        "price": 650,
+        "image": "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=500&q=80",
+        "active": true,
         "imageUrl": "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=500&q=80"
       },
       {
         "id": "prod-demo-4",
-        "price": 850,
+        "image": "/detergente_multiuso.jpg",
         "cost": 620,
+        "active": true,
+        "currency": "CUP",
         "storeId": "tienda-demo-pati",
+        "createdAt": 1792519935950,
+        "price": 850,
         "description": "Detergente concentrado de alta eficacia para ropa blanca y de color.",
         "name": "Detergente en Polvo Multiuso (1 kg)",
-        "active": true,
-        "image": "/detergente_multiuso.jpg",
-        "createdAt": 1792519935950,
-        "stock": 80,
-        "currency": "CUP",
         "category": "Aseo y Limpieza",
+        "stock": 80,
         "imageUrl": "/detergente_multiuso.jpg"
       },
       {
         "id": "prod-demo-5",
-        "storeId": "tienda-demo-pati",
         "active": true,
-        "stock": 200,
-        "name": "Jabón de Baño Neutro (120g)",
-        "createdAt": 1792519935950,
-        "cost": 110,
         "price": 180,
-        "category": "Aseo y Limpieza",
-        "currency": "CUP",
-        "description": "Jabón cremoso de uso diario para la piel.",
+        "name": "Jabón de Baño Neutro (120g)",
         "image": "/jabon_bano.jpg",
+        "currency": "CUP",
+        "storeId": "tienda-demo-pati",
+        "description": "Jabón cremoso de uso diario para la piel.",
+        "stock": 200,
+        "cost": 110,
+        "category": "Aseo y Limpieza",
+        "createdAt": 1792519935950,
         "imageUrl": "/jabon_bano.jpg"
+      }
+    ],
+    "store_mxppj3we_vsw6w": [
+      {
+        "id": "prod-store_mxppj3we_vsw6w-1797777768189-0-flid",
+        "name": "Combo EcoFlow Delta 3 Classic",
+        "ceilingPrice": 840,
+        "imageUrl": "/uploads/IMG-20261126-WA0042_1797777486192.jpg",
+        "baseCost": 0,
+        "customMarginEnabled": true,
+        "currency": "USD",
+        "createdAt": 1797777768189,
+        "active": true,
+        "sku": "",
+        "weightContent": "",
+        "packagingOptions": [],
+        "stockType": "own",
+        "storeId": "store_mxppj3we_vsw6w",
+        "affiliateCommissionRate": 30,
+        "description": "Incluye Panel 450W y Cable Original de 10m. 7 días de garantía. Transporte incluido en céntricos.",
+        "stock": 10,
+        "protectedMargin": 20,
+        "wholesaleTiers": [],
+        "masterCategoryId": "plat-cat-electrodomesticos",
+        "category": "Electrodomésticos y Hogar",
+        "images": [
+          "/uploads/IMG-20261126-WA0042_1797777486192.jpg"
+        ],
+        "cost": 0,
+        "image": "/uploads/IMG-20261126-WA0042_1797777486192.jpg",
+        "minProfitMargin": 20,
+        "price": 840,
+        "updatedAt": 1797777768189,
+        "affiliateCommissionType": "fixed",
+        "targetProfitMargin": 25
+      },
+      {
+        "id": "prod-store_mxppj3we_vsw6w-1797777768189-1-b1dy",
+        "customMarginEnabled": true,
+        "description": "110w, 1 mes de garantía, transporte incluido.",
+        "wholesaleTiers": [],
+        "affiliateCommissionRate": 20,
+        "sku": "",
+        "minProfitMargin": 20,
+        "name": "Inversor Sako 5kw",
+        "affiliateCommissionType": "fixed",
+        "weightContent": "",
+        "active": true,
+        "category": "Electricidad e Iluminación",
+        "masterCategoryId": "plat-cat-electricidad",
+        "targetProfitMargin": 25,
+        "updatedAt": 1797777768190,
+        "protectedMargin": 20,
+        "ceilingPrice": 780,
+        "packagingOptions": [],
+        "image": "/uploads/IMG-20261126-WA0053_1797777487147.jpg",
+        "storeId": "store_mxppj3we_vsw6w",
+        "stock": 10,
+        "images": [
+          "/uploads/IMG-20261126-WA0053_1797777487147.jpg"
+        ],
+        "currency": "USD",
+        "createdAt": 1797777768190,
+        "price": 780,
+        "cost": 0,
+        "imageUrl": "/uploads/IMG-20261126-WA0053_1797777487147.jpg",
+        "stockType": "own",
+        "baseCost": 0
+      },
+      {
+        "id": "prod-store_mxppj3we_vsw6w-1797777768189-2-gdsr",
+        "affiliateCommissionType": "fixed",
+        "images": [
+          "/uploads/IMG-20261126-WA0054_1797777490920.jpg"
+        ],
+        "name": "Batería Sunshine 15 kWh",
+        "updatedAt": 1797777768191,
+        "ceilingPrice": 2700,
+        "storeId": "store_mxppj3we_vsw6w",
+        "customMarginEnabled": true,
+        "baseCost": 0,
+        "protectedMargin": 20,
+        "imageUrl": "/uploads/IMG-20261126-WA0054_1797777490920.jpg",
+        "sku": "",
+        "currency": "USD",
+        "packagingOptions": [],
+        "weightContent": "",
+        "affiliateCommissionRate": 40,
+        "minProfitMargin": 20,
+        "stockType": "own",
+        "price": 2700,
+        "category": "Electricidad e Iluminación",
+        "description": "51.2 v x 320 ah, 1 mes de garantía, transporte incluido.",
+        "masterCategoryId": "plat-cat-electricidad",
+        "createdAt": 1797777768191,
+        "cost": 0,
+        "image": "/uploads/IMG-20261126-WA0054_1797777490920.jpg",
+        "wholesaleTiers": [],
+        "active": true,
+        "stock": 10,
+        "targetProfitMargin": 25
+      },
+      {
+        "id": "prod-store_mxppj3we_vsw6w-1797777768189-3-xzv6",
+        "ceilingPrice": 2980,
+        "price": 2980,
+        "targetProfitMargin": 25,
+        "active": true,
+        "masterCategoryId": "plat-cat-electricidad",
+        "wholesaleTiers": [],
+        "customMarginEnabled": true,
+        "image": "/uploads/IMG-20261126-WA0064_1797777492772.jpg",
+        "weightContent": "",
+        "updatedAt": 1797777768192,
+        "stock": 10,
+        "category": "Electricidad e Iluminación",
+        "cost": 0,
+        "description": "Transporte incluido, 1 mes de garantía.",
+        "currency": "USD",
+        "affiliateCommissionRate": 40,
+        "protectedMargin": 20,
+        "baseCost": 0,
+        "storeId": "store_mxppj3we_vsw6w",
+        "images": [
+          "/uploads/IMG-20261126-WA0064_1797777492772.jpg"
+        ],
+        "imageUrl": "/uploads/IMG-20261126-WA0064_1797777492772.jpg",
+        "packagingOptions": [],
+        "name": "Batería Sako 15kwh",
+        "sku": "",
+        "affiliateCommissionType": "fixed",
+        "createdAt": 1797777768192,
+        "minProfitMargin": 20,
+        "stockType": "own"
+      },
+      {
+        "id": "prod-store_mxppj3we_vsw6w-1797777768189-4-mi2c",
+        "category": "Electricidad e Iluminación",
+        "weightContent": "",
+        "cost": 0,
+        "ceilingPrice": 2860,
+        "masterCategoryId": "plat-cat-electricidad",
+        "protectedMargin": 20,
+        "affiliateCommissionRate": 40,
+        "affiliateCommissionType": "fixed",
+        "stockType": "own",
+        "images": [
+          "/uploads/IMG-20261126-WA0066_1797777494675.jpg"
+        ],
+        "description": "1 mes de garantía, transporte incluido en La Habana.",
+        "createdAt": 1797777768193,
+        "minProfitMargin": 20,
+        "targetProfitMargin": 25,
+        "image": "/uploads/IMG-20261126-WA0066_1797777494675.jpg",
+        "customMarginEnabled": true,
+        "name": "Batería Infiniti 15KWh",
+        "active": true,
+        "baseCost": 0,
+        "stock": 10,
+        "imageUrl": "/uploads/IMG-20261126-WA0066_1797777494675.jpg",
+        "updatedAt": 1797777768193,
+        "price": 2860,
+        "storeId": "store_mxppj3we_vsw6w",
+        "packagingOptions": [],
+        "currency": "USD",
+        "sku": "",
+        "wholesaleTiers": []
+      },
+      {
+        "id": "prod-store_mxppj3we_vsw6w-1797777768189-5-suv0",
+        "stock": 10,
+        "packagingOptions": [],
+        "baseCost": 0,
+        "imageUrl": "",
+        "affiliateCommissionType": "fixed",
+        "description": "Inversor de 5 KW con batería de 5 kwh, 110 y 220v. Incluye transporte, garantía de 1 semana y papeles.",
+        "image": "",
+        "currency": "USD",
+        "createdAt": 1797777768194,
+        "price": 2250,
+        "affiliateCommissionRate": 50,
+        "storeId": "store_mxppj3we_vsw6w",
+        "active": true,
+        "stockType": "own",
+        "cost": 0,
+        "wholesaleTiers": [],
+        "weightContent": "",
+        "protectedMargin": 20,
+        "images": [],
+        "category": "Electricidad e Iluminación",
+        "ceilingPrice": 2250,
+        "targetProfitMargin": 25,
+        "minProfitMargin": 20,
+        "sku": "",
+        "customMarginEnabled": true,
+        "name": "Kit Solar Eco Worthy",
+        "masterCategoryId": "plat-cat-electricidad",
+        "updatedAt": 1797777768194
+      },
+      {
+        "id": "prod-store_mxppj3we_vsw6w-1797777768189-6-ei2i",
+        "minProfitMargin": 20,
+        "price": 2380,
+        "affiliateCommissionType": "fixed",
+        "targetProfitMargin": 25,
+        "imageUrl": "/uploads/IMG-20261126-WA0359_1797777575939.jpg",
+        "images": [
+          "/uploads/IMG-20261126-WA0359_1797777575939.jpg"
+        ],
+        "baseCost": 0,
+        "storeId": "store_mxppj3we_vsw6w",
+        "cost": 0,
+        "protectedMargin": 20,
+        "sku": "",
+        "stock": 10,
+        "affiliateCommissionRate": 40,
+        "currency": "USD",
+        "packagingOptions": [],
+        "ceilingPrice": 2380,
+        "updatedAt": 1797777768195,
+        "image": "/uploads/IMG-20261126-WA0359_1797777575939.jpg",
+        "category": "Electricidad e Iluminación",
+        "customMarginEnabled": true,
+        "name": "Inversor dos en uno Must 3kw",
+        "masterCategoryId": "plat-cat-electricidad",
+        "createdAt": 1797777768195,
+        "active": true,
+        "stockType": "own",
+        "description": "Incluye batería de 7.68kwh 300 ah, 110v y 220v. Baterías de litio LiFePO₄, BMS inteligente, onda sinusoidal pura. Transporte incluido, garantía y papeles.",
+        "weightContent": "",
+        "wholesaleTiers": []
       }
     ],
     "tienda-prueba-bodega-vedado": [
@@ -854,8 +1085,7 @@
         "active": true,
         "createdAt": 1792556663686
       }
-    ],
-    "store_mxppj3we_vsw6w": []
+    ]
   },
   "reviews": {
     "store_mxppj3we_vsw6w": [],
@@ -916,7 +1146,7 @@
     "loyaltyEnabled": true,
     "returnPolicy": "",
     "banner": "",
-    "socialFacebook": "",
+    "socialFacebook": "https://www.facebook.com/VentasyMercadeo.PaTi?mibextid=ZbWKwL",
     "transferInstructions": "",
     "loyaltyCupValuePerPoint": 5,
     "homeDeliveryZones": [],
@@ -931,9 +1161,9 @@
     "homeDeliveryPriceType": "by_distance",
     "exchangeRates": {
       "ZELLE": 320,
-      "USD": 320,
+      "EUR": 340,
       "MLC": 270,
-      "EUR": 340
+      "USD": 320
     },
     "zelleInstructions": "",
     "homeDeliveryEnabled": true,

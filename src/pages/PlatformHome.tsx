@@ -3018,8 +3018,14 @@ export default function PlatformHome() {
             <a href="/manual-procedimientos-pati.pdf" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
               Manual PDF
             </a>
+            <a href="https://www.facebook.com/VentasyMercadeo.PaTi?mibextid=ZbWKwL" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
+              Facebook
+            </a>
+            <a href="mailto:ventasymercadeo.pati@gmail.com" className="hover:text-foreground transition-colors break-all">
+              ventasymercadeo.pati@gmail.com
+            </a>
             <a href="https://wa.me/5354661605" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
-              Soporte
+              Soporte 24/7 (+53 5466 1605)
             </a>
           </div>
         </div>

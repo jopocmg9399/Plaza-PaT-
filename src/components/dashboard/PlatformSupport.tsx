@@ -21,14 +21,31 @@ export default function PlatformSupport() {
           </CardHeader>
           <CardContent className="space-y-3">
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Atención directa para configuración de tiendas, pasarelas de pago y soporte a vendedores cubanos.
+              Atención 24/7 para configuración de tiendas, pasarelas de pago y soporte a vendedores cubanos.
             </p>
-            <a href="https://wa.me/5354661605" target="_blank" rel="noreferrer">
+            <a href="https://wa.me/5354661605" target="_blank" rel="noreferrer" className="block">
               <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl gap-2 font-bold text-xs">
                 <span>Escribir a Soporte (+53 5466 1605)</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </Button>
             </a>
+            <div className="pt-2 border-t border-border/60 flex flex-col gap-1.5 text-xs">
+              <a
+                href="mailto:ventasymercadeo.pati@gmail.com"
+                className="text-foreground font-semibold hover:underline break-all"
+              >
+                Correo: ventasymercadeo.pati@gmail.com
+              </a>
+              <a
+                href="https://www.facebook.com/VentasyMercadeo.PaTi?mibextid=ZbWKwL"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 dark:text-blue-400 font-semibold hover:underline inline-flex items-center gap-1"
+              >
+                <span>Página de Facebook Oficial</span>
+                <ExternalLink className="w-3 h-3 shrink-0" />
+              </a>
+            </div>
           </CardContent>
         </Card>
 
